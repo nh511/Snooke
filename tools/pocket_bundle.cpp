@@ -29,7 +29,9 @@ int main(int argc,char** argv)
         config.Version=config.Table.ParameterVersion;config.Cushions={cushion};config.Pockets={pocket};config.Cloth=cloth;
         config.Geometry.RequireClosedBoundary=true;
         if(!config.IsValid(&error))throw std::runtime_error(error);
-        std::ofstream file(argv[7]);if(!file || !(file<<config.Serialize()))throw std::runtime_error("cannot write bundle");
+        // Preserve the serialized LF bytes on Windows, too.
+        std::ofstream file(argv[7], std::ios::binary);
+        if(!file || !(file<<config.Serialize()))throw std::runtime_error("cannot write bundle");
         file.flush();if(!file)throw std::runtime_error("bundle flush failed");
         std::cout<<"PASS physics bundle generated: "<<argv[7]<<'\n';return 0;
     } catch(const std::exception& e) {std::cerr<<"FAIL "<<e.what()<<'\n';return 1;}

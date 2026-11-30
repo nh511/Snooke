@@ -51,7 +51,7 @@ cmake -S tests/ue-resources -B build-evidence/resource-layout
 ctest --test-dir build-evidence/resource-layout -C Debug --output-on-failure --no-tests=error
 ```
 
-该检查核实八目录、命名前缀、真实包头、导入源存在、Content 无源码以及根目录无散落资产；LFS 指针未恢复会明确失败。真实包类型/地图引用由 UE 脚本复查，不能只凭文件名或包头替代。
+该检查核实八目录、命名前缀、真实包头、导入源存在、Content 无源码以及根目录无散落资产；LFS 指针未恢复会明确失败。FND-004 增加 ue_lfs_packages，比较已提交资源的 LFS SHA-256 和大小；需要 Git 仓库上下文，详见 [版本控制恢复](VERSION_CONTROL.md)。真实包类型/地图引用由 UE 脚本复查，不能只凭文件名或包头替代。
 
 OBJ 通过 UE 的 FBX 导入器导入时会提示缺少 FBX 平滑组；样例为硬边立方体，导入成功并有非零几何边界。该提示原样保留于验收日志，不修改测试期望消除提示。
 

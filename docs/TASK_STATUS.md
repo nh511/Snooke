@@ -8,7 +8,7 @@ Unlisted tasks are TODO. A partial implementation is not DONE.
 | FND-001 | DONE | Git initialized; independent source-copy Debug/Release configure, build and CTest passed (exit 0) |
 | FND-002 | DONE | UE5.8.4 CL58902052 official association, project generation, Editor Win64 Development/DebugGame builds all exit 0; final independent Debug/Release 94/94. Real GUI and four Snooker DLLs + EnhancedInput verified; en-culture engine startup smoke 429/429, zh engine-localization self-test boundary documented. See evidence/fnd002-20261130.md. Shared physical core integration remains COR-009. |
 | FND-003 | DONE | Eight-folder naming manifest/docs; actual UE5.8.4 Material, own-OBJ StaticMesh and World saved/reloaded, 50 cm dimensions and map references verified in commandlet and real GUI. Resource-layout CTest 1/1; core Debug/Release 94/94, all exit 0. See evidence/fnd003-20261130.md. Gameplay assets remain later tasks. |
-| FND-004 | REVIEW | Local LFS hooks/attributes/ignore rules verified; clone/LFS recovery pending initial authorized commit and remote |
+| FND-004 | DONE | Independent clean clone restored three LFS packages with matching SHA-256/size and eight project/plugin configuration files. UE5.8.4 project generation, Development build and real Editor/DLL/resource load all passed. Fresh core Debug/Release 94/94 each after the portable bundle output fix. See [acceptance](evidence/fnd004-20261130.md) and [checkpoint](sessions/2026-11-30-fnd-004-checkpoint.md). GitHub HTTPS LFS delivery remains a publication check. |
 | FND-005 | DONE | SI/basis conversion specification and standalone tests passed; real UE wrappers deferred to COR-008 |
 | FND-006 | REVIEW | Core category/filter/file sink tests passed; real UE log forwarding remains unvalidated |
 | FND-007 | REVIEW | Independent CTest and nonzero failure exit passed; UE Automation reserved but not run |
@@ -108,6 +108,10 @@ Current machine (2026-11-30): UE 5.8.4 CL 58902052 at `E:\UE_5.8`; VS2022 Build 
 The earlier Unity/C# branch of the documents is superseded; no C# migration is being performed.
 
 ## Failure Ledger
+
+- 2026-11-30 FND-004 fresh-clone Debug CTest: `physics_bundle_byte_match` failed, 93/94 and exit 8. The committed LF bundle was 2696 bytes; Windows text-mode output inserted 35 CR bytes, first difference at byte offset 105. Fix only the export CLI to preserve the serialized bytes with binary mode. The unchanged exact comparison passed 1/1, then a new build directory passed full Debug/Release 94/94. Original logs and byte diagnostics are indexed in [FND-004 acceptance](evidence/fnd004-20261130.md).
+
+- 2026-11-30 FND-004 sandbox-only clone status: Git LFS filter subprocess failed with `sh.exe: fatal error - couldn't create signal pipe, Win32 error 5; fatal: the remote end hung up unexpectedly`. The same Git status is rerun in the already-authorized native execution context; no LFS rules disabled and no package changed. This is a sandbox subprocess permission failure, not an asset/hash regression.
 
 - 2026-11-30 FND-003 first create command: PowerShell rejected an unquoted comma in `-EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities` before starting Unreal (ParserError: Missing argument in parameter list). Quote the complete native option and retry; no asset creation or UE test had run. Diagnostic: build-evidence/fnd003/create-a0/launch-error.txt.
 
