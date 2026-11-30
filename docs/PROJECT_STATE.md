@@ -14,8 +14,8 @@ Updated: 2026-11-30. This card points to verified evidence and the next task. Th
 
 | Status | Tasks |
 |---|---:|
-| DONE | 70/121 |
-| REVIEW | 12 |
+| DONE | 71/121 |
+| REVIEW | 11 |
 | IN_PROGRESS | 0 |
 | BLOCKED | 0 |
 | TODO | 39 |
@@ -24,14 +24,16 @@ Stage A has accepted FND-002 (project, Editor builds and module loading), FND-00
 
 FND-006 is also accepted: the existing logger forwards to six native UE categories with filtering, ShotId/UTF-8 and production reduction. Actual UE5.8.4 Development/Shipping builds and seven real Editor logging cases passed; core Debug/Release CTest passed 94/94 each. See the [FND-006 evidence](evidence/fnd006-20261130.md).
 
+FND-007 is accepted: fresh-source core Debug/Release CTest passed 94/94 each; intentional numeric failures returned raw 1 and CTest 8 in both configurations. A fresh UE5.8.4 Editor build and two real Automation tests passed with Editor/driver exits 0 and cold DDC. See the [FND-007 evidence](evidence/fnd007-20261130.md) and [test entry points](UE_AUTOMATION.md).
+
 ## Resume point
 
-No task is open. The current handoff checkpoint is [FND-006](sessions/2026-11-30-fnd-006-checkpoint.md). See the [checkpoint guide](sessions/README.md) for session handoffs. The next Stage A tasks are FND-007 for UE automation and FND-008 for developer settings; both remain in REVIEW and were not started in this slice. Wait for the next authorized task. Stage B begins with COR-007 through COR-010 after Stage A acceptance.
+No task is open. The current handoff checkpoint is [FND-007](sessions/2026-11-30-fnd-007-checkpoint.md). See the [checkpoint guide](sessions/README.md) for session handoffs. The next Stage A task is FND-008 for developer settings; it remains in REVIEW and was not started in this slice. Wait for the next authorized task. COR-007 through COR-010 were not started; Stage B follows Stage A acceptance.
 
 After each task passes acceptance, follow the [version control and recovery workflow](VERSION_CONTROL.md) to integrate upstream changes, push the task, and verify the GitHub branch.
 
 ## Ownership and scope
 
-The project targets a playable Snooker MVP. PhysicsCore, RulesCore and AICore are independent C++17 cores. UE owns presentation, resources and user interaction. The current UE Plugin provides module startup, dependency rules and unified log forwarding using the repository's original header-only logger. Shared core .cpp compilation and the UE service adapter belong to later COR tasks. The three real assets validate the resource layout and recovery. Gameplay assets remain future work.
+The project targets a playable Snooker MVP. PhysicsCore, RulesCore and AICore are independent C++17 cores. UE owns presentation, resources and user interaction. The current UE Plugin provides module startup, dependency rules, unified log forwarding using the repository's original header-only logger, and development Automation tests. Shared core .cpp compilation and the UE service adapter belong to later COR tasks. The three real assets validate the resource layout and recovery. Gameplay assets remain future work.
 
 Read the active checkpoint and the relevant task row and acceptance section first. The [new-machine handoff](UE5_NEW_MACHINE_HANDOFF.md) locates the sources for the selected task. Stable constraints are in [AGENTS.md](../AGENTS.md) and rationale is in [DECISIONS.md](DECISIONS.md). Keep this card current at session boundaries and keep historical detail in checkpoint and evidence documents.

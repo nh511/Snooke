@@ -1,6 +1,7 @@
-param([string]$Run, [string]$CMake)
+param([string]$Run, [string]$CMake, [string]$BuildDirectory)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
+if (-not $BuildDirectory) { $BuildDirectory = Join-Path $root 'build' }
 if ($Run -notmatch '^[a-zA-Z0-9-]+$') { throw 'A simple unique Run name is required' }
 $evidence = Join-Path $root "build-evidence/$Run"
 if (Test-Path -LiteralPath $evidence) { throw 'Evidence already exists' }
@@ -22,8 +23,8 @@ function Run-Checked([string]$program, [string[]]$arguments, [string]$log) {
     Add-Content -LiteralPath (Join-Path $evidence 'exit-codes.txt') -Value "$log exit=$code"
     if ($code -ne 0) { throw "Exit $code; see $log" }
 }
-Run-Checked $cmake @('-S', $root, '-B', (Join-Path $root 'build'), '-G', 'Visual Studio 17 2022', '-A', 'x64') 'configure.txt'
+Run-Checked $cmake @('-S', $root, '-B', $BuildDirectory, '-G', 'Visual Studio 17 2022', '-A', 'x64') 'configure.txt'
 foreach ($configuration in 'Debug','Release') {
-    Run-Checked $cmake @('--build', (Join-Path $root 'build'), '--config', $configuration) "build-$configuration.txt"
-    Run-Checked (Join-Path (Split-Path $cmake) 'ctest.exe') @('--test-dir', (Join-Path $root 'build'), '-C', $configuration, '--output-on-failure', '--no-tests=error') "test-$configuration.txt"
+    Run-Checked $cmake @('--build', $BuildDirectory, '--config', $configuration) "build-$configuration.txt"
+    Run-Checked (Join-Path (Split-Path $cmake) 'ctest.exe') @('--test-dir', $BuildDirectory, '-C', $configuration, '--output-on-failure', '--no-tests=error') "test-$configuration.txt"
 }

@@ -1,0 +1,75 @@
+# FND-007 自动化测试入口
+
+独立核心与 UE Automation 是两个入口，必须分别记录结果。目标引擎为实际安装的
+UE **5.8.4**；脚本读取 `Engine/Build/Build.version` 验证补丁版本。
+
+## 独立 C++17 / CTest
+
+在仓库根目录运行，给新验收选择不存在的 build 和 evidence 名称：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/Test-Current.ps1 -Run fnd007-core-new -CMake E:/CMake/bin/cmake.exe -BuildDirectory E:/workSpace/Snooke/build-fnd007-new
+```
+
+此入口依次 configure、build Debug、CTest Debug、build Release、CTest Release，任一步非零
+即失败；完整输出和每步退出码在 `build-evidence/<Run>/`。省略 `-BuildDirectory` 时保留
+既有 `build/` 行为。纯核心入口不需要 UE。本次验收还使用无生成目录的源码副本，见
+[checkpoint](sessions/2026-11-30-fnd-007-checkpoint.md)。
+
+`core_units` 检查正常单位契约。`UnitsFailureExit` 对同一可执行文件给出故意错误的数值
+期望，CTest 的 `WILL_FAIL` 只验证该进程确实失败，不修改数值断言。独立观察真实失败：
+
+```powershell
+& ./build-fnd007-new/Debug/snooker_test_units.exe --expect-centimeters 99
+$LASTEXITCODE # 必须为 1，输出 FAIL expected centimeters mismatch
+```
+
+Release 使用相同参数也应返回 1。验收时另在临时 `CTestTestfile.cmake` 中注册这个命令，
+不设置 `WILL_FAIL`，确认 CTest 本身返回 8；该故意失败的探针不加入正常回归套件。
+可重复执行双配置失败码检查，driver 在观察到预期失败码后返回 0：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/Test-CoreFailureExit.ps1 -BuildDirectory E:/workSpace/Snooke/build-fnd007-new -CTest E:/CMake/bin/ctest.exe -Evidence build-evidence/fnd007-failure-new
+```
+
+## UE Editor / Automation
+
+先构建 Editor，再运行脚本。以下示例以本机安装路径为例，在仓库根目录执行：
+
+```powershell
+& E:/UE_5.8/Engine/Build/BatchFiles/Build.bat SnookerEditor Win64 Development -Project=E:/workSpace/Snooke/UnrealProject/Snooker.uproject -WaitMutex -NoHotReloadFromIDE
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/ue/Test-Automation.ps1 -EngineRoot E:/UE_5.8 -Evidence build-evidence/fnd007-editor-new
+```
+
+脚本实际启动 `UnrealEditor-Cmd.exe`，参数向量写入 `command.json`：
+
+```text
+<Snooker.uproject> -Unattended -NullRHI -NoSound -NoSplash -Culture=en -NoLogTimes -DDC=Cold
+-AbsLog=<evidence>/editor.log -ReportExportPath=<evidence>/report
+-ExecCmds="Automation RunTests Snooker.Foundation.FND007.,Automation Quit"
+```
+
+`Automation Quit` 排队等待测试结束，并将测试错误反映到进程退出码；不能替换成立即
+退出 Editor 的命令。默认 300 秒超时，脚本仅终止自己启动的进程。英文 culture 避免
+本机已记录的引擎本地化 smoke 自测问题，不修改项目语言设置或引擎测试。
+`-DDC=Cold` 使用引擎提供的空白独立缓存 sandbox，启动时清空该 sandbox，
+不依赖已有本地/共享 DDC，也不清空常用缓存；定义来自该安装的 `BaseEngine.ini`。
+
+插件中的 `WITH_DEV_AUTOMATION_TESTS` 注册以下 EditorContext / ProductFilter 测试：
+
+| 完整测试名 | 断言 |
+|---|---|
+| `Snooker.Foundation.FND007.ModuleLoading` | SnookerGame、SnookerEditor、SnookerPhysicsCore、SnookerPhysicsUE 已在启动后加载；DLL 路径属于本次项目目录 |
+| `Snooker.Foundation.FND007.BasicUnits` | 原仓库头文件的一米等于 100 厘米、负值和零值单位契约 |
+
+可在 Editor 的 Session Frontend / Automation 中以 `Snooker.Foundation.FND007` 搜索。
+测试不加载缺失模块来掩盖启动失败，不编译核心 `.cpp`，不建立服务适配层、不修改球或规则状态。
+
+脚本同时要求 Editor 退出 0、报告恰好包含两个指定测试且均为 Success、没有失败/未运行项，
+以及日志有 `**** TEST COMPLETE. EXIT CODE: 0 ****`。缺失报告或零测试不能通过。
+`editor.log` 包含测试名称与 Success/Fail；`report/index.json` 保存结构化结果；
+`exit-codes.txt` 分别保存 Editor 与 driver 退出码；`summary.txt` 保存简短结果。
+
+全新环境验收应先从 Git 清单恢复源码和 LFS 资源，再构建；不要复制旧的 `build`、
+`Binaries`、`Intermediate`、`Saved` 或 DerivedDataCache。本机 FND-007 新副本的命令、
+退出码和原始日志路径记录在 [验收证据](evidence/fnd007-20261130.md)。
