@@ -6,7 +6,7 @@ Unlisted tasks are TODO. A partial implementation is not DONE.
 | ID | Status | Evidence / Remaining acceptance |
 |---|---|---|
 | FND-001 | DONE | Git initialized; independent source-copy Debug/Release configure, build and CTest passed (exit 0) |
-| FND-002 | BLOCKED | 2026-11-30: UE 5.8.4 CL 58902052 found at E:\UE_5.8; VS2022/MSVC, usable Windows SDK and CMake not found; core preflight exit 1; project generation, both UE builds and editor acceptance pending. See evidence/new-machine-20261130.md |
+| FND-002 | BLOCKED | 2026-11-30: UE 5.8.4 CL 58902052 associated by official selector; VS2022/MSVC/Windows SDK/CMake installed; core Debug/Release 94/94 exit 0. UE target rules updated for 5.8, but SwarmInterface requires NetFxSDK: both administrator launch requests were canceled before installation. Manual E:\Install-NetFxSDK.cmd entry prepared. Clean regeneration, Editor Development/DebugGame builds and editor/module acceptance pending. See evidence/new-machine-20261130.md |
 | FND-003 | BLOCKED | Layout check passed; real UE example resource requires editor, README is not an asset |
 | FND-004 | REVIEW | Local LFS hooks/attributes/ignore rules verified; clone/LFS recovery pending initial authorized commit and remote |
 | FND-005 | DONE | SI/basis conversion specification and standalone tests passed; real UE wrappers deferred to COR-008 |
@@ -99,7 +99,7 @@ Unlisted tasks are TODO. A partial implementation is not DONE.
 
 Historical validation machine: CMake 4.4.4, VS2022 Build Tools, MSVC 19.44, Windows SDK 10.0.26100.0, Git and Git LFS; no UE acceptance on that machine.
 
-Current machine (2026-11-30): UE 5.8.4 CL 58902052 is installed at `E:\UE_5.8`; Git 2.54.0.windows.1, Git LFS 3.7.1, Node v20.13.1 verified. VS2022/MSVC, usable Windows SDK and CMake were not found. `Test-Current.ps1 -Run new-machine-core` exited 1 before configure (missing CMake). No current-machine Debug/Release or UE compilation/editor/asset acceptance is claimed. See [environment evidence and FND-002 plan](evidence/new-machine-20261130.md).
+Current machine (2026-11-30): UE 5.8.4 CL 58902052 at `E:\UE_5.8`; VS2022 Build Tools 17.14.45 at `E:\VS2022`, MSVC 19.44.35230, Windows SDK 10.0.26100.0, CMake 4.4.4 at `E:\CMake`, Git 2.54.0.windows.1, Git LFS 3.7.1, Node v20.13.1. SDK is required by its installer to use the existing C-drive kit root; VS/shared/cache/CMake use E. `new-machine-core-a2` passed Debug/Release 94/94, all five configure/build/test exits 0; after SDK recovery both builds and directed 3/3 tests passed again. Real UE generation discovered missing .NET Framework SDK; its two administrator launch requests were canceled before installation. User must allow the prepared installer entry. No UE C++ compilation/editor/asset acceptance is claimed. See [environment evidence and FND-002 plan](evidence/new-machine-20261130.md).
 
 ## History
 
@@ -108,6 +108,16 @@ Current machine (2026-11-30): UE 5.8.4 CL 58902052 is installed at `E:\UE_5.8`; 
 The earlier Unity/C# branch of the documents is superseded; no C# migration is being performed.
 
 ## Failure Ledger
+
+- 2026-11-30 NetFxSDK: actual UE generation requires .NET Framework SDK for SwarmInterface. Direct VS bootstrapper elevation was canceled; retry through a visible PowerShell administrator helper was also canceled before the helper/installer ran. The latter wrapper printed an empty exit code after Start-Process failed, so its shell exit 0 is NOT an install success; no SDK install-status file or registry installation exists. Prepared E:\Install-NetFxSDK.cmd/.ps1 with explicit failure propagation and Microsoft-signature checks. Stop for the user's external Windows administrator confirmation (not four repeated compiler failures); FND-002 BLOCKED. No further UAC retries or dependent tasks.
+
+- 2026-11-30 FND-002 first real project generation: official selector associated `5.8` with the installed UE 5.8.4 root (exit 0), UBT generation exited 0 but reported invalid SnookerEditor shared build settings and missing NetFxSDK for SwarmInterface. Not accepted as a successful target validation. Pin both targets to the actual UE5.8 BuildSettingsVersion.V7 / Unreal5_8 include order; add official .NET Framework 4.8 SDK/targeting-pack components to the existing VS2022 instance. Generated .slnx/.vsconfig are ignored. Original output: build-evidence/fnd002-a0/generate.txt.
+
+- 2026-11-30 SDK location: VS installer accepted E-drive shared/cache paths but installed SDK under the existing C-drive kit root. After the core passed Debug/Release 94/94, attempted official SDK uninstall/reinstall with explicit `/installpath E:\WindowsKits\10`. Uninstall exit 0; reinstall exit 1001: `Cannot set the path ... because another installation has already been detected`, requiring the previous `C:\Program Files (x86)\Windows Kits\10\`. This is the user's permitted mandatory-C exception. Restoring the same signed SDK from E-drive cache to its required root; no registry override or removal of pre-existing components. Logs: build-evidence/new-machine-tools/sdk-install-E.log and E:\ToolDownloads\sdk-restore-C.log.
+
+- 2026-11-30 new-machine-core-a1: Debug `baseline_pocket_cases` failed with `FAIL entry initial fixture changed`. New machine system Git setting `core.autocrlf=true` checked out LF serialized fixtures as CRLF; the entry fixture equals its Git blob after newline conversion only (SHA256 evidence in build-evidence/new-machine-tools/newline-diagnosis.json). Add repository data LF checkout policy; wait for the original CTest run to finish, then restore affected fixtures from unchanged Git objects and rerun both configurations. No baseline regeneration, tolerance changes or global Git changes.
+
+  Original run finished Debug 93/94, CTest exit 8 (script exit 1), Release not reached. Two in-place `checkout-index --force` restoration attempts retained stat-matching files and failed raw-byte assertions before any directed test. A fresh checkout under a generated prefix used the staged LF attributes correctly; verified all 15 small pocket fixture files against unchanged HEAD blobs, then restored those exact bytes. No CSV read or rewritten, no data diff. Original `baseline_pocket_cases` directed CTest passed 1/1, exit 0. Full retry `new-machine-core-a2` running; evidence in `build-evidence/new-machine-tools/newline-restoration.json`.
 
 - 2026-11-30 new-machine-core: first attempt exited 1 with `Pass -CMake with an installed cmake.exe path` before configure. PATH/default installs/VS registration/SDK Include checks also found no usable VS2022/MSVC/Windows SDK. External toolchain installation or actual custom paths are required; no blind retries or dependent UE work. Full error, resolved clone/LFS execution restrictions and recovery commands: [new-machine evidence](evidence/new-machine-20261130.md). FND-002 remains BLOCKED; prior-machine 94/94 results do not count as current-machine acceptance.
 

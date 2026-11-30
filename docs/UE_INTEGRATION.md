@@ -1,6 +1,8 @@
 # UE Skeleton and Integration Boundary
 
-FND-002 creates module descriptors and startup/target rules only. No UE build, editor startup, map, packaging or physics integration has been performed. Exact UE5 version must be selected and its supported MSVC/SDK verified before generating project files. EngineAssociation is intentionally not fabricated.
+FND-002 still provides module descriptors and startup/target rules only. On the new machine (2026-11-30), the official VersionSelector associated the installed UE 5.8.4 CL 58902052 using its Launcher identifier `5.8`. Project generation ran, but target/module discovery reported missing NetFxSDK; full UE C++ builds and editor acceptance remain blocked on its administrator installation. No map, packaging or physics integration is claimed. See `docs/evidence/new-machine-20261130.md`.
+
+Both targets pin the actual UE 5.8 `BuildSettingsVersion.V7` and `EngineIncludeOrderVersion.Unreal5_8` to match the installed editor's shared build environment. The SnookerPhysicsCore UE module shell uses C++20 because UE5.8's UBT explicitly rejects C++17 modules; the independent PhysicsCore/RulesCore/AICore and their CMake targets remain C++17 and contain no Unreal headers. COR-009 must preserve that C++17 source compatibility while compiling the same repository sources in the UE module's required language mode. No source copies or precompiled core libraries were introduced.
 
 Dependencies: SnookerGame -> SnookerPhysicsUE -> SnookerPhysicsCore -> shared PhysicsCore/RulesCore source. SnookerEditor is Editor-only and may depend on UnrealEd; no runtime or standalone core target depends on it. The empty plugin core module is only a UE module startup hook; it is NOT the actual standalone core compiled into UE yet.
 

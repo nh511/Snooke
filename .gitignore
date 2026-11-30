@@ -20,6 +20,8 @@ CMakeSettings.json
 /UnrealProject/Plugins/**/Intermediate/
 /UnrealProject/Plugins/**/Saved/
 /UnrealProject/*.sln
+/UnrealProject/*.slnx
+/UnrealProject/.vsconfig
 
 # Local tooling and logs
 *.log
