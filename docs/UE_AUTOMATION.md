@@ -73,3 +73,27 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/ue/Test-Automation
 全新环境验收应先从 Git 清单恢复源码和 LFS 资源，再构建；不要复制旧的 `build`、
 `Binaries`、`Intermediate`、`Saved` 或 DerivedDataCache。本机 FND-007 新副本的命令、
 退出码和原始日志路径记录在 [验收证据](evidence/fnd007-20261130.md)。
+
+## FND-008 调试开关与世界绘制
+
+FND-008 使用 [Test-DebugOptions.ps1](../tools/ue/Test-DebugOptions.ps1)，配置和操作见
+[UE_DEBUG_OPTIONS.md](UE_DEBUG_OPTIONS.md)。该入口先由给定的新核心构建生成真实
+两球碰撞导出，再运行上述 FND-007 两项及以下五项，严格要求全部七项 Success：
+
+- `Snooker.Foundation.FND008.ConfigAndCommandLine`
+- `Snooker.Foundation.FND008.RuntimeMapping`
+- `Snooker.Foundation.FND008.WorldDrawing`
+- `Snooker.Foundation.FND008.ExportedDiagnostics`
+- `Snooker.Foundation.FND008.RenderedDiagnostics`
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/ue/Test-DebugOptions.ps1 -EngineRoot E:/UE_5.8 -CoreBinary <fresh-core-binary> -CoreConfiguration Debug -Evidence <new-evidence-directory> -Configuration Development -Render -TimeoutSeconds 1800
+```
+
+`-Render` 省去 NullRHI，额外要求真实 SceneCapture2D 读回、八张 PNG 和像素测量记录；
+绘制 fixture 只用于展示路径验收，真实物理数据的只读导入由 ExportedDiagnostics 单独验证。
+不传 `-Render` 时仍运行组件和映射断言，但 RenderedDiagnostics 明确不给出像素证据。
+`-Configuration DebugGame` 使用实际 `UnrealEditor-Win64-DebugGame-Cmd.exe`，
+并核对实际加载的 DebugGame 插件 DLL。
+两种模式都沿用独立 Cold DDC、Automation Quit 和严格退出码/报告校验。
+具体像素、退出码和恢复轮结果见 [FND-008 evidence](evidence/fnd008-20261130.md)。

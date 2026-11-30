@@ -105,6 +105,10 @@ enable_testing()
 add_executable(snooker_test_debug_options tests/debug_options.cpp)
 target_link_libraries(snooker_test_debug_options PRIVATE PhysicsCore)
 add_test(NAME core_debug_options COMMAND snooker_test_debug_options)
+add_test(NAME core_debug_cli COMMAND "${NODE_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tests/debug-options-cli.cjs" "${CMAKE_CURRENT_SOURCE_DIR}"
+    "${CMAKE_CURRENT_BINARY_DIR}" "$<CONFIG>" "$<TARGET_FILE:snooker_physics_lab>" "$<TARGET_FILE:snooker_simulate>")
+set_tests_properties(core_debug_cli PROPERTIES TIMEOUT 60)
 add_test(NAME physics_lab_scenarios COMMAND "${CMAKE_COMMAND}"
     "-DLAB=$<TARGET_FILE:snooker_physics_lab>" "-DSIMULATE=$<TARGET_FILE:snooker_simulate>" "-DNODE=${NODE_EXECUTABLE}"
     "-DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}" "-DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}" "-DCONFIG=$<CONFIG>"

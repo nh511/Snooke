@@ -1,6 +1,7 @@
 #include "Modules/ModuleManager.h"
 #include "HAL/IConsoleManager.h"
 #include "SnookerUELog.h"
+#include "SnookerUEDebug.h"
 
 #if !UE_BUILD_SHIPPING && !UE_BUILD_TEST
 namespace
@@ -33,6 +34,7 @@ class FSnookerPhysicsUEModule : public IModuleInterface
 public:
     void StartupModule() override
     {
+        SnookerUE::StartupDebug();
 #if !UE_BUILD_SHIPPING && !UE_BUILD_TEST
         ProbeCommand = IConsoleManager::Get().RegisterConsoleCommand(
             TEXT("Snooker.Log.Probe"),
@@ -42,6 +44,7 @@ public:
     }
     void ShutdownModule() override
     {
+        SnookerUE::ShutdownDebug();
 #if !UE_BUILD_SHIPPING && !UE_BUILD_TEST
         if (ProbeCommand)
         {

@@ -14,8 +14,8 @@ Updated: 2026-11-30. This card points to verified evidence and the next task. Th
 
 | Status | Tasks |
 |---|---:|
-| DONE | 71/121 |
-| REVIEW | 11 |
+| DONE | 72/121 |
+| REVIEW | 10 |
 | IN_PROGRESS | 0 |
 | BLOCKED | 0 |
 | TODO | 39 |
@@ -28,12 +28,12 @@ FND-007 is accepted: fresh-source core Debug/Release CTest passed 94/94 each; in
 
 ## Resume point
 
-No task is open. The current handoff checkpoint is [FND-007](sessions/2026-11-30-fnd-007-checkpoint.md). See the [checkpoint guide](sessions/README.md) for session handoffs. The next Stage A task is FND-008 for developer settings; it remains in REVIEW and was not started in this slice. Wait for the next authorized task. COR-007 through COR-010 were not started; Stage B follows Stage A acceptance.
+FND-008 is DONE. Fresh core Debug and Release passed 95/95 each. All three UE5.8.4 builds and Shipping guards passed. Development and DebugGame Editor Automation each passed 7/7. The original D3D12 pixel assertions pass after adding a collision mark in world units and using the engine's unlit text material. The rebuilt working-project Editor displayed the real simulation export, and Snooker is visible in Epic Launcher's My Projects. See the [checkpoint](sessions/2026-11-30-fnd-008-checkpoint.md) and [evidence](evidence/fnd008-20261130.md). The user's saved static-mesh change is separate from FND-008. Await authorization before starting another task.
 
 After each task passes acceptance, follow the [version control and recovery workflow](VERSION_CONTROL.md) to integrate upstream changes, push the task, and verify the GitHub branch.
 
 ## Ownership and scope
 
-The project targets a playable Snooker MVP. PhysicsCore, RulesCore and AICore are independent C++17 cores. UE owns presentation, resources and user interaction. The current UE Plugin provides module startup, dependency rules, unified log forwarding using the repository's original header-only logger, and development Automation tests. Shared core .cpp compilation and the UE service adapter belong to later COR tasks. The three real assets validate the resource layout and recovery. Gameplay assets remain future work.
+The project targets a playable Snooker MVP. PhysicsCore, RulesCore and AICore are independent C++17 cores. UE owns presentation, resources and user interaction. The current UE Plugin provides module startup, dependency rules, unified log forwarding, development Automation tests, developer debug configuration/runtime switches and read-only diagnostic drawing. It compiles the original DebugOptions parser only; shared simulation-source compilation and the UE service adapter remain later COR tasks. The three real assets validate the resource layout and recovery. Gameplay assets remain future work.
 
 Read the active checkpoint and the relevant task row and acceptance section first. The [new-machine handoff](UE5_NEW_MACHINE_HANDOFF.md) locates the sources for the selected task. Stable constraints are in [AGENTS.md](../AGENTS.md) and rationale is in [DECISIONS.md](DECISIONS.md). Keep this card current at session boundaries and keep historical detail in checkpoint and evidence documents.

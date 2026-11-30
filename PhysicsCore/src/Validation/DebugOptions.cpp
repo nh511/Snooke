@@ -99,13 +99,13 @@ bool DebugOptions::Parse(const std::string& Value, DebugOptions& Output, std::st
             for (const auto Flag : Flags) Candidate.Set(Flag);
         } else if (Token == "none") {
             Candidate.Mask = 0;
-        } else if (Token == "collisions" || Token == "contacts") {
+        } else if (Token == "collision-points" || Token == "collisions" || Token == "contacts") {
             Candidate.Set(DebugFlag::CollisionPoints);
-        } else if (Token == "normals" || Token == "contact-normal") {
+        } else if (Token == "contact-normals" || Token == "normals" || Token == "contact-normal") {
             Candidate.Set(DebugFlag::ContactNormals);
-        } else if (Token == "sleep" || Token == "sleeping-state") {
+        } else if (Token == "sleeping" || Token == "sleep" || Token == "sleeping-state") {
             Candidate.Set(DebugFlag::SleepingState);
-        } else if (Token == "steps" || Token == "step-count") {
+        } else if (Token == "physics-steps" || Token == "steps" || Token == "step-count") {
             Candidate.Set(DebugFlag::PhysicsStepCount);
         } else if (Token == "trajectory" || Token == "paths") {
             Candidate.Set(DebugFlag::Trajectory);
