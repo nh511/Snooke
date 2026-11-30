@@ -1,0 +1,22 @@
+{
+  "schema": "snooker-ue-resource-layout-v1",
+  "engineVersion": "5.8.4",
+  "virtualRoot": "/Game/Snooker",
+  "diskRoot": "UnrealProject/Content/Snooker",
+  "sourceRoots": ["UnrealProject/Source", "UnrealProject/Plugins", "PhysicsCore", "RulesCore", "AICore"],
+  "folders": {
+    "Maps": ["Map_"],
+    "Meshes": ["SM_", "SK_"],
+    "Materials": ["M_", "MI_", "T_", "MF_"],
+    "Animation": ["ABP_", "Anim_", "CR_", "AM_"],
+    "Audio": ["S_", "SC_"],
+    "UI": ["WBP_"],
+    "Data": ["DA_"],
+    "Debug": ["BP_Debug_", "M_Debug_"]
+  },
+  "examples": [
+    {"class": "Material", "package": "/Game/Snooker/Materials/M_FoundationExample", "file": "Materials/M_FoundationExample.uasset"},
+    {"class": "StaticMesh", "package": "/Game/Snooker/Meshes/SM_FoundationExample", "file": "Meshes/SM_FoundationExample.uasset", "source": "Meshes/Source/SM_FoundationExample.obj"},
+    {"class": "World", "package": "/Game/Snooker/Maps/Map_FoundationExample", "file": "Maps/Map_FoundationExample.umap"}
+  ]
+}

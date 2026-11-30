@@ -1,1 +1,1 @@
-Reserved for Unreal maps such as `Map_PhysicsLab`. No map asset has been created or validated yet.
+Use `Map_` for maps. `Map_FoundationExample.umap` is a real FND-003 resource-layout example containing a static cube; its saved mesh/material references are checked in UE5.8.4. `Map_PhysicsLab` remains a separate VAL-001 task.

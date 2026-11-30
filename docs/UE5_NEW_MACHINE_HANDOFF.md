@@ -5,7 +5,7 @@
 1. 快速恢复工具链、独立核心和 UE 项目骨架。
 2. 让 AI 按任务读取最小文件集合，避免先遍历整个仓库、构建目录、基线 CSV 和历史日志。
 
-独立核心交接基准为 `8e13c28`。2026-11-30 新电脑已完成 FND-002 的 UE5.8.4 真实工程/两配置编译/编辑器模块验收；任务状态为 `DONE 67/121`、`REVIEW 14`、`BLOCKED 1`、`TODO 39`。最新状态以 TASK_STATUS 为准，验收命令见 [FND-002 记录](evidence/fnd002-20261130.md)。UE5 项目仍是模块接入骨架，不是完整可玩的 MVP。
+独立核心交接基准为 `8e13c28`。2026-11-30 新电脑已完成 FND-002 的 UE5.8.4 工程/两配置编译/编辑器模块验收和 FND-003 的真实资源目录样例；任务状态为 `DONE 68/121`、`REVIEW 14`、`BLOCKED 0`、`TODO 39`。最新状态以 TASK_STATUS 为准，验收命令见 [FND-002 记录](evidence/fnd002-20261130.md) 和 [FND-003 记录](evidence/fnd003-20261130.md)。UE5 项目仍是模块接入骨架，不是完整可玩的 MVP。
 
 ## 1. 最短阅读路径
 
@@ -143,7 +143,7 @@ docs/                              设计、状态、验收和交接文档
 | `Plugins/SnookerPhysics/SnookerPhysics.uplugin` | 两个 Runtime module 已实际加载，尚无核心算法接入 | COR-007 至 COR-010 |
 | `SnookerPhysicsCore` | 只有 `IMPLEMENT_MODULE` | COR-009：接入同一份核心源码 |
 | `SnookerPhysicsUE` | 只有 `IMPLEMENT_MODULE` | COR-007/008：服务适配和类型转换 |
-| `Content/Snooker/**/README.md` | 资源目录占位说明，不是真实资产 | 按任务创建 `.uasset/.umap` |
+| `Content/Snooker` | 八目录规范；真实 M_FoundationExample、SM_FoundationExample、Map_FoundationExample 已保存/重新加载和 GUI 验证 | FND-004 验证干净克隆/LFS恢复；业务资源按后续任务创建 |
 
 ## 5. UE5 开发阶段
 

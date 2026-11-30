@@ -7,7 +7,7 @@ Unlisted tasks are TODO. A partial implementation is not DONE.
 |---|---|---|
 | FND-001 | DONE | Git initialized; independent source-copy Debug/Release configure, build and CTest passed (exit 0) |
 | FND-002 | DONE | UE5.8.4 CL58902052 official association, project generation, Editor Win64 Development/DebugGame builds all exit 0; final independent Debug/Release 94/94. Real GUI and four Snooker DLLs + EnhancedInput verified; en-culture engine startup smoke 429/429, zh engine-localization self-test boundary documented. See evidence/fnd002-20261130.md. Shared physical core integration remains COR-009. |
-| FND-003 | BLOCKED | Layout check passed; real UE example resource requires editor, README is not an asset |
+| FND-003 | DONE | Eight-folder naming manifest/docs; actual UE5.8.4 Material, own-OBJ StaticMesh and World saved/reloaded, 50 cm dimensions and map references verified in commandlet and real GUI. Resource-layout CTest 1/1; core Debug/Release 94/94, all exit 0. See evidence/fnd003-20261130.md. Gameplay assets remain later tasks. |
 | FND-004 | REVIEW | Local LFS hooks/attributes/ignore rules verified; clone/LFS recovery pending initial authorized commit and remote |
 | FND-005 | DONE | SI/basis conversion specification and standalone tests passed; real UE wrappers deferred to COR-008 |
 | FND-006 | REVIEW | Core category/filter/file sink tests passed; real UE log forwarding remains unvalidated |
@@ -108,6 +108,12 @@ Current machine (2026-11-30): UE 5.8.4 CL 58902052 at `E:\UE_5.8`; VS2022 Build 
 The earlier Unity/C# branch of the documents is superseded; no C# migration is being performed.
 
 ## Failure Ledger
+
+- 2026-11-30 FND-003 first create command: PowerShell rejected an unquoted comma in `-EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities` before starting Unreal (ParserError: Missing argument in parameter list). Quote the complete native option and retry; no asset creation or UE test had run. Diagnostic: build-evidence/fnd003/create-a0/launch-error.txt.
+
+  First actual UE script run (create-a1) exited -1 at the existing Maps directory: UE5.8 EditorAssetSubsystem::MakeDirectory returns false for an already-existing directory (installed source lines 1495-1508), rather than an idempotent success. Guard creation with DoesDirectoryExist and still require all eight directories to exist. No sample package was created before this failure; full traceback preserved in create-a1/report.json and editor.log.
+
+  Reload launch initially used an invalid PowerShell environment-variable identifier containing a hyphen (Unexpected token '-LocalDataCachePath'); no UE process started. Set the process environment using Environment.SetEnvironmentVariable instead; wrapper reload then exited 0 with no warnings/errors. Diagnostic: build-evidence/fnd003/reload-launch-error.txt. GUI log counting also initially matched successful test names containing Error; severity-anchored matching confirms 429 successes and zero failure messages, without changing tests.
 
 - 2026-11-30 FND-002 documentation validation helper: one task-count check omitted explicit UTF-8 and Python used the Windows GBK default, raising UnicodeDecodeError before counting. Correct the helper to read UTF-8 explicitly; no Markdown bytes were rewritten and no core/UE test failed. Original diagnostic recorded under build-evidence/fnd002-a3/doc-validation-failure.txt.
 

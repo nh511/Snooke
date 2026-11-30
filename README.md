@@ -10,9 +10,9 @@
 
 任务书共 121 项。当前唯一任务状态为：
 
-- `DONE`：67/121
+- `DONE`：68/121
 - `REVIEW`：14 项，主要是独立部分已完成但仍等待 UE5 或目标环境验收
-- `BLOCKED`：1 项，`FND-003`，真实 UE 资源样例尚待创建和验收
+- `BLOCKED`：0 项
 - `TODO`：39 项
 
 最近一次完整独立验证：
@@ -24,6 +24,8 @@
 - 四类物理实验场景通过真实物理事件序列验证
 
 `FND-002` 已在真实 UE5.8.4 下完成工程生成、Editor Development/DebugGame 编译及四模块/EnhancedInput 加载验收；英文 Culture 的引擎启动冒烟测试 429/429。中文环境下引擎自带本地化测试的已知问题和完整命令见 [`FND-002 验收`](docs/evidence/fnd002-20261130.md)。Plugin 仍只有模块入口，核心算法同源接入尚未完成。
+
+`FND-003` 已建立八类资源命名规范，并由 UE5.8.4 创建和重新加载真实材质、网格与样例地图；独立资源布局 CTest 1/1、实际编辑器内资源引用验证通过。详见 [`资源规范`](docs/UE_RESOURCE_LAYOUT.md) 和 [`验收记录`](docs/evidence/fnd003-20261130.md)。
 
 详细任务状态见 [`docs/TASK_STATUS.md`](docs/TASK_STATUS.md)，历史验收摘要见 [`docs/VALIDATION_ARCHIVE.md`](docs/VALIDATION_ARCHIVE.md)。
 
@@ -88,7 +90,7 @@
 PhysicsCore/       独立物理库
 RulesCore/         独立规则库
 AICore/            独立 AI 库
-UnrealProject/     UE5 项目、插件和资源占位结构
+UnrealProject/     UE5 项目、插件骨架、资源规范与真实样例
 data/              球桌、参数包、规则、快照和回归基线
 tests/             C++、CMake 和 Node 验证脚本
 tools/             模拟、回放、实验、性能和查看器工具
@@ -211,7 +213,7 @@ node tools/verify-shot-viewer.cjs build/service-cli-Debug-<run>
 
 以下内容仍需要 UE5.8.4 环境，不能用独立 C++ 测试替代完整验收：
 
-- DataAsset、Actor、Component、Blueprint 和真实 UE 资源
+- 游戏 DataAsset、Actor、Component、Blueprint 和业务 UE 资源（目录样例已完成）
 - UE 调试绘制、Developer Settings 和 Console Variables
 - UMG、动画、音效、输入、联机运行时和打包
 - Unreal Insights 性能分析

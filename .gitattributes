@@ -6,6 +6,8 @@
 *.ps1 text eol=crlf
 # Serialized engineering data is compared byte-for-byte with LF core output.
 data/** text=auto eol=lf
+# Wavefront geometry sources (not compiler object files) keep stable import hashes.
+UnrealProject/Content/**/*.obj text eol=lf
 *.uasset filter=lfs diff=lfs merge=lfs -text
 *.umap filter=lfs diff=lfs merge=lfs -text
 *.fbx filter=lfs diff=lfs merge=lfs -text
