@@ -1,7 +1,7 @@
 {
 	"FileVersion": 3,
 	"Category": "Games",
-	"Description": "Snooker standalone core integration host (uncompiled skeleton)",
+	"Description": "UE 5.8.4 module skeleton; standalone core integration pending",
 	"Modules": [
 		{
 			"Name": "SnookerGame",
@@ -22,6 +22,10 @@
 		{
 			"Name": "EnhancedInput",
 			"Enabled": true
+		},
+		{
+			"Name": "AndroidFileServer",
+			"Enabled": false
 		}
 	],
 	"EngineAssociation": "5.8"

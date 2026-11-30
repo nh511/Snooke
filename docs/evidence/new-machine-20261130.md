@@ -168,3 +168,21 @@ SDK 恢复后的 Debug/Release 构建及定向 CTest（core_main、core_units、
 已准备可手动双击的 `E:\Install-NetFxSDK.cmd` 和对应 `.ps1`，包含管理员检查、微软签名检查、安装退出码和 SDK 头文件验证；外层入口已修正为遇到启动失败立即报错。需要用户在桌面启动/允许 Windows 管理员确认；若需要管理员密码，应由用户在 Windows 系统提示中输入。安装成功会写出 `E:\ToolDownloads\NetFxSDK-install-status.json`。
 
 当前状态：**FND-002 BLOCKED**。外部管理员操作是停止条件，未达到或虚构四次相同编译失败；不再反复弹出 UAC，不推进 FND-003。待 SDK 实际安装并验证后，重新生成工程、依次运行前述 Development/DebugGame 构建和编辑器验收。尚未执行两个 UE C++ 构建命令，也未启动编辑器/确认四模块和 EnhancedInput，因此没有任何 UE 编辑器验收通过记录。
+
+## 用户完成管理员确认后的恢复记录
+
+用户随后双击手动入口并允许 Windows 管理员提示。检查 `E:\ToolDownloads\NetFxSDK-install-status.json` 为 InstallerSucceeded、ExitCode 0；vswhere 确认 E:\VS2022 包含 .NET Framework 4.8 SDK/TargetingPack。SDK 注册根目录为 `C:\Program Files (x86)\Windows Kits\NETFXSDK\4.8`，`Include\um\mscoree.h`、`Lib\um\x64\mscoree.lib` 以及 4.8 引用程序集 mscorlib.dll 均实际存在。此前管理员阻塞解除，FND-002 恢复 IN_PROGRESS；前一节 BLOCKED 是该操作之前的历史记录。
+
+随后实际执行（完整输出 `build-evidence/fnd002-a2`）：
+
+| 验收环节 | 退出码 / 结果 |
+|---|---|
+| UE5.8.4 重新生成 VS2022 工程 | 0；之前目标设置与 SwarmInterface/NetFxSDK 错误均未再出现 |
+| SnookerEditor Win64 Development | 0；21 个构建动作，128.90 秒 |
+| SnookerEditor Win64 DebugGame | 0；21 个构建动作，111.57 秒 |
+
+两个构建都实际使用 MSVC toolchain 14.44.35230（编译器 19.44.35230）、Windows SDK 10.0.26100.0；四模块的 Development/DebugGame DLL 均已由 UBT 编译/链接。结果不代表独立核心算法已经集成到 Plugin（仍由 COR-009 负责）。
+
+正在执行 `Test-Current.ps1 -Run fnd002-ue-final -CMake E:\CMake\bin\cmake.exe` 完整 Debug/Release 回归，之后进行实际编辑器与模块加载验收。当前仍未标记 DONE。
+
+后续最终验收已完成：该回归 Debug/Release 各 94/94、所有退出码 0；真实 GUI 与四模块/EnhancedInput 全部加载。初次中文进程的引擎自测试本地化问题保留原始日志，英文 Culture 对照及最终共享配置复核均为引擎启动冒烟 429/429、0 错误。最终两配置复核/工程生成也均 exit 0。**FND-002 已更新为 DONE**，完整可复现命令及未完成边界见 [最终验收记录](fnd002-20261130.md)。本节先前 IN_PROGRESS/BLOCKED 描述均为按时间保留的过程记录。

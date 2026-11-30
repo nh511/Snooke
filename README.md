@@ -10,9 +10,9 @@
 
 任务书共 121 项。当前唯一任务状态为：
 
-- `DONE`：66/121
+- `DONE`：67/121
 - `REVIEW`：14 项，主要是独立部分已完成但仍等待 UE5 或目标环境验收
-- `BLOCKED`：2 项，`FND-002`、`FND-003`，原因是当前没有 UE5 编辑器和真实 UE 资源验收环境
+- `BLOCKED`：1 项，`FND-003`，真实 UE 资源样例尚待创建和验收
 - `TODO`：39 项
 
 最近一次完整独立验证：
@@ -22,6 +22,8 @@
 - 配置、构建和测试退出码全部为 `0`
 - 22 球真实物理数据通过 Chrome/CDP 查看器验证
 - 四类物理实验场景通过真实物理事件序列验证
+
+`FND-002` 已在真实 UE5.8.4 下完成工程生成、Editor Development/DebugGame 编译及四模块/EnhancedInput 加载验收；英文 Culture 的引擎启动冒烟测试 429/429。中文环境下引擎自带本地化测试的已知问题和完整命令见 [`FND-002 验收`](docs/evidence/fnd002-20261130.md)。Plugin 仍只有模块入口，核心算法同源接入尚未完成。
 
 详细任务状态见 [`docs/TASK_STATUS.md`](docs/TASK_STATUS.md)，历史验收摘要见 [`docs/VALIDATION_ARCHIVE.md`](docs/VALIDATION_ARCHIVE.md)。
 
@@ -209,7 +211,6 @@ node tools/verify-shot-viewer.cjs build/service-cli-Debug-<run>
 
 以下内容仍需要 UE5.8.4 环境，不能用独立 C++ 测试替代完整验收：
 
-- UE 编辑器启动、项目编译和插件实际加载
 - DataAsset、Actor、Component、Blueprint 和真实 UE 资源
 - UE 调试绘制、Developer Settings 和 Console Variables
 - UMG、动画、音效、输入、联机运行时和打包

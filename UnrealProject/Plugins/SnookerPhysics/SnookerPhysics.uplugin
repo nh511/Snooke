@@ -3,7 +3,7 @@
   "Version": 1,
   "VersionName": "0.1.0",
   "FriendlyName": "Snooker Physics",
-  "Description": "Standalone core and UE adapter boundary; not yet compiled or integrated",
+  "Description": "UE module skeleton; shared core source and service integration pending",
   "Category": "Physics",
   "CanContainContent": false,
   "Modules": [

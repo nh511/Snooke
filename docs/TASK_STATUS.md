@@ -6,7 +6,7 @@ Unlisted tasks are TODO. A partial implementation is not DONE.
 | ID | Status | Evidence / Remaining acceptance |
 |---|---|---|
 | FND-001 | DONE | Git initialized; independent source-copy Debug/Release configure, build and CTest passed (exit 0) |
-| FND-002 | BLOCKED | 2026-11-30: UE 5.8.4 CL 58902052 associated by official selector; VS2022/MSVC/Windows SDK/CMake installed; core Debug/Release 94/94 exit 0. UE target rules updated for 5.8, but SwarmInterface requires NetFxSDK: both administrator launch requests were canceled before installation. Manual E:\Install-NetFxSDK.cmd entry prepared. Clean regeneration, Editor Development/DebugGame builds and editor/module acceptance pending. See evidence/new-machine-20261130.md |
+| FND-002 | DONE | UE5.8.4 CL58902052 official association, project generation, Editor Win64 Development/DebugGame builds all exit 0; final independent Debug/Release 94/94. Real GUI and four Snooker DLLs + EnhancedInput verified; en-culture engine startup smoke 429/429, zh engine-localization self-test boundary documented. See evidence/fnd002-20261130.md. Shared physical core integration remains COR-009. |
 | FND-003 | BLOCKED | Layout check passed; real UE example resource requires editor, README is not an asset |
 | FND-004 | REVIEW | Local LFS hooks/attributes/ignore rules verified; clone/LFS recovery pending initial authorized commit and remote |
 | FND-005 | DONE | SI/basis conversion specification and standalone tests passed; real UE wrappers deferred to COR-008 |
@@ -99,7 +99,7 @@ Unlisted tasks are TODO. A partial implementation is not DONE.
 
 Historical validation machine: CMake 4.4.4, VS2022 Build Tools, MSVC 19.44, Windows SDK 10.0.26100.0, Git and Git LFS; no UE acceptance on that machine.
 
-Current machine (2026-11-30): UE 5.8.4 CL 58902052 at `E:\UE_5.8`; VS2022 Build Tools 17.14.45 at `E:\VS2022`, MSVC 19.44.35230, Windows SDK 10.0.26100.0, CMake 4.4.4 at `E:\CMake`, Git 2.54.0.windows.1, Git LFS 3.7.1, Node v20.13.1. SDK is required by its installer to use the existing C-drive kit root; VS/shared/cache/CMake use E. `new-machine-core-a2` passed Debug/Release 94/94, all five configure/build/test exits 0; after SDK recovery both builds and directed 3/3 tests passed again. Real UE generation discovered missing .NET Framework SDK; its two administrator launch requests were canceled before installation. User must allow the prepared installer entry. No UE C++ compilation/editor/asset acceptance is claimed. See [environment evidence and FND-002 plan](evidence/new-machine-20261130.md).
+Current machine (2026-11-30): UE 5.8.4 CL 58902052 at `E:\UE_5.8`; VS2022 Build Tools 17.14.45 at `E:\VS2022`, MSVC 19.44.35230, Windows SDK 10.0.26100.0, CMake 4.4.4 at `E:\CMake`, Git 2.54.0.windows.1, Git LFS 3.7.1, Node v20.13.1, .NET Framework 4.8 SDK/targeting pack verified. SDK uses the installer-required existing C-drive kit root; VS/shared/cache/CMake use E. `fnd002-ue-final` configure and Debug/Release build/CTest all exit 0, 94/94 each. FND-002 project generation, both UE Editor configurations and actual GUI/five-DLL audit passed; English engine startup smoke 429/429. Chinese-locale engine self-test issue is documented. Actual game resource acceptance remains FND-003 onward. See [FND-002 acceptance](evidence/fnd002-20261130.md) and [environment history](evidence/new-machine-20261130.md).
 
 ## History
 
@@ -108,6 +108,12 @@ Current machine (2026-11-30): UE 5.8.4 CL 58902052 at `E:\UE_5.8`; VS2022 Build 
 The earlier Unity/C# branch of the documents is superseded; no C# migration is being performed.
 
 ## Failure Ledger
+
+- 2026-11-30 FND-002 documentation validation helper: one task-count check omitted explicit UTF-8 and Python used the Windows GBK default, raising UnicodeDecodeError before counting. Correct the helper to read UTF-8 explicitly; no Markdown bytes were rewritten and no core/UE test failed. Original diagnostic recorded under build-evidence/fnd002-a3/doc-validation-failure.txt.
+
+- 2026-11-30 FND-002 editor startup: real Chinese-locale editor opened, responded, loaded all four Snooker DLLs and EnhancedInput, but startup logged 13 `LogAutomationTest: Error: Condition failed`. Installed engine source shows UnifiedError smoke tests compare localized messages against hard-coded English strings (`Core/Tests/Experimental/UnifiedError/UnifiedErrorTests.cpp:485` etc.), while the zh-CN log contains translated messages. Preserve the original startup log and window/module audit; perform an English-culture process comparison without editing engine source, expectations, project culture settings or skipping tests. Original evidence: build-evidence/fnd002-a2/editor.log and editor-audit-zh.json. Editor/module acceptance remains in progress until the comparison is assessed.
+
+  Resolved for reproducible acceptance: the same full GUI executable with process-only `-Culture=en` passed all 429 startup smoke tests (14 UnifiedError tests), zero automation errors; final configuration recheck also 429/429. No engine changes or test skips, and Chinese UI is not claimed fixed. Final window/DLL/config audit: build-evidence/fnd002-a3/editor-audit.json and editor-summary.json. All explicit FND-002 acceptance conditions now pass; task DONE.
 
 - 2026-11-30 NetFxSDK: actual UE generation requires .NET Framework SDK for SwarmInterface. Direct VS bootstrapper elevation was canceled; retry through a visible PowerShell administrator helper was also canceled before the helper/installer ran. The latter wrapper printed an empty exit code after Start-Process failed, so its shell exit 0 is NOT an install success; no SDK install-status file or registry installation exists. Prepared E:\Install-NetFxSDK.cmd/.ps1 with explicit failure propagation and Microsoft-signature checks. Stop for the user's external Windows administrator confirmation (not four repeated compiler failures); FND-002 BLOCKED. No further UAC retries or dependent tasks.
 

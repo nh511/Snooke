@@ -5,7 +5,7 @@
 1. 快速恢复工具链、独立核心和 UE 项目骨架。
 2. 让 AI 按任务读取最小文件集合，避免先遍历整个仓库、构建目录、基线 CSV 和历史日志。
 
-当前基准提交为 `8e13c28`。任务状态为 `DONE 66/121`、`REVIEW 14`、`BLOCKED 2`、`TODO 39`。独立 C++ 核心已经完成较大部分，但 UE5 项目仍是接入骨架，不是完整可玩的 MVP。
+独立核心交接基准为 `8e13c28`。2026-11-30 新电脑已完成 FND-002 的 UE5.8.4 真实工程/两配置编译/编辑器模块验收；任务状态为 `DONE 67/121`、`REVIEW 14`、`BLOCKED 1`、`TODO 39`。最新状态以 TASK_STATUS 为准，验收命令见 [FND-002 记录](evidence/fnd002-20261130.md)。UE5 项目仍是模块接入骨架，不是完整可玩的 MVP。
 
 ## 1. 最短阅读路径
 
@@ -59,8 +59,8 @@ AI 应先用 `rg -n "符号名|任务 ID" <指定目录>` 定位，再读取命�
 当前验证工具链：
 
 ```text
-MSVC 19.44.35229 / VS2022 Build Tools
-Windows SDK 10.0.26100.0
+MSVC 19.44.35230 / VS2022 Build Tools 17.14.45
+Windows SDK 10.0.26100.0 / .NET Framework 4.8 SDK + TargetingPack
 CMake 4.4.4 / C++17 / x64
 ```
 
@@ -102,7 +102,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass `
 
 ### UE 项目文件
 
-`UnrealProject/Snooker.uproject` 当前没有伪造 `EngineAssociation`，这是有意的。安装 UE5.8.4 后，用实际安装目录中的 UnrealVersionSelector 关联项目并生成 Visual Studio 文件，不要复制旧电脑的 `.sln`、`Intermediate` 或 `Binaries`。
+`UnrealProject/Snooker.uproject` 的 `EngineAssociation=5.8` 已由官方 VersionSelector 根据本机 Launcher 的 UE5.8.4 安装写入，没有伪造 GUID。新机器仍须核实实际完整版本并用真实安装关联/生成，不能只凭 `5.8` 字符串推断补丁版本；不要复制旧电脑的 `.sln`、`Intermediate` 或 `Binaries`。
 
 典型命令形式：
 
@@ -137,10 +137,10 @@ docs/                              设计、状态、验收和交接文档
 
 | 文件/模块 | 当前状态 | 新电脑第一步 |
 |---|---|---|
-| `UnrealProject/Snooker.uproject` | 项目描述，启用 Game、Editor、Plugin、EnhancedInput | 关联 UE5.8.4 并生成工程文件 |
-| `Source/SnookerGame` | Game module 启动代码和 Build.cs | 确认 Editor Development 编译 |
-| `Source/SnookerEditor` | Editor module 启动代码和 Build.cs | 确认 Editor target 编译 |
-| `Plugins/SnookerPhysics/SnookerPhysics.uplugin` | 两个 Runtime module 声明 | 确认插件被编辑器发现 |
+| `UnrealProject/Snooker.uproject` | 实际 UE5.8.4 关联、生成和两配置编译已验证 | 新机器重复版本/生成/编译验收 |
+| `Source/SnookerGame` | 仅启动代码；两配置编译和真实加载通过 | 后续游戏层任务 |
+| `Source/SnookerEditor` | 仅启动代码；两配置编译和真实加载通过 | 后续 Editor 工具任务 |
+| `Plugins/SnookerPhysics/SnookerPhysics.uplugin` | 两个 Runtime module 已实际加载，尚无核心算法接入 | COR-007 至 COR-010 |
 | `SnookerPhysicsCore` | 只有 `IMPLEMENT_MODULE` | COR-009：接入同一份核心源码 |
 | `SnookerPhysicsUE` | 只有 `IMPLEMENT_MODULE` | COR-007/008：服务适配和类型转换 |
 | `Content/Snooker/**/README.md` | 资源目录占位说明，不是真实资产 | 按任务创建 `.uasset/.umap` |
@@ -324,7 +324,7 @@ AI 只能查询和提交 `ShotInput`，不能直接修改快照、比分或球�
 | `Source/SnookerEditor/SnookerEditor.Build.cs` | Editor-only 依赖 |
 | `Source/SnookerEditor/Private/SnookerEditorModule.cpp` | Editor 模块启动 |
 | `Plugins/SnookerPhysics/SnookerPhysics.uplugin` | 插件和两个 Runtime module 声明 |
-| `SnookerPhysicsCore/SnookerPhysicsCore.Build.cs` | 计划编译共享核心的 UE 模块；当前只有 Core/Cpp17 配置 |
+| `SnookerPhysicsCore/SnookerPhysicsCore.Build.cs` | Core/C++20 的 UE5.8 模块外壳；独立核心仍 C++17，同源编译待 COR-009 |
 | `SnookerPhysicsCore/Private/SnookerPhysicsCoreModule.cpp` | Plugin Core 启动 |
 | `SnookerPhysicsUE/SnookerPhysicsUE.Build.cs` | 计划放 UE 转换层；当前依赖 Core module |
 | `SnookerPhysicsUE/Private/SnookerPhysicsUEModule.cpp` | UE adapter 启动 |
