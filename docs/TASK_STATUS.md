@@ -6,7 +6,7 @@ Unlisted tasks are TODO. A partial implementation is not DONE.
 | ID | Status | Evidence / Remaining acceptance |
 |---|---|---|
 | FND-001 | DONE | Git initialized; independent source-copy Debug/Release configure, build and CTest passed (exit 0) |
-| FND-002 | BLOCKED | Project/plugin/module skeleton and design created; descriptors checked; no UE editor for Development/DebugGame build |
+| FND-002 | BLOCKED | 2026-11-30: UE 5.8.4 CL 58902052 found at E:\UE_5.8; VS2022/MSVC, usable Windows SDK and CMake not found; core preflight exit 1; project generation, both UE builds and editor acceptance pending. See evidence/new-machine-20261130.md |
 | FND-003 | BLOCKED | Layout check passed; real UE example resource requires editor, README is not an asset |
 | FND-004 | REVIEW | Local LFS hooks/attributes/ignore rules verified; clone/LFS recovery pending initial authorized commit and remote |
 | FND-005 | DONE | SI/basis conversion specification and standalone tests passed; real UE wrappers deferred to COR-008 |
@@ -97,8 +97,9 @@ Unlisted tasks are TODO. A partial implementation is not DONE.
 
 ## Current Toolchain
 
-CMake 4.4.4, VS2022 Build Tools, MSVC 19.44, Windows SDK 10.0.26100.0, Git and Git LFS.
-Unreal Engine 5.8.4 is not installed/validated; no UE compilation or asset import is claimed.
+Historical validation machine: CMake 4.4.4, VS2022 Build Tools, MSVC 19.44, Windows SDK 10.0.26100.0, Git and Git LFS; no UE acceptance on that machine.
+
+Current machine (2026-11-30): UE 5.8.4 CL 58902052 is installed at `E:\UE_5.8`; Git 2.54.0.windows.1, Git LFS 3.7.1, Node v20.13.1 verified. VS2022/MSVC, usable Windows SDK and CMake were not found. `Test-Current.ps1 -Run new-machine-core` exited 1 before configure (missing CMake). No current-machine Debug/Release or UE compilation/editor/asset acceptance is claimed. See [environment evidence and FND-002 plan](evidence/new-machine-20261130.md).
 
 ## History
 
@@ -107,6 +108,8 @@ Unreal Engine 5.8.4 is not installed/validated; no UE compilation or asset impor
 The earlier Unity/C# branch of the documents is superseded; no C# migration is being performed.
 
 ## Failure Ledger
+
+- 2026-11-30 new-machine-core: first attempt exited 1 with `Pass -CMake with an installed cmake.exe path` before configure. PATH/default installs/VS registration/SDK Include checks also found no usable VS2022/MSVC/Windows SDK. External toolchain installation or actual custom paths are required; no blind retries or dependent UE work. Full error, resolved clone/LFS execution restrictions and recovery commands: [new-machine evidence](evidence/new-machine-20261130.md). FND-002 remains BLOCKED; prior-machine 94/94 results do not count as current-machine acceptance.
 
 - PHY-018 run p18: first Debug run 45/46. Constructed jaw test used an endpoint-only analytic expectation although the slanted segment interior contacted earlier. Retry 1 separates endpoint and perpendicular-segment analytic fixtures, without loosening tolerance or changing the sweep solver. Original failure retained in build-evidence/p18.
 
