@@ -93,7 +93,7 @@ Unlisted tasks are TODO. A partial implementation is not DONE.
 - One task at a time: IN_PROGRESS, REVIEW, then DONE only after all applicable acceptance criteria pass.
 - UE-dependent acceptance is recorded separately and is never replaced by standalone tests.
 - Initial failure plus at most three retries; stop after the fourth failure, record BLOCKED and notify the user.
-- No identity changes, skipped tests, or mocked physics acceptance. User-authorized per-task commits and per-stage pushes follow the continuation plan below.
+- No identity changes, skipped tests, or mocked physics acceptance. Commit each completed task, fetch and integrate upstream changes and required LFS objects, then push the task to GitHub as described in VERSION_CONTROL.md.
 
 ## Current Toolchain
 

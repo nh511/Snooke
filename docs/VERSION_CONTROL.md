@@ -1,6 +1,12 @@
 # 版本控制与 UE 恢复
 
-使用当前仓库已有提交身份，主分支 main；只允许 fast-forward pull，不 force push，不修改全局 Git 配置。用户已授权每任务单独中文摘要提交，每阶段完成后推送。
+使用当前仓库已有提交身份，主分支为 main。每项任务验收后单独提交，先下载并合入 GitHub 上尚未同步的提交和所需 LFS 对象，再将该任务推送到 GitHub。
+
+1. 推送前执行 `git fetch origin main`，核对本地与 `origin/main` 的差异，并恢复上游变更所需的 LFS 对象。
+2. 可以快进时只做 fast-forward 更新。双方已分叉时在隔离工作树合并并核对冲突，保留两边的提交。
+3. 通过提交前检查后执行 `git push origin main`。用 `git ls-remote origin refs/heads/main` 核对 GitHub 上的提交。任务新增或更改 LFS 资源时，从独立克隆复核下载和哈希。
+
+只允许 fast-forward pull，禁止 force push 和修改全局 Git 配置。
 
 `.uasset`、`.umap`、`.fbx`、`.wav`、`.exr`、`.psd` 通过 `.gitattributes` 使用 Git LFS。自建小型 Wavefront `.obj` 导入源是文本模型数据，固定 LF；独立工程参数/基线固定 LF，不能改换行或期望值掩盖字节比较失败。
 
