@@ -4,14 +4,14 @@
 - Branch: main
 - Baseline commit: `0806203`，本任务实现与验收基于其上的工作树。
 - Working-tree changes: 仅下列 FND-006 文件；提交归属用本 checkpoint 的 Git 历史查询。
-- Remote verification: 启动时 `git fetch origin` 成功后 `origin/main...HEAD=0/0`；发布复核见下方。
+- Remote verification: 2026-11-30 已用 `git ls-remote origin refs/heads/main` 核实实现提交 `c4322f6` 发布；详情见下方。
 - Status: DONE；70/121 DONE，12 REVIEW，39 TODO。
 
 ## Goal 与完成项
 
 复用现有独立 Logger，将 Physics、Rules、Shot、Replay、Validation、Interaction
 转发为 UE 原生日志；保留 ShotId/UTF-8，验证核心与 UE 两层过滤、级别与正式版本降量。
-独立核心没有新增 Unreal 头文件或复制源码。UE 原始日志头由 Build.cs 直接引用。
+独立核心没有新增 Unreal 头文件或复制源码。独立核心原始日志头由 Build.cs 直接引用。
 Production sink 最低 Warning，Test/Shipping 自动强制；诊断命令不编译进正式版本。
 
 ## Modified files
@@ -59,8 +59,13 @@ Production sink 最低 Warning，Test/Shipping 自动强制；诊断命令不编
 
 ## 发布与下一步
 
-验收已通过；发布前将按 VERSION_CONTROL.md 再 fetch、核对上游与 LFS，提交后
-push 并以 `git ls-remote origin refs/heads/main` 核实实时远端。实际结果待发布流程填写。
+2026-11-30 按 VERSION_CONTROL.md 发布前执行 `git fetch origin main`，双方独有提交
+为 `0/0`，无需合并；`git lfs pull origin` 完成，`git lfs fsck --objects` 为 OK，
+无新增 LFS 对象。十个文件通过 UTF-8、引用、格式、状态一致性及密钥模式检查，
+暂存清单无生成目录。提交 `c4322f6fef9984ae907d9ff7ec177a74c6c7ed2b` 后
+`git push origin main` 成功，实时 `git ls-remote origin refs/heads/main` 返回同一哈希。
+本机记录在 `build-evidence/fnd006/publish-implementation.json`。
+本段是该次发布快照；本 checkpoint 的发布补记提交通过 Git 历史查询，后续仍需核对实时 Git。
 
 本次停在 FND-006。下一会话先核对实时 Git，读取 PROJECT_STATE 和此 checkpoint；
 仅在用户授权后选择 FND-007 或 FND-008。优先读其台账与任务契约，不读取全部历史
