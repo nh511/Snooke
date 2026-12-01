@@ -150,3 +150,16 @@ DebugGame additionally verifies the actual DebugGame Plugin DLL was loaded. Vect
 round trips use absolute component tolerance `1e-12`; transformed UE points use `1e-9` cm.
 Quaternion input validation retains the independent core squared-norm tolerance `1e-9`.
 These are conversion tests, with no connected physics service or UE/CLI simulation parity.
+
+## COR-009 shared source compilation
+
+Build fresh `SnookerEditor Win64 Development` and `DebugGame` with the actual UE5.8.4 install,
+then run the same driver with `-Suite COR009` for each configuration. This selects exactly
+eight tests: all three COR-007 lifecycle/unavailable-service cases, all four COR-008 conversion
+cases, and `Snooker.Integration.COR009.SharedSourceLinkage` from the Core module.
+
+The new case checks the already-loaded Core DLL path and executes original, non-inline PhysicsCore
+parsing and RulesCore ball-value lookup without a backend or shot. The report must contain all eight
+as Success, with Editor/driver exits 0 and the existing real DebugGame DLL/completion checks.
+Compile/link response files separately prove that all 51 original core TUs enter the DLL; the
+Automation smoke does not replace that source audit or claim COR-010 simulation parity.

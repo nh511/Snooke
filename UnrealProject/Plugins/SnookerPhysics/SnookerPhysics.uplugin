@@ -3,7 +3,7 @@
   "Version": 1,
   "VersionName": "0.1.0",
   "FriendlyName": "Snooker Physics",
-  "Description": "UE module skeleton; shared core source and service integration pending",
+  "Description": "Original PhysicsCore/RulesCore sources compiled in the Plugin; service backend pending",
   "Category": "Physics",
   "CanContainContent": false,
   "Modules": [

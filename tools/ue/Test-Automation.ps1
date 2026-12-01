@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory=$true)][string]$EngineRoot,
     [Parameter(Mandatory=$true)][string]$Evidence,
-    [ValidateSet('FND007', 'COR007', 'COR008')][string]$Suite = 'FND007',
+    [ValidateSet('FND007', 'COR007', 'COR008', 'COR009')][string]$Suite = 'FND007',
     [ValidateSet('Development', 'DebugGame')][string]$Configuration = 'Development',
     [ValidateRange(30,1800)][int]$TimeoutSeconds = 300
 )
@@ -27,6 +27,14 @@ if ($Suite -eq 'COR008') {
     $filter = 'Snooker.Integration.COR008.'
     $expected = @('Snooker.Integration.COR008.Vectors', 'Snooker.Integration.COR008.Quaternions',
         'Snooker.Integration.COR008.Transforms', 'Snooker.Integration.COR008.InvalidInputs')
+}
+if ($Suite -eq 'COR009') {
+    $filter = 'Snooker.Integration.'
+    $expected = @('Snooker.Integration.COR007.SubsystemLifecycle',
+        'Snooker.Integration.COR007.ComponentLifecycle', 'Snooker.Integration.COR007.UnavailableService',
+        'Snooker.Integration.COR008.Vectors', 'Snooker.Integration.COR008.Quaternions',
+        'Snooker.Integration.COR008.Transforms', 'Snooker.Integration.COR008.InvalidInputs',
+        'Snooker.Integration.COR009.SharedSourceLinkage')
 }
 if (Test-Path -LiteralPath $Evidence) { throw 'Use a new evidence directory' }
 New-Item -ItemType Directory -Path $Evidence -Force | Out-Null

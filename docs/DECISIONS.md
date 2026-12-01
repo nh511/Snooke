@@ -30,14 +30,14 @@ Faults are not `PhysicsEventKind` values. A physical failure latches `PhysicsRun
 
 Use one engine-created `USnookerPhysicsSubsystem` per Game/PIE/GamePreview world. Ball/table
 SceneComponents are presentation bindings with weak world references, no solver state and no
-simulation tick. The Subsystem will exclusively own the real core service when COR-009 connects
-it. Until then, native shot/step/snapshot operations explicitly fail without modifying outputs;
+simulation tick. The Subsystem will exclusively own the real core service in future backend
+integration. Until then, native shot/step/snapshot operations explicitly fail without modifying outputs;
 adapter unavailability is separate from physical run state and faults.
 
 Native subscriptions carry the original const core event/fault payloads through separate private
 delegates, with explicit Add/Remove handles and teardown cleanup. Do not expose a mutable delegate
 for external broadcasting: this installation's UE5.8 `DECLARE_EVENT` macro does not restrict
-`Broadcast`. Real service forwarding and parity tests remain COR-009/010.
+`Broadcast`. Real service forwarding remains future backend work; parity tests remain COR-010.
 See [the public interface contract](UE_INTEGRATION.md#cor-007-public-interface).
 
 ## UE type conversion ownership (COR-008, 2026-12-01)
@@ -52,6 +52,21 @@ Reject nonfinite inputs/results and nonunit quaternions using the existing core 
 preserve outputs on failure and return an explicit adapter result. Do not clamp, silently
 normalize or classify conversion errors as physical faults. Keep native conversion separate
 from future Blueprint/service integration. See [the conversion contract](UE_INTEGRATION.md#cor-008-type-conversion-boundary).
+
+## Original core source compilation in UE (COR-009, 2026-12-01)
+
+Use UE5.8.4 UBT's `ConditionalAddModuleDirectory` to discover `PhysicsCore/src` and
+`RulesCore/src` directly. Keep the repository source authoritative: no copied core files,
+generated include wrappers or prebuilt core libraries. The UE module compiles the C++17-compatible
+source in UE's required C++20 mode, without PCH/unity contamination. Use precise floating-point
+semantics, no RTTI, and consistent exception/dynamic-release-CRT/STL settings across the Core DLL
+and adapter. Restrict the optional standalone-empty export macro to the current DebugOptions DLL
+boundary. Do not add a simulation backend or broaden symbol exports before that work is authorized.
+
+The user narrowed COR-009 to compilation and linkage. Earlier COR-007 notes assigning backend
+ownership and event/fault forwarding to COR-009 are superseded for this slice; those contracts
+remain required future work. COR-010 still owns UE/CLI result comparison and is not started here.
+See [the compilation contract](UE_INTEGRATION.md#cor-009-shared-source-compilation).
 
 ## Data authority
 

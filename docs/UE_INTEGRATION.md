@@ -1,12 +1,12 @@
 # UE Plugin Public Interface and Integration Boundary
 
-FND-002 is accepted on UE 5.8.4 CL 58902052 (2026-11-30): official association `5.8`, project generation and Editor Win64 Development/DebugGame builds all exit 0; real GUI/four Snooker DLLs/EnhancedInput verified; independent Debug/Release 94/94 and English-culture engine startup smoke 429/429. The plugin now also supplies logging/debug presentation and the COR-007 public class skeletons described below; packaging and shared simulation integration remain pending. See `docs/evidence/fnd002-20261130.md`, including the engine's Chinese-localization smoke-test limitation.
+FND-002 is accepted on UE 5.8.4 CL 58902052 (2026-11-30): official association `5.8`, project generation and Editor Win64 Development/DebugGame builds all exit 0; real GUI/four Snooker DLLs/EnhancedInput verified; independent Debug/Release 94/94 and English-culture engine startup smoke 429/429. The plugin now also supplies logging/debug presentation and the COR-007 public class skeletons described below; packaging and live simulation service integration remain pending. See `docs/evidence/fnd002-20261130.md`, including the engine's Chinese-localization smoke-test limitation.
 
 FND-003 adds actual saved Material/StaticMesh/World examples with an authored OBJ import source and eight-folder naming contract. UE5.8.4 commandlet reload and real editor API checks passed, including 50 cm geometry and map references; resource-layout CTest 1/1 and core Debug/Release 94/94. Map_FoundationExample is a directory fixture; Map_PhysicsLab and gameplay resources remain future tasks. See `docs/UE_RESOURCE_LAYOUT.md` and `docs/evidence/fnd003-20261130.md`.
 
-Both targets pin the actual UE 5.8 `BuildSettingsVersion.V7` and `EngineIncludeOrderVersion.Unreal5_8` to match the installed editor's shared build environment. The SnookerPhysicsCore UE module shell uses C++20 because UE5.8's UBT explicitly rejects C++17 modules; the independent PhysicsCore/RulesCore/AICore and their CMake targets remain C++17 and contain no Unreal headers. COR-009 must preserve that C++17 source compatibility while compiling the same repository sources in the UE module's required language mode. No source copies or precompiled core libraries were introduced.
+Both targets pin the actual UE 5.8 `BuildSettingsVersion.V7` and `EngineIncludeOrderVersion.Unreal5_8` to match the installed editor's shared build environment. The SnookerPhysicsCore UE module compiles in C++20 because UE5.8's UBT explicitly rejects C++17 modules; the independent PhysicsCore/RulesCore/AICore and their CMake targets remain C++17 and contain no Unreal headers. COR-009 preserves that C++17 source compatibility while compiling the same repository sources in the UE module's required language mode. No source copies or precompiled core libraries were introduced.
 
-Dependencies: SnookerGame -> SnookerPhysicsUE -> SnookerPhysicsCore -> shared PhysicsCore/RulesCore source. SnookerEditor is Editor-only and may depend on UnrealEd; no runtime or standalone core target depends on it. The empty plugin core module is only a UE module startup hook; it is NOT the actual standalone core compiled into UE yet.
+Dependencies: SnookerGame -> SnookerPhysicsUE -> SnookerPhysicsCore -> shared PhysicsCore/RulesCore source. SnookerEditor is Editor-only and may depend on UnrealEd; no runtime or standalone core target depends on it. COR-009 registers the original core source directories with UBT as described below; service integration remains pending.
 
 ## COR-007 public interface
 
@@ -28,9 +28,10 @@ component ticks, owns a Chaos body, constructs a service, or writes solver/rules
 PhysicsCore owns simulation results; RulesCore owns scoring, fouls, turns and rule state.
 
 All native calls and subscription changes run on the game thread. The Subsystem does not
-tick or accumulate frame time automatically. COR-009 will construct and exclusively own
-the real `ISnookerPhysicsService` here and destroy it before Subsystem teardown; COR-007
-intentionally has no backend instance or service injection API.
+tick or accumulate frame time automatically. Future backend integration must construct and
+exclusively own the real `ISnookerPhysicsService` here and destroy it before Subsystem teardown.
+COR-009 is limited to shared-source compilation; it preserves COR-007's absent backend and
+does not add a service injection API.
 
 `GetAvailability()` returns `NotInitialized` before initialization/after teardown, and
 `BackendUnavailable` for the initialized skeleton. Adapter availability is separate from
@@ -55,7 +56,7 @@ storage and broadcast are private; subscribers cannot manufacture a forwarded ev
 Deinitialization clears both channels. Consumers remove their handles on teardown;
 UObject consumers should use weak `CreateUObject` bindings rather than raw pointers.
 
-The forwarding contract for COR-009 is synchronous borrowed `const PhysicsEvent&`
+The future backend forwarding contract is synchronous borrowed `const PhysicsEvent&`
 payloads in core `Sequence` order, exactly once for each newly emitted event, with no
 replay on subscribe. Callback references must not be retained; copy values if needed.
 Callbacks must not re-enter shot/step operations. `PhysicsFault` is a separate borrowed
@@ -63,14 +64,15 @@ Callbacks must not re-enter shot/step operations. `PhysicsFault` is a separate b
 `Fault` event. Preserve the core's last completed step/events on fault; expose neither
 adapter unavailability nor rejected input as a physical fault. The current skeleton
 broadcasts neither channel. Real forwarding, reset/deduplication and reentrancy enforcement
-must be implemented and tested with the real backend in COR-009.
+remain future backend work, outside this COR-009 source-compilation slice.
 
 ## COR-008 type conversion boundary
 
 The UE module owns `Public/SnookerTypeConversions.h` and `Private/SnookerTypeConversions.cpp`.
 `SnookerUE::Conversions` includes the original repository `Snooker/Math/CoreTypes.h` through
-the existing public include path. No shared header/source is copied into the Plugin, and no
-simulation `.cpp` is added to its build. The three independent cores contain no Unreal types.
+the existing public include path. No shared header/source is copied into the Plugin.
+COR-008 added no simulation `.cpp`; COR-009 compiles them in the separate Core module.
+The three independent cores contain no Unreal types.
 
 These stateless native functions convert caller-owned values and can run on any thread.
 They neither read nor change a Subsystem, component, solver, score, rule state or fault channel.
@@ -109,10 +111,45 @@ Real Editor tests and tolerances are listed in [UE_AUTOMATION](UE_AUTOMATION.md#
 The dependency-free FND-005 numeric helpers remain the source of vector basis/unit rules;
 their standalone tests are unchanged.
 
+## COR-009 shared source compilation
+
+`SnookerPhysicsCore.Build.cs` registers the repository's `PhysicsCore/src` and `RulesCore/src`
+using UE5.8.4 UBT's `ConditionalAddModuleDirectory`. UBT recursively discovers the original
+translation units (33 PhysicsCore + 18 RulesCore, the same list as root `CMakeLists.txt`).
+No source wrappers, copied implementation/header files or precompiled core libraries are used.
+The UE module shell and its Automation test are the only UE-specific code in this module.
+
+Both original `include` directories are public module include paths. The UE adapter no longer
+includes `DebugOptions.cpp`: it uses that single implementation from the Core DLL. The independent
+`Snooker/Export.h` defaults `SNOOKER_CORE_API` to empty. For modular targets UBT defines public
+`SNOOKER_CORE_SHARED=1` and private `SNOOKER_CORE_BUILD=1`; the header selects native compiler
+export/import visibility without UE's `DLLEXPORT` macros. Monolithic and independent builds
+keep the annotation empty. Only the already-shared `DebugOptions` API is annotated, with no Unreal includes.
+Other core symbols remain internal to the Core module; this task adds no service factory or backend.
+
+| Setting | Constraint / reason |
+|---|---|
+| Language | UE module C++20, required by UE5.8; unchanged independent CMake C++17 source contract |
+| PCH / Unity | `NoPCHs`, `bUseUnity=false`: original TUs have no UE PCH and retain isolated anonymous namespaces |
+| RTTI | `bUseRTTI=false`; no core `dynamic_cast`/`typeid` usage |
+| Exceptions | Core and UE adapter `bEnableExceptions=true`, preserving STL unwinding and consistent shared STL definitions; explicit core error returns remain unchanged |
+| Floating point | Core `FPSemanticsMode.Precise`; no fast-math or relaxed assertions |
+| Runtime / STL | Engine-selected MSVC toolchain, dynamic release CRT `/MD`, `_ITERATOR_DEBUG_LEVEL=0` in Development and DebugGame; reject static/debug CRT targets rather than mix STL ABIs |
+| Linkage | Original objects enter the Core DLL; generated UE import `.lib` files are ordinary module linkage, not prebuilt PhysicsCore/RulesCore archives |
+
+The existing V7 / Unreal5_8 targets and runtime dependency direction are unchanged. The installed
+UE version must be checked from `Build.version`, not inferred from `EngineAssociation`.
+`Snooker.Integration.COR009.SharedSourceLinkage` executes non-inline original PhysicsCore parsing
+and RulesCore value lookup within the loaded Core DLL, without a shot, solver or rules-state edit.
+Compilation/link response-file inspection establishes inclusion of all 51 original objects;
+the smoke test alone does not establish complete source coverage or UE/CLI result parity.
+
 ## Direct downstream contracts
 
-COR-009: compile the SAME PhysicsCore/RulesCore sources into the plugin without source copies or precompiled static libraries. Determine UE exception/RTTI and STL/runtime requirements and disable unity compilation if conflicting anonymous namespaces are combined. This integration is intentionally not predeclared as working by this module skeleton.
+COR-009 is limited to the source-compilation boundary above. Real service ownership, simulation
+and event/fault forwarding remain separate future implementation and acceptance. Existing
+Subsystem availability, rejected calls, components and COR-008 conversion behavior are preserved.
 
-COR-010: read the same versioned config and shot input, compare CLI/UE events and final state. No UE import or result parity has yet been validated.
+COR-010: read the same versioned config and shot input, compare CLI/UE events and final state. Config/shot import and UE/CLI simulation-result parity remain unvalidated.
 
 FND-002's required generation, two builds, editor opening, module and EnhancedInput checks have passed using the actual installed 5.8.4 scripts. New machines must repeat them; generated binaries/solutions, local service credentials and user settings are not portable acceptance evidence. `Config/DefaultInput.ini` keeps only shared EnhancedInput class defaults; the Win64 skeleton disables AndroidFileServer to avoid generating local development service credentials in project defaults.

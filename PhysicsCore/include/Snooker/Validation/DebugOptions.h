@@ -1,5 +1,6 @@
 #pragma once
 
+#include <Snooker/Export.h>
 #include <cstdint>
 #include <string>
 
@@ -14,7 +15,7 @@ enum class DebugFlag : std::uint32_t
     PhysicsStepCount = 1u << 4,
 };
 
-struct DebugOptions
+struct SNOOKER_CORE_API DebugOptions
 {
     std::uint32_t Mask = 0;
 
