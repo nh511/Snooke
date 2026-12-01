@@ -26,6 +26,20 @@ UE submits validated `ShotInput` to `ISnookerPhysicsService` and reads `PhysicsS
 
 Faults are not `PhysicsEventKind` values. A physical failure latches `PhysicsRunState::Faulted` and is exposed through `PhysicsFault`, `GetFault()` and the standalone fault-package format.
 
+## World-scoped UE interface (COR-007, 2026-12-01)
+
+Use one engine-created `USnookerPhysicsSubsystem` per Game/PIE/GamePreview world. Ball/table
+SceneComponents are presentation bindings with weak world references, no solver state and no
+simulation tick. The Subsystem will exclusively own the real core service when COR-009 connects
+it. Until then, native shot/step/snapshot operations explicitly fail without modifying outputs;
+adapter unavailability is separate from physical run state and faults.
+
+Native subscriptions carry the original const core event/fault payloads through separate private
+delegates, with explicit Add/Remove handles and teardown cleanup. Do not expose a mutable delegate
+for external broadcasting: this installation's UE5.8 `DECLARE_EVENT` macro does not restrict
+`Broadcast`. Coordinate conversion, real service forwarding and parity tests remain COR-008/009/010.
+See [the public interface contract](UE_INTEGRATION.md#cor-007-public-interface).
+
 ## Data authority
 
 Versioned PhysicsBundle, table/profile files, snapshots, shot records and rules files are the data exchange and regression authority. DataAsset classes, when implemented, are UE editing/import adapters and must preserve the same versioned values.

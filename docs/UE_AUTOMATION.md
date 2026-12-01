@@ -97,3 +97,29 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/ue/Test-DebugOptio
 并核对实际加载的 DebugGame 插件 DLL。
 两种模式都沿用独立 Cold DDC、Automation Quit 和严格退出码/报告校验。
 具体像素、退出码和恢复轮结果见 [FND-008 evidence](evidence/fnd008-20261130.md)。
+
+## COR-007 公共接口与生命周期
+
+复用同一个 [Test-Automation.ps1](../tools/ue/Test-Automation.ps1)，通过
+`-Suite COR007` 选择以下三项真实 Editor Automation：
+
+| 完整测试名 | 断言 |
+|---|---|
+| `Snooker.Integration.COR007.SubsystemLifecycle` | Game/PIE/GamePreview 自动创建、世界隔离、Editor/EditorPreview 排除、真实世界销毁、监听移除及释放；实际插件 DLL 属于本次项目 |
+| `Snooker.Integration.COR007.ComponentLifecycle` | 真实 Actor 的球/台组件注册、注销、重新注册、销毁与世界结束后的弱绑定清理；无组件模拟 tick |
+| `Snooker.Integration.COR007.UnavailableService` | 初始化及销毁后均拒绝未接入的 shot/step/snapshot；不改输出，不伪造成功、事件或物理故障 |
+
+从无生成物的隔离源码副本运行，构建及脚本必须指向同一副本。副本中的示例资源使用
+提交版本，不覆盖工作目录里用户保存的资源。例如：
+
+```powershell
+& E:/UE_5.8/Engine/Build/BatchFiles/Build.bat SnookerEditor Win64 Development -Project=<source>/UnrealProject/Snooker.uproject -WaitMutex -NoHotReloadFromIDE
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File <source>/tools/ue/Test-Automation.ps1 -EngineRoot E:/UE_5.8 -Suite COR007 -Configuration Development -Evidence <new-development-evidence> -TimeoutSeconds 600
+```
+
+DebugGame 先构建 `SnookerEditor Win64 DebugGame`，再传 `-Configuration DebugGame`。
+此配置使用专用 `UnrealEditor-Win64-DebugGame-Cmd.exe`，并要求日志实际出现
+`UnrealEditor-SnookerPhysicsUE-Win64-DebugGame.dll`。两种配置都严格核对三项
+Success、零失败/未执行、完成标志和 Editor/driver 退出码；命令向量、引擎版本、套件和
+配置写入 `command.json`。测试使用 NullRHI，不声称渲染验收或真实物理模拟已经接入。
+类型转换、共享模拟源码编译、UE/CLI 对照分别属于 COR-008/009/010。

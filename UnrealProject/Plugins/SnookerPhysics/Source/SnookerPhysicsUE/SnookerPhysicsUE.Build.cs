@@ -6,7 +6,7 @@ public class SnookerPhysicsUE : ModuleRules
     {
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
         PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "SnookerPhysicsCore" });
-        // FND-006 uses the existing header-only logger, not copied core sources.
+        // Original public core protocol/logger headers. Simulation .cpp integration is COR-009.
         PublicIncludePaths.Add(Path.GetFullPath(Path.Combine(ModuleDirectory, "../../../../../PhysicsCore/include")));
         if (Target.Configuration != UnrealTargetConfiguration.Shipping && Target.Configuration != UnrealTargetConfiguration.Test)
         {

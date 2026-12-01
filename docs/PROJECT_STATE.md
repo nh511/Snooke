@@ -1,6 +1,6 @@
 # Snooker Project State
 
-Updated: 2026-11-30. This card points to verified evidence and the next task. The main table in [TASK_STATUS.md](TASK_STATUS.md) owns task status, and [EXECUTABLE_TASKS.md](EXECUTABLE_TASKS.md) owns acceptance criteria.
+Updated: 2026-12-01. This card points to verified evidence and the next task. The main table in [TASK_STATUS.md](TASK_STATUS.md) owns task status, and [EXECUTABLE_TASKS.md](EXECUTABLE_TASKS.md) owns acceptance criteria.
 
 ## Repository and environment
 
@@ -14,11 +14,11 @@ Updated: 2026-11-30. This card points to verified evidence and the next task. Th
 
 | Status | Tasks |
 |---|---:|
-| DONE | 72/121 |
+| DONE | 73/121 |
 | REVIEW | 10 |
 | IN_PROGRESS | 0 |
 | BLOCKED | 0 |
-| TODO | 39 |
+| TODO | 38 |
 
 Stage A has accepted FND-002 (project, Editor builds and module loading), FND-003 (real example resources) and FND-004 (clean clone, LFS and Plugin recovery). The clone passed Development, actual Editor loading, and standalone Debug and Release CTest 94/94 each. See the [FND-004 checkpoint](sessions/2026-11-30-fnd-004-checkpoint.md).
 
@@ -28,12 +28,14 @@ FND-007 is accepted: fresh-source core Debug/Release CTest passed 94/94 each; in
 
 ## Resume point
 
-FND-008 is DONE. Fresh core Debug and Release passed 95/95 each. All three UE5.8.4 builds and Shipping guards passed. Development and DebugGame Editor Automation each passed 7/7. The original D3D12 pixel assertions pass after adding a collision mark in world units and using the engine's unlit text material. The rebuilt working-project Editor displayed the real simulation export, and Snooker is visible in Epic Launcher's My Projects. See the [checkpoint](sessions/2026-11-30-fnd-008-checkpoint.md) and [evidence](evidence/fnd008-20261130.md). The user's saved static-mesh change is separate from FND-008. Await authorization before starting another task.
+COR-007 is DONE. Public world Subsystem, ball/table component skeletons and separate native event/fault subscriptions are accepted. Unconnected native operations explicitly fail without changing outputs. Actual UE5.8.4 Development/DebugGame builds and both real Automation runs (3/3 each) passed; fresh standalone Debug/Release passed 95/95 each, all exits 0. This session stops at COR-007; COR-008..010 require a new session. Active checkpoint: [COR-007](sessions/2026-12-01-cor-007-checkpoint.md).
+
+Accepted upstream: FND-008 is DONE. Its fresh core Debug/Release passed 95/95 each, three UE5.8.4 builds and Shipping guards passed, and Development/DebugGame Automation each passed 7/7 including real D3D12 pixel checks. See the [checkpoint](sessions/2026-11-30-fnd-008-checkpoint.md) and [evidence](evidence/fnd008-20261130.md). The user's saved static-mesh change is separate from the task commits and must be preserved.
 
 After each task passes acceptance, follow the [version control and recovery workflow](VERSION_CONTROL.md) to integrate upstream changes, push the task, and verify the GitHub branch.
 
 ## Ownership and scope
 
-The project targets a playable Snooker MVP. PhysicsCore, RulesCore and AICore are independent C++17 cores. UE owns presentation, resources and user interaction. The current UE Plugin provides module startup, dependency rules, unified log forwarding, development Automation tests, developer debug configuration/runtime switches and read-only diagnostic drawing. It compiles the original DebugOptions parser only; shared simulation-source compilation and the UE service adapter remain later COR tasks. The three real assets validate the resource layout and recovery. Gameplay assets remain future work.
+The project targets a playable Snooker MVP. PhysicsCore, RulesCore and AICore are independent C++17 cores. UE owns presentation, resources and user interaction. The current UE Plugin provides module startup, dependency rules, unified log forwarding, development Automation tests, developer debug configuration/runtime switches, read-only diagnostic drawing and COR-007 world Subsystem/ball/table class skeletons. Its public native calls explicitly reject simulation while the backend is unavailable; event/fault subscriptions are separate. It compiles the original DebugOptions parser only; type conversion, shared simulation-source compilation and real service forwarding remain COR-008/009/010. The three real assets validate the resource layout and recovery. Gameplay assets remain future work.
 
 Read the active checkpoint and the relevant task row and acceptance section first. The [new-machine handoff](UE5_NEW_MACHINE_HANDOFF.md) locates the sources for the selected task. Stable constraints are in [AGENTS.md](../AGENTS.md) and rationale is in [DECISIONS.md](DECISIONS.md). Keep this card current at session boundaries and keep historical detail in checkpoint and evidence documents.
