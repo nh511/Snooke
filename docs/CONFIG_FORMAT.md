@@ -13,4 +13,4 @@ Sections and fields:
 - balls: count, followed by count ball records (ID, type, initial XYZ center in m, radius in m, mass in kg, material token).
 - end: explicit terminator; only whitespace may follow.
 
-All defaults are engineering examples, NOT calibrated measurements or a claim of exact snooker table/pocket geometry. Model field semantics must be versioned when changed. This common C++ loader can be called by CLI or UE adapter without copying its implementation; actual UE DataAsset import and UE compilation remain unverified.
+All defaults are engineering examples, NOT calibrated measurements or a claim of exact snooker table/pocket geometry. Model field semantics must be versioned when changed. This common C++ loader supports the original CoreConfig CLI format. COR-004 CLI/UE acceptance is now covered by the shared PhysicsBundle v2 format and `data/bundles/six-pocket-engineering.bundle`, read through the real UE adapter in COR-010. The [COR-004 acceptance summary](sessions/2026-12-01-cor-004-checkpoint.md) maps both formats and the existing evidence. UE DataAsset work remains tracked under DAT-001 onward.

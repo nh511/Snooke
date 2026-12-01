@@ -3,7 +3,9 @@
 `ISnookerPhysicsService` exposes BeginShot, Step, IsSettled, GetEvents,
 SaveSnapshot, RestoreSnapshot and GetFault. The factory accepts a versioned
 PhysicsBundle (currently shared with the single-ball laboratory config).
-The core contains no Unreal headers. No UE build has been performed.
+The core contains no Unreal headers. Actual UE5.8.4 original-source builds and
+real World Subsystem CLI/UE parameter parity are accepted in COR-009/010. See the
+[COR-010 evidence](evidence/cor010-20261201.md) and [COR-004 closure](sessions/2026-12-01-cor-004-checkpoint.md).
 
 ## Scheduling
 

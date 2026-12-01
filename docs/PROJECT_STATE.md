@@ -14,8 +14,8 @@ Updated: 2026-12-01. This card points to verified evidence and the next task. Th
 
 | Status | Tasks |
 |---|---:|
-| DONE | 76/121 |
-| REVIEW | 10 |
+| DONE | 77/121 |
+| REVIEW | 9 |
 | IN_PROGRESS | 0 |
 | BLOCKED | 0 |
 | TODO | 35 |
@@ -28,7 +28,9 @@ FND-007 is accepted: fresh-source core Debug/Release CTest passed 94/94 each; in
 
 ## Resume point
 
-COR-010 is DONE. Real world Subsystem service ownership/forwarding and four-scene CLI/UE structured comparison passed with tolerance0 for inputs, ordered events, complete final snapshot/pocket state and independent PhysicsFault. Actual fresh UE5.8.4 Development/DebugGame build and Automation each13/13 passed; Editor/driver all0. Fresh C++17 Debug/Release CTest96/96 each, all exits0. Deliberate reference-input perturbation correctly reports the first difference. Original-source linkage,118 core files without Unreal includes, fresh395-input manifest and unchanged/excluded user mesh are verified. Initial serializer export link failure was fixed in repair retry1/3; sandbox Node EPERM is separately retained. Active checkpoint: [COR-010](sessions/2026-12-01-cor-010-checkpoint.md), [evidence](evidence/cor010-20261201.md). Stop here; no other task is started.
+COR-004 is DONE after a documentation-only acceptance audit of baseline `4b7f2af55941d66aa51f8e02b416a9876202b9dc`. Its original schema/default/version and seven parameter categories are present. COR-010 supplies the real UE acceptance for the same PhysicsBundle v2 file read by CLI and the UE adapter. All eight existing configuration/scene pairs have identical input-file/CLI/UE full parameter text. Original acceptance has no remaining gap. The active checkpoint and acceptance summary is [COR-004](sessions/2026-12-01-cor-004-checkpoint.md). Next candidate is DAT-001 UBallDefinitionAsset. Stop at COR-004 closure.
+
+COR-010 remains accepted. Real World Subsystem ownership/forwarding and four-scene CLI/UE comparison passed at tolerance 0, including complete parameters, ordered events, final snapshot/pocket state and independent PhysicsFault. Actual UE5.8.4 Development/DebugGame builds and Automation each 13/13 passed. Core Debug/Release CTest each 96/96 passed. The original failure/retry ledger and source provenance are retained in its [checkpoint](sessions/2026-12-01-cor-010-checkpoint.md) and [evidence](evidence/cor010-20261201.md).
 
 Accepted upstream: FND-008 is DONE. Its fresh core Debug/Release passed 95/95 each, three UE5.8.4 builds and Shipping guards passed, and Development/DebugGame Automation each passed 7/7 including real D3D12 pixel checks. See the [checkpoint](sessions/2026-11-30-fnd-008-checkpoint.md) and [evidence](evidence/fnd008-20261130.md). The user's saved static-mesh change is separate from the task commits and must be preserved.
 

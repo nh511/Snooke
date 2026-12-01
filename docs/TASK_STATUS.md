@@ -16,7 +16,7 @@ Unlisted tasks are TODO. A partial implementation is not DONE.
 | COR-001 | DONE | Public math headers in PhysicsCore/include/Snooker/Math; Debug/Release CTest 5/5 |
 | COR-002 | DONE | Four standalone targets build separately; clean-copy Debug/Release CTest 7/7 |
 | COR-003 | DONE | snooker_validation loads parameters and snapshot; empty-state/math tests passed in Debug/Release |
-| COR-004 | REVIEW | Versioned text schema, defaults, loader and CLI passed; actual UE consumption not validated |
+| COR-004 | DONE | Seven parameter categories, schema/defaults and versions verified. PhysicsBundle v2 is read from the same parameters.bundle by CLI and the real UE World Subsystem path. COR-010 UE5.8.4 Development/DebugGame Automation 13/13 each and core Debug/Release 96/96 provide acceptance. Existing input-file/CLI/UE full parameter text rechecked for all eight configuration/scene pairs. Original acceptance fully covered. See [closure](sessions/2026-12-01-cor-004-checkpoint.md) and [COR-010 evidence](evidence/cor010-20261201.md). |
 | DAT-001 | REVIEW | BallDefinition file persistence/reload/print passed for eight types; DataAsset import pending UE |
 | PHY-001 | DONE | Public BallState copy independence, equality, contact validation and serialization passed |
 | PHY-002 | DONE | Default 240 Hz clock; identical state at 30/60/120 FPS; debt, restore and invalid time tested |
@@ -606,3 +606,9 @@ The earlier Unity/C# branch of the documents is superseded; no C# migration is b
 - 独立核心目录无 Unreal 头文件依赖；Node/JavaScript 语法检查 15/15 通过；Chrome/CDP 多球查看器验证通过。
 - 严格 MSVC `/W4` 核心库构建通过且无告警；补充启用 `/EHsc`，修复快照恢复参数遮蔽和 frame end 有符号/无符号比较告警。
 - 故障通道约定：`Fault` 不作为 `PhysicsEventKind` 事件追加；物理故障通过 `PhysicsRunState::Faulted`、`PhysicsFault`、`GetFault()` 和故障包独立传递。
+
+### COR-004 状态收尾验收（2026-12-01）
+
+- 对照原始任务核实七类参数、schema、默认样例及版本字段，并追踪共享 PhysicsBundle 解析器、CLI 文件重读和真实 UE Subsystem 配置入口。COR-010 已完成同文件参数读取的 UE 验收，COR-004 更新为 DONE，原始验收剩余 0。逐项映射见 [验收摘要](sessions/2026-12-01-cor-004-checkpoint.md)。
+- 复用 [COR-010 既有证据](evidence/cor010-20261201.md) 第 5/6 项及其 Debug/Release 96/96 记录。本次只读复核两配置四场景的完整参数文本、真实 Automation 报告和相关 CTest 记录，完成 UTF-8、相对引用、格式及状态一致性检查。
+- 按主表与任务书 121 个唯一任务重新统计为 DONE 77/121、REVIEW 9、TODO 35、IN_PROGRESS/BLOCKED 0。下一候选为 DAT-001 的 UBallDefinitionAsset，本次停在 COR-004 收尾。
