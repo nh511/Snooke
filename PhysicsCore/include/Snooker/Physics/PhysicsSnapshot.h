@@ -3,6 +3,7 @@
 #include "Snooker/Physics/BallState.h"
 #include "Snooker/Physics/PhysicsClock.h"
 #include "Snooker/Physics/PocketState.h"
+#include <Snooker/Export.h>
 
 #include <cstdint>
 #include <string>
@@ -37,8 +38,8 @@ struct PhysicsSnapshot
 
     bool IsValid(std::string* OutError = nullptr) const;
     bool operator==(const PhysicsSnapshot& Other) const;
-    std::string Serialize() const;
-    static bool Deserialize(const std::string& Serialized, PhysicsSnapshot& OutSnapshot, std::string* OutError = nullptr);
+    SNOOKER_CORE_API std::string Serialize() const;
+    SNOOKER_CORE_API static bool Deserialize(const std::string& Serialized, PhysicsSnapshot& OutSnapshot, std::string* OutError = nullptr);
     static PhysicsSnapshot Capture(const PhysicsClock& Clock, const std::vector<BallState>& Balls,
                                    const std::string& ParameterVersion, ESnapshotPhase Phase);
     bool Restore(PhysicsClock& Clock, std::vector<BallState>& OutputBalls,

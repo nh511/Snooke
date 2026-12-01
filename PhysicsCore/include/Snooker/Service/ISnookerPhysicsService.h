@@ -1,6 +1,7 @@
 #pragma once
 #include <Snooker/Service/PocketSimulation.h>
 #include <Snooker/Shot/ShotInput.h>
+#include <Snooker/Export.h>
 #include <memory>
 
 namespace Snooker
@@ -41,7 +42,11 @@ struct PhysicsEvent
     BallId Ball=0, Other=0;
     Vec3d Point, Normal;
     Scalar Impulse=0;
-    std::string Serialize() const;
+    // Signed pre-response contact-normal relative velocity (m/s); approaching < 0.
+    // Zero for cue/settle notifications. Legacy shot-record v2 omits this
+    // diagnostic; the versioned UE/CLI parity record preserves it explicitly.
+    Scalar NormalRelativeSpeed=0;
+    SNOOKER_CORE_API std::string Serialize() const;
 };
 class ISnookerPhysicsService
 {
@@ -58,5 +63,5 @@ public:
     virtual bool RestoreSnapshot(const PhysicsSnapshot&,std::string* Error=nullptr)=0;
     virtual const PhysicsFault& GetFault() const=0;
 };
-std::unique_ptr<ISnookerPhysicsService> CreatePhysicsService(const PhysicsBundle&,std::string* Error=nullptr);
+SNOOKER_CORE_API std::unique_ptr<ISnookerPhysicsService> CreatePhysicsService(const PhysicsBundle&,std::string* Error=nullptr);
 }

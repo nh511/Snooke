@@ -136,10 +136,10 @@ public:
     PhysicsSnapshot SaveSnapshot() const override{return State;}
     const PhysicsFault& GetFault() const override{return Fault;}
 private:
-    bool Emit(PhysicsEventKind kind,BallId a,BallId b,const Vec3d& point,const Vec3d& normal,Scalar impulse,Seconds time,std::string* e)
+    bool Emit(PhysicsEventKind kind,BallId a,BallId b,const Vec3d& point,const Vec3d& normal,Scalar impulse,Seconds time,std::string* e,Scalar normalRelativeSpeed=0)
     {
         if(State.EventCount==std::numeric_limits<std::uint64_t>::max())return Fail(e,"event budget overflow");
-        Events.push_back({State.EventCount++,State.StepIndex,time,kind,a,b,point,normal,impulse});return true;
+        Events.push_back({State.EventCount++,State.StepIndex,time,kind,a,b,point,normal,impulse,normalRelativeSpeed});return true;
     }
     bool Fixed(PhysicsPerformanceSample& performance,std::string* e)
     {
@@ -207,24 +207,26 @@ private:
                     BallCollisionResponse response;if(!ResolveBallContact(b,State.Balls[best.B],Bundle.BallCollision,response,e))return false;
                     if(Cloth(pstate))b.LinearVelocityMetersPerSecond.Z=0;
                     if(Cloth(State.PocketStates[best.B]))State.Balls[best.B].LinearVelocityMetersPerSecond.Z=0;
-                    if(response.Applied && !Emit(PhysicsEventKind::BallBall,b.Id,State.Balls[best.B].Id,response.Point,response.Normal,response.NormalImpulse,now,e))return false;
+                    if(response.Applied && !Emit(PhysicsEventKind::BallBall,b.Id,State.Balls[best.B].Id,response.Point,response.Normal,response.NormalImpulse,now,e,response.RelativeContactVelocity.Dot(response.Normal)))return false;
                 } else if(best.Type==1) {
                     const auto& wall=Geometry.Segments[best.B];
                     const bool jaw=wall.Feature==TableFeature::PocketJaw;
                     if(jaw) {
                         const auto it=std::find_if(Geometry.Pockets.begin(),Geometry.Pockets.end(),[&](const auto& p){return p.Definition.Id==wall.OwnerId;});
                         if(it==Geometry.Pockets.end())return Fail(e,"unresolved jaw");
+                        const auto normalSpeed=b.LinearVelocityMetersPerSecond.Dot(best.Normal);
                         const auto impulse=-(1+it->Parameters.JawRestitution)*b.LinearVelocityMetersPerSecond.Dot(best.Normal)*b.MassKg;
                         b.LinearVelocityMetersPerSecond+=best.Normal*(impulse/b.MassKg);b.Sleeping=false;b.SleepTimeSeconds=0;
-                        if(!Emit(PhysicsEventKind::Jaw,b.Id,wall.OwnerId,b.PositionMeters-best.Normal*b.RadiusMeters,best.Normal,impulse,now,e))return false;
+                        if(!Emit(PhysicsEventKind::Jaw,b.Id,wall.OwnerId,b.PositionMeters-best.Normal*b.RadiusMeters,best.Normal,impulse,now,e,normalSpeed))return false;
                     } else {
                         auto flat=Geometry;
                         for(auto& segment:flat.Segments)segment.Start.Z=segment.End.Z=b.RadiusMeters;
                         std::vector<CushionContact> contacts;if(!FindCushionContacts(b,flat,Bundle.BallCollision.ContactTolerance,contacts,e))return false;
                         const auto it=std::find_if(contacts.begin(),contacts.end(),[&](const auto& c){return c.SegmentIndex==best.B;});
                         if(it==contacts.end())return Fail(e,"swept wall contact missing");
+                        const auto normalSpeed=(b.LinearVelocityMetersPerSecond+b.AngularVelocityRadiansPerSecond.Cross(it->Normal*(-b.RadiusMeters))).Dot(it->Normal);
                         CushionResponse response;if(!ResolveCushionContact(b,flat,*it,Bundle.BallCollision.ContactTolerance,response,e))return false;
-                        if(response.Applied && !Emit(PhysicsEventKind::Cushion,b.Id,wall.OwnerId,it->Point,it->Normal,response.NormalImpulse,now,e))return false;
+                        if(response.Applied && !Emit(PhysicsEventKind::Cushion,b.Id,wall.OwnerId,it->Point,it->Normal,response.NormalImpulse,now,e,normalSpeed))return false;
                         // Cloth support absorbs vertical cushion slip in this non-jump model.
                         b.LinearVelocityMetersPerSecond.Z=0;
                     }
@@ -233,17 +235,18 @@ private:
                     const auto& pocket=Geometry.Pockets[best.B];
                     if(best.Type==3) {
                         pstate={PocketState::InPocket,pocket.Definition.Id,false};b.Sleeping=false;
-                        if(!Emit(PhysicsEventKind::MouthEntered,b.Id,pocket.Definition.Id,b.PositionMeters,pocket.Inward,0,now,e))return false;
+                        if(!Emit(PhysicsEventKind::MouthEntered,b.Id,pocket.Definition.Id,b.PositionMeters,pocket.Inward,0,now,e,b.LinearVelocityMetersPerSecond.Dot(pocket.Inward)))return false;
                     } else if(best.Type==4) {
                         pstate={PocketState::Ejected,0,false};b.PositionMeters.Z=b.RadiusMeters;b.LinearVelocityMetersPerSecond.Z=0;
-                        if(!Emit(PhysicsEventKind::RecoveredToCloth,b.Id,pocket.Definition.Id,b.PositionMeters,pocket.Inward,0,now,e))return false;
+                        if(!Emit(PhysicsEventKind::RecoveredToCloth,b.Id,pocket.Definition.Id,b.PositionMeters,pocket.Inward,0,now,e,b.LinearVelocityMetersPerSecond.Dot(pocket.Inward)))return false;
                     } else {
-                        auto contact=best.Contact;contact.Time=0;if(!ReflectPocketContact(b,pocket,contact,e))return false;
-                        if(!Emit(PhysicsEventKind::PocketContact,b.Id,pocket.Definition.Id,contact.Point,contact.Normal,0,now,e))return false;
+                        auto contact=best.Contact;const auto normalSpeed=b.LinearVelocityMetersPerSecond.Dot(contact.Normal);
+                        contact.Time=0;if(!ReflectPocketContact(b,pocket,contact,e))return false;
+                        if(!Emit(PhysicsEventKind::PocketContact,b.Id,pocket.Definition.Id,contact.Point,contact.Normal,0,now,e,normalSpeed))return false;
                         if(contact.Feature==PocketFeature::Bottom) {
                             pstate={PocketState::Potted,pocket.Definition.Id,true};b.Sleeping=true;
                             b.LinearVelocityMetersPerSecond={};b.AngularVelocityRadiansPerSecond={};
-                            if(!Emit(PhysicsEventKind::Potted,b.Id,pocket.Definition.Id,contact.Point,contact.Normal,0,now,e))return false;
+                            if(!Emit(PhysicsEventKind::Potted,b.Id,pocket.Definition.Id,contact.Point,contact.Normal,0,now,e,normalSpeed))return false;
                         } else b.PositionMeters+=contact.Normal*1e-10;
                     }
                 }

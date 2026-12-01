@@ -1,7 +1,9 @@
 param(
     [Parameter(Mandatory=$true)][string]$EngineRoot,
     [Parameter(Mandatory=$true)][string]$Evidence,
-    [ValidateSet('FND007', 'COR007', 'COR008', 'COR009')][string]$Suite = 'FND007',
+    [ValidateSet('FND007', 'COR007', 'COR008', 'COR009', 'COR010')][string]$Suite = 'FND007',
+    [string]$CoreBinary,
+    [ValidateSet('Debug', 'Release')][string]$CoreConfiguration = 'Release',
     [ValidateSet('Development', 'DebugGame')][string]$Configuration = 'Development',
     [ValidateRange(30,1800)][int]$TimeoutSeconds = 300
 )
@@ -28,18 +30,46 @@ if ($Suite -eq 'COR008') {
     $expected = @('Snooker.Integration.COR008.Vectors', 'Snooker.Integration.COR008.Quaternions',
         'Snooker.Integration.COR008.Transforms', 'Snooker.Integration.COR008.InvalidInputs')
 }
-if ($Suite -eq 'COR009') {
-    $filter = 'Snooker.Integration.'
+if ($Suite -eq 'COR009' -or $Suite -eq 'COR010') {
+    $filter = 'Snooker.Integration.COR007.+Snooker.Integration.COR008.+Snooker.Integration.COR009.'
     $expected = @('Snooker.Integration.COR007.SubsystemLifecycle',
         'Snooker.Integration.COR007.ComponentLifecycle', 'Snooker.Integration.COR007.UnavailableService',
         'Snooker.Integration.COR008.Vectors', 'Snooker.Integration.COR008.Quaternions',
         'Snooker.Integration.COR008.Transforms', 'Snooker.Integration.COR008.InvalidInputs',
         'Snooker.Integration.COR009.SharedSourceLinkage')
 }
+if ($Suite -eq 'COR010') {
+    $filter += '+Snooker.Integration.COR010.'
+    $expected += @('Snooker.Integration.COR010.SingleBall', 'Snooker.Integration.COR010.MultiBall',
+        'Snooker.Integration.COR010.PocketPot', 'Snooker.Integration.COR010.Timeout',
+        'Snooker.Integration.COR010.BoundaryContract')
+}
 if (Test-Path -LiteralPath $Evidence) { throw 'Use a new evidence directory' }
 New-Item -ItemType Directory -Path $Evidence -Force | Out-Null
 $Evidence = (Resolve-Path -LiteralPath $Evidence).Path
+function Invoke-ParityCommand([string]$Program, [string[]]$Arguments, [string]$Name, [int]$ExpectedCode = 0) {
+    $previous = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        & $Program @Arguments 2>&1 | ForEach-Object { $_.ToString() } |
+            Set-Content -LiteralPath (Join-Path $Evidence "$Name.txt") -Encoding UTF8
+        $nativeCode = $LASTEXITCODE
+    }
+    finally { $ErrorActionPreference = $previous }
+    Add-Content -LiteralPath (Join-Path $Evidence 'exit-codes.txt') -Value "$Name=$nativeCode (expected $ExpectedCode)"
+    if ($nativeCode -ne $ExpectedCode) { throw "$Name returned $nativeCode; expected $ExpectedCode" }
+}
 try {
+    if ($Suite -eq 'COR010') {
+        if (-not $CoreBinary) { throw 'COR010 requires a fresh standalone -CoreBinary directory' }
+        $parity = Join-Path $CoreBinary "$CoreConfiguration/snooker_parity.exe"
+        if (-not (Test-Path -LiteralPath $parity -PathType Leaf)) { throw "Missing standalone parity executable: $parity" }
+        $inputs = Join-Path $Evidence 'inputs'
+        $outputs = Join-Path $Evidence 'ue'
+        New-Item -ItemType Directory -Path $outputs | Out-Null
+        $bundle = Join-Path $root 'data/bundles/six-pocket-engineering.bundle'
+        Invoke-ParityCommand $parity @('prepare', $bundle, $inputs, 'all') 'cli-prepare'
+    }
     $log = Join-Path $Evidence 'editor.log'
     $report = Join-Path $Evidence 'report'
     # Automation Quit is queued after the tests and propagates test failures to the process exit.
@@ -47,7 +77,11 @@ try {
     $arguments = @($project, '-Unattended', '-NullRHI', '-NoSound', '-NoSplash', '-Culture=en',
         '-NoLogTimes', '-DDC=Cold', "-AbsLog=$log", "-ReportExportPath=$report",
         "-ExecCmds=Automation RunTests $filter,Automation Quit")
-    @{ Program=$editor; Arguments=$arguments; EngineVersion=$version; Suite=$Suite; Configuration=$Configuration } | ConvertTo-Json -Depth 4 |
+    if ($Suite -eq 'COR010') {
+        $arguments += @("-SnookerParityInputs=$inputs", "-SnookerParityOutput=$outputs")
+    }
+    @{ Program=$editor; Arguments=$arguments; EngineVersion=$version; Suite=$Suite; Configuration=$Configuration;
+       CoreBinary=$CoreBinary; CoreConfiguration=$CoreConfiguration } | ConvertTo-Json -Depth 4 |
         Set-Content -LiteralPath (Join-Path $Evidence 'command.json') -Encoding UTF8
     $quoted = ($arguments | ForEach-Object { '"' + $_.Replace('"', '\"') + '"' }) -join ' '
     $process = Start-Process -FilePath $editor -ArgumentList $quoted -WindowStyle Hidden -PassThru `
@@ -83,6 +117,43 @@ try {
     }
     if ($Configuration -eq 'DebugGame' -and -not (Select-String -LiteralPath $log -SimpleMatch 'UnrealEditor-SnookerPhysicsUE-Win64-DebugGame.dll')) {
         throw 'Automation did not load the actual DebugGame plugin binary'
+    }
+    if ($Suite -eq 'COR010') {
+        $comparator = Join-Path $root 'tools/parity/compare-parity.cjs'
+        foreach ($scene in @('single-ball', 'multi-ball', 'pocket-pot', 'timeout')) {
+            Invoke-ParityCommand 'node' @($comparator, (Join-Path $inputs "$scene/reference.json"),
+                (Join-Path $outputs "$scene/ue.json")) "compare-$scene"
+        }
+        # Change the actual serialized ShotInput, rerun the independent core, and compare to UE.
+        # Token 9 is ForwardSpeedMetersPerSecond in the existing 14-token unversioned format.
+        $perturbed = Join-Path $Evidence 'perturbed-input'
+        New-Item -ItemType Directory -Path $perturbed | Out-Null
+        foreach ($name in @('parameters.bundle', 'initial.snapshot', 'shot.input')) {
+            Copy-Item -LiteralPath (Join-Path $inputs "single-ball/$name") -Destination (Join-Path $perturbed $name)
+        }
+        $shotPath = Join-Path $perturbed 'shot.input'
+        $shotTokens = (Get-Content -LiteralPath $shotPath -Raw -Encoding UTF8).Trim() -split '\s+'
+        if ($shotTokens.Count -ne 14) { throw 'Unexpected ShotInput format for perturbation test' }
+        $invariant = [Globalization.CultureInfo]::InvariantCulture
+        $originalSpeed = [double]::Parse($shotTokens[9], $invariant)
+        $shotTokens[9] = ($originalSpeed + 0.05).ToString('R', $invariant)
+        [IO.File]::WriteAllText($shotPath, ($shotTokens -join ' '), (New-Object Text.UTF8Encoding($false)))
+        $perturbedReference = Join-Path $perturbed 'reference.json'
+        Invoke-ParityCommand $parity @('run', $perturbed, $perturbedReference) 'cli-perturbed-input'
+        Invoke-ParityCommand 'node' @($comparator, $perturbedReference,
+            (Join-Path $outputs 'single-ball/ue.json')) 'compare-perturbed-input' 1
+        $differenceLine = @(Get-Content -LiteralPath (Join-Path $Evidence 'compare-perturbed-input.txt') -Encoding UTF8 |
+            Where-Object { $_.StartsWith('DIFFERENCE ') })
+        if ($differenceLine.Count -ne 1) { throw 'Perturbed input did not report exactly one first difference' }
+        $differenceJson = $differenceLine[0].Substring('DIFFERENCE '.Length)
+        $difference = $differenceJson | ConvertFrom-Json
+        if ($difference.step -ne 0 -or $difference.ball -ne 1 -or $difference.field -ne 'input.forwardSpeed' -or
+            $difference.CLI -ne [double]::Parse($shotTokens[9], $invariant) -or $difference.UE -ne $originalSpeed) {
+            throw 'Perturbed input first-difference location or values are wrong'
+        }
+        $differenceJson | Set-Content -LiteralPath (Join-Path $Evidence 'input-perturbation-first-difference.json') -Encoding UTF8
+        'CLI/UE four scenes PASS tolerance=0; deliberate input perturbation returned expected exit 1' |
+            Add-Content -LiteralPath (Join-Path $Evidence 'summary.txt')
     }
     Add-Content -LiteralPath (Join-Path $Evidence 'exit-codes.txt') -Value 'Driver=0'
     Get-Content -LiteralPath (Join-Path $Evidence 'summary.txt') -Encoding UTF8

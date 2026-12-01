@@ -1,4 +1,5 @@
 #pragma once
+#include <Snooker/Export.h>
 #include <Snooker/Physics/PhysicsSnapshot.h>
 #include <Snooker/Data/ClothProfile.h>
 #include <Snooker/Physics/BallResponse.h>
@@ -22,9 +23,9 @@ struct PocketSimulationConfig
     Scalar Gravity=9.80665;
     std::uint32_t Substeps=8;
     PhysicsSafetyLimits Safety;
-    bool IsValid(std::string* Error=nullptr) const;
-    std::string Serialize() const;
-    static bool Deserialize(const std::string& Text,PocketSimulationConfig& Output,std::string* Error=nullptr);
+    SNOOKER_CORE_API bool IsValid(std::string* Error=nullptr) const;
+    SNOOKER_CORE_API std::string Serialize() const;
+    SNOOKER_CORE_API static bool Deserialize(const std::string& Text,PocketSimulationConfig& Output,std::string* Error=nullptr);
 };
 enum class PocketSimulationEventKind { Contact, MouthEntered, Potted, RecoveredToCloth };
 struct PocketSimulationEvent

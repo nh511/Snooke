@@ -14,11 +14,11 @@ Updated: 2026-12-01. This card points to verified evidence and the next task. Th
 
 | Status | Tasks |
 |---|---:|
-| DONE | 75/121 |
+| DONE | 76/121 |
 | REVIEW | 10 |
 | IN_PROGRESS | 0 |
 | BLOCKED | 0 |
-| TODO | 36 |
+| TODO | 35 |
 
 Stage A has accepted FND-002 (project, Editor builds and module loading), FND-003 (real example resources) and FND-004 (clean clone, LFS and Plugin recovery). The clone passed Development, actual Editor loading, and standalone Debug and Release CTest 94/94 each. See the [FND-004 checkpoint](sessions/2026-11-30-fnd-004-checkpoint.md).
 
@@ -28,7 +28,7 @@ FND-007 is accepted: fresh-source core Debug/Release CTest passed 94/94 each; in
 
 ## Resume point
 
-COR-009 is DONE for the explicitly scoped original-source compilation slice. Actual UE5.8.4 Development/DebugGame builds and both real Automation suites (8/8 each, including COR-007/008) passed; fresh final-source C++17 Debug/Release CTest passed 95/95 each, all final exits 0. Both DLL links contain all 51 original core object inputs; loaded core code, source isolation and unchanged user mesh are verified. Initial UE export-macro failure is retained; repair retry 1/3 succeeded. Active checkpoint: [COR-009](sessions/2026-12-01-cor-009-checkpoint.md). Real backend integration and COR-010 were not implemented; stop here.
+COR-010 is DONE. Real world Subsystem service ownership/forwarding and four-scene CLI/UE structured comparison passed with tolerance0 for inputs, ordered events, complete final snapshot/pocket state and independent PhysicsFault. Actual fresh UE5.8.4 Development/DebugGame build and Automation each13/13 passed; Editor/driver all0. Fresh C++17 Debug/Release CTest96/96 each, all exits0. Deliberate reference-input perturbation correctly reports the first difference. Original-source linkage,118 core files without Unreal includes, fresh395-input manifest and unchanged/excluded user mesh are verified. Initial serializer export link failure was fixed in repair retry1/3; sandbox Node EPERM is separately retained. Active checkpoint: [COR-010](sessions/2026-12-01-cor-010-checkpoint.md), [evidence](evidence/cor010-20261201.md). Stop here; no other task is started.
 
 Accepted upstream: FND-008 is DONE. Its fresh core Debug/Release passed 95/95 each, three UE5.8.4 builds and Shipping guards passed, and Development/DebugGame Automation each passed 7/7 including real D3D12 pixel checks. See the [checkpoint](sessions/2026-11-30-fnd-008-checkpoint.md) and [evidence](evidence/fnd008-20261130.md). The user's saved static-mesh change is separate from the task commits and must be preserved.
 
@@ -36,6 +36,6 @@ After each task passes acceptance, follow the [version control and recovery work
 
 ## Ownership and scope
 
-The project targets a playable Snooker MVP. PhysicsCore, RulesCore and AICore are independent C++17 cores. UE owns presentation, resources and user interaction. The current UE Plugin provides module startup, dependency rules, unified log forwarding, development Automation tests, developer debug configuration/runtime switches, read-only diagnostic drawing, COR-007 world Subsystem/ball/table class skeletons and COR-008 checked native type conversion. Its public service calls explicitly reject simulation while the backend is unavailable; event/fault subscriptions are separate. COR-009 directly compiles the original PhysicsCore/RulesCore source trees through UBT, with accepted build/link/load checks. Real service forwarding remains future work, and UE/CLI simulation parity remains COR-010. The three real assets validate the resource layout and recovery. Gameplay assets remain future work.
+The project targets a playable Snooker MVP. PhysicsCore, RulesCore and AICore are independent C++17 cores. UE owns presentation, resources and user interaction. The current UE Plugin provides module startup, dependency rules, unified log forwarding, development Automation tests, developer debug configuration/runtime switches, read-only diagnostic drawing, world Subsystem and ball/table presentation bindings and COR-008 checked native type conversion. Unconfigured public service calls reject simulation; COR-010 adds explicit native bundle configuration and exclusive real service ownership, while event/fault subscriptions remain separate. COR-009 directly compiles the original PhysicsCore/RulesCore source trees through UBT, with accepted build/link/load checks. COR-010 real service forwarding and UE/CLI simulation parity are accepted for the documented fixed scenarios, with native explicit configuration and no automatic ticking. The three real assets validate the resource layout and recovery. Gameplay assets remain future work.
 
 Read the active checkpoint and the relevant task row and acceptance section first. The [new-machine handoff](UE5_NEW_MACHINE_HANDOFF.md) locates the sources for the selected task. Stable constraints are in [AGENTS.md](../AGENTS.md) and rationale is in [DECISIONS.md](DECISIONS.md). Keep this card current at session boundaries and keep historical detail in checkpoint and evidence documents.

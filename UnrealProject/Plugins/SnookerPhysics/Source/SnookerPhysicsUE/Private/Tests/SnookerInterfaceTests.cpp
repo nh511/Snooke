@@ -200,6 +200,25 @@ bool FSnookerInterfaceUnavailableBoundary::RunTest(const FString& Parameters)
         TestFalse(TEXT("Unavailable service refuses a fabricated snapshot"), Subsystem->TryGetSnapshot(Snapshot, Error));
         TestTrue(TEXT("Rejected snapshot query preserves caller data"), HasSnapshotSentinel(Snapshot));
         TestFalse(TEXT("Snapshot query explains failure"), Error.IsEmpty());
+        bool Settled = true;
+        Error.Reset();
+        TestFalse(TEXT("Unavailable service rejects IsSettled"), Subsystem->TryIsSettled(Settled, Error));
+        TestTrue(TEXT("Rejected settled query preserves caller data"), Settled);
+        TestFalse(TEXT("Settled query explains failure"), Error.IsEmpty());
+        std::vector<Snooker::PhysicsEvent> Events(1);
+        Events[0].Sequence = 73;
+        Error.Reset();
+        TestFalse(TEXT("Unavailable service rejects event query"), Subsystem->TryGetEvents(Events, Error));
+        TestTrue(TEXT("Rejected events query preserves caller data"), Events.size() == 1 && Events[0].Sequence == 73);
+        TestFalse(TEXT("Event query explains failure"), Error.IsEmpty());
+        Snooker::PhysicsFault Fault;
+        Fault.Code = Snooker::PhysicsFaultCode::Penetration;
+        Fault.Step = 91;
+        Error.Reset();
+        TestFalse(TEXT("Unavailable service rejects fault query"), Subsystem->TryGetFault(Fault, Error));
+        TestTrue(TEXT("Rejected fault query preserves caller data"),
+            Fault.Code == Snooker::PhysicsFaultCode::Penetration && Fault.Step == 91);
+        TestFalse(TEXT("Fault query explains failure"), Error.IsEmpty());
         TestEqual(TEXT("Unavailable calls emit no physical event"), EventCalls, 0);
         TestEqual(TEXT("Unavailable adapter is not a PhysicsFault"), FaultCalls, 0);
         if (Phase == 0) Fixture.Destroy();

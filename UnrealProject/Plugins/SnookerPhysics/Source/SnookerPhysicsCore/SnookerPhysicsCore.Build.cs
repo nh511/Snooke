@@ -37,7 +37,7 @@ public class SnookerPhysicsCore : ModuleRules
             }
         }
         ExternalDependencies.Add(Path.Combine(RepositoryRoot, "CMakeLists.txt"));
-        // Export only the existing debug parser API used by SnookerPhysicsUE.
+        // Export the debug parser and COR-010 service/input transport boundary.
         // Use compiler visibility directly: original NoPCH TUs have no UE
         // DLLEXPORT/DLLIMPORT definitions. Monolithic and CMake need no export.
         if (Target.LinkType == TargetLinkType.Modular)

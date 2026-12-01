@@ -163,3 +163,52 @@ parsing and RulesCore ball-value lookup without a backend or shot. The report mu
 as Success, with Editor/driver exits 0 and the existing real DebugGame DLL/completion checks.
 Compile/link response files separately prove that all 51 original core TUs enter the DLL; the
 Automation smoke does not replace that source audit or claim COR-010 simulation parity.
+
+## COR-010 real UE/CLI parity
+
+Use a fresh isolated source copy with the original core directories and committed LFS
+resources. Keep user-modified assets outside the verification copy. Configure/build the
+independent CMake targets in new output directories, then build both actual UE5.8.4 Editor
+configurations. The integrated Automation driver requires a separately built CLI:
+
+```powershell
+& E:/UE_5.8/Engine/Build/BatchFiles/Build.bat SnookerEditor Win64 Development -Project=<source>/UnrealProject/Snooker.uproject -WaitMutex -NoHotReloadFromIDE
+& E:/UE_5.8/Engine/Build/BatchFiles/Build.bat SnookerEditor Win64 DebugGame -Project=<source>/UnrealProject/Snooker.uproject -WaitMutex -NoHotReloadFromIDE
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File <source>/tools/ue/Test-Automation.ps1 -EngineRoot E:/UE_5.8 -Suite COR010 -CoreBinary <fresh-core-binary> -CoreConfiguration Release -Configuration Development -Evidence <new-development-evidence> -TimeoutSeconds 600
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File <source>/tools/ue/Test-Automation.ps1 -EngineRoot E:/UE_5.8 -Suite COR010 -CoreBinary <fresh-core-binary> -CoreConfiguration Debug -Configuration DebugGame -Evidence <new-debuggame-evidence> -TimeoutSeconds 600
+```
+
+The driver generates the canonical CLI bundle, initial snapshot, shot input and independent
+reference records before launching Editor. `-SnookerParityInputs=<inputs>` and
+`-SnookerParityOutput=<output>` pass those exact files and a fresh export destination to
+Automation. The World Subsystem creates/owns the real service and forwards its native API;
+no test backend or Chaos scene supplies the result. Each configuration also runs the eight
+COR-007/008/009 regression cases. COR009's selector is now an explicit union of its three
+prefixes, so it does not accidentally select the input-dependent COR010 cases.
+
+COR010 covers `SingleBall`, `MultiBall`, `PocketPot`, `Timeout` and `BoundaryContract` under
+`Snooker.Integration.COR010.`. Boundary checks cover service/input/frame rejection, output
+preservation, callback reentrancy and event/fault deduplication. Physical faults use the core's
+separate PhysicsFault channel; rejected input does not create a fault.
+
+Each export is `snooker-parity-v1`, including parameter version/canonical bytes, initial
+snapshot, all ShotInput fields, ordered events with contact-normal relative speed, complete
+final snapshot/pocket states, outcome and independent fault data. UE and the external Node
+comparator both require tolerance **0**. The driver also perturbs the serialized reference
+shot input, reruns the real CLI, and requires the first difference against the actual UE
+export to identify the changed input field. Its expected difference exit 1 is recorded
+separately; genuine test/build/comparison failures still fail the driver.
+
+Standalone reproduction without Editor:
+
+```powershell
+& <core-binary>/Release/snooker_parity.exe prepare <source>/data/bundles/six-pocket-engineering.bundle <new-input-root> all
+& <core-binary>/Release/snooker_parity.exe run <new-input-root>/multi-ball <new-output.json>
+node <source>/tools/parity/compare-parity.cjs <new-input-root>/multi-ball/reference.json <new-output.json>
+```
+
+`cor010_parity` is the independent CTest entry. It checks deterministic repeats, actual ball/
+cushion contacts, real object-ball potting, independent Timeout, actual input perturbation,
+and first-difference diagnostics for event ordering/payloads and terminal/fault fields.
+Use [the COR-010 evidence](evidence/cor010-20261201.md) for actual commands, versions, results
+and failure/retry counts; documentation alone is not an acceptance claim.

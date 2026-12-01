@@ -1,12 +1,12 @@
 # UE Plugin Public Interface and Integration Boundary
 
-FND-002 is accepted on UE 5.8.4 CL 58902052 (2026-11-30): official association `5.8`, project generation and Editor Win64 Development/DebugGame builds all exit 0; real GUI/four Snooker DLLs/EnhancedInput verified; independent Debug/Release 94/94 and English-culture engine startup smoke 429/429. The plugin now also supplies logging/debug presentation and the COR-007 public class skeletons described below; packaging and live simulation service integration remain pending. See `docs/evidence/fnd002-20261130.md`, including the engine's Chinese-localization smoke-test limitation.
+FND-002 is accepted on UE 5.8.4 CL 58902052 (2026-11-30): official association `5.8`, project generation and Editor Win64 Development/DebugGame builds all exit 0; real GUI/four Snooker DLLs/EnhancedInput verified; independent Debug/Release 94/94 and English-culture engine startup smoke 429/429. The plugin now also supplies logging/debug presentation and the COR-007 public class skeletons described below; packaging remains pending; COR-010 supplies the native service integration described below. See `docs/evidence/fnd002-20261130.md`, including the engine's Chinese-localization smoke-test limitation.
 
 FND-003 adds actual saved Material/StaticMesh/World examples with an authored OBJ import source and eight-folder naming contract. UE5.8.4 commandlet reload and real editor API checks passed, including 50 cm geometry and map references; resource-layout CTest 1/1 and core Debug/Release 94/94. Map_FoundationExample is a directory fixture; Map_PhysicsLab and gameplay resources remain future tasks. See `docs/UE_RESOURCE_LAYOUT.md` and `docs/evidence/fnd003-20261130.md`.
 
 Both targets pin the actual UE 5.8 `BuildSettingsVersion.V7` and `EngineIncludeOrderVersion.Unreal5_8` to match the installed editor's shared build environment. The SnookerPhysicsCore UE module compiles in C++20 because UE5.8's UBT explicitly rejects C++17 modules; the independent PhysicsCore/RulesCore/AICore and their CMake targets remain C++17 and contain no Unreal headers. COR-009 preserves that C++17 source compatibility while compiling the same repository sources in the UE module's required language mode. No source copies or precompiled core libraries were introduced.
 
-Dependencies: SnookerGame -> SnookerPhysicsUE -> SnookerPhysicsCore -> shared PhysicsCore/RulesCore source. SnookerEditor is Editor-only and may depend on UnrealEd; no runtime or standalone core target depends on it. COR-009 registers the original core source directories with UBT as described below; service integration remains pending.
+Dependencies: SnookerGame -> SnookerPhysicsUE -> SnookerPhysicsCore -> shared PhysicsCore/RulesCore source. SnookerEditor is Editor-only and may depend on UnrealEd; no runtime or standalone core target depends on it. COR-009 registers the original core source directories with UBT as described below; service integration is described in COR-010 below.
 
 ## COR-007 public interface
 
@@ -27,7 +27,7 @@ Subsystem deinitialization. Re-registration resolves the current world again. Ne
 component ticks, owns a Chaos body, constructs a service, or writes solver/rules state.
 PhysicsCore owns simulation results; RulesCore owns scoring, fouls, turns and rule state.
 
-All native calls and subscription changes run on the game thread. The Subsystem does not
+The original COR-007 skeleton contract is recorded below; COR-010 supersedes the absent-backend behavior after explicit configuration. All native calls and subscription changes run on the game thread. The Subsystem does not
 tick or accumulate frame time automatically. Future backend integration must construct and
 exclusively own the real `ISnookerPhysicsService` here and destroy it before Subsystem teardown.
 COR-009 is limited to shared-source compilation; it preserves COR-007's absent backend and
@@ -124,8 +124,8 @@ includes `DebugOptions.cpp`: it uses that single implementation from the Core DL
 `Snooker/Export.h` defaults `SNOOKER_CORE_API` to empty. For modular targets UBT defines public
 `SNOOKER_CORE_SHARED=1` and private `SNOOKER_CORE_BUILD=1`; the header selects native compiler
 export/import visibility without UE's `DLLEXPORT` macros. Monolithic and independent builds
-keep the annotation empty. Only the already-shared `DebugOptions` API is annotated, with no Unreal includes.
-Other core symbols remain internal to the Core module; this task adds no service factory or backend.
+keep the annotation empty. At COR-009 acceptance only `DebugOptions` was annotated. COR-010 additionally annotates the factory and required input/output serialization methods, with no Unreal includes.
+Other core symbols remain internal to the Core module. COR-009 itself added no backend; COR-010 below adds the service boundary.
 
 | Setting | Constraint / reason |
 |---|---|
@@ -150,6 +150,49 @@ COR-009 is limited to the source-compilation boundary above. Real service owners
 and event/fault forwarding remain separate future implementation and acceptance. Existing
 Subsystem availability, rejected calls, components and COR-008 conversion behavior are preserved.
 
-COR-010: read the same versioned config and shot input, compare CLI/UE events and final state. Config/shot import and UE/CLI simulation-result parity remain unvalidated.
+COR-010 implements this downstream contract as detailed below; acceptance results are recorded separately in the current evidence and task table.
 
 FND-002's required generation, two builds, editor opening, module and EnhancedInput checks have passed using the actual installed 5.8.4 scripts. New machines must repeat them; generated binaries/solutions, local service credentials and user settings are not portable acceptance evidence. `Config/DefaultInput.ini` keeps only shared EnhancedInput class defaults; the Win64 skeleton disables AndroidFileServer to avoid generating local development service credentials in project defaults.
+
+## COR-010 real service and CLI parity
+
+`USnookerPhysicsSubsystem` exclusively owns a `std::unique_ptr<ISnookerPhysicsService>`.
+Native `TryConfigureService(PhysicsBundle, Error)` constructs the original service via its
+factory and replaces the previous backend only on success. Availability becomes `Ready`.
+No backend is injected; no implicit default parameters, ticking or frame-time accumulation
+is added by UE. `BeginShot` must succeed before queries/steps are accepted. Teardown clears
+both delegates and destroys the service before `Super::Deinitialize`.
+
+`TryBeginShot`, `TryStep` and `TryGetSnapshot` forward the unchanged native structures.
+`TryIsSettled`, `TryGetEvents` and `TryGetFault` expose copied read-only results. Rejected
+configuration, input or frame time preserves prior core state and caller outputs except
+error text. They do not manufacture a `PhysicsFault`. Physical faults retain the core's
+last completed snapshot/events and use the independent fault channel. Synchronous event
+notifications preserve payload and order, once per newly emitted event; fault notification
+occurs once per newly latched fault. Successful BeginShot/reconfiguration resets the cursors.
+Mutation during callbacks is explicitly rejected; subscribers may read and must copy borrowed
+payloads they retain. Ball/Table components remain presentation bindings without solver writes.
+
+`tools/parity.cpp` builds the standalone C++17 `snooker_parity` CLI. Its `prepare` operation
+writes a canonical bundle, initial snapshot and ShotInput, reloads those exact files, runs
+the real standalone service and writes `reference.json`. UE Automation reads the same files
+and invokes only the real world Subsystem. Both use one configured fixed step per call and
+the same Settled/fault termination condition and frame budget. Neither path uses Chaos.
+
+The shared UE-independent `tools/parity/PhysicsParity.h` serializes transport only. Its
+`snooker-parity-v1` ordered field records include canonical inputs, every event field,
+complete final snapshot and pocket state, run outcome and separate PhysicsFault fields.
+The CLI and UE also compare exact canonical snapshot bytes. The standalone Node comparator
+`tools/parity/compare-parity.cjs` uses tolerance **0**, reports the first difference as
+`step`, `ball`, `field`, `CLI`, `UE`, and returns 1 for a difference, 2 for malformed input.
+No cross-compiler tolerance is enabled. Full build/Automation commands and actual results
+belong in [UE_AUTOMATION](UE_AUTOMATION.md) and [COR-010 evidence](evidence/cor010-20261201.md).
+
+PhysicsEvent now additionally exposes `NormalRelativeSpeed`: signed contact-normal relative
+velocity before response in m/s (approaching negative), zero for cue/settle notifications.
+This is a diagnostic captured from existing response inputs, without changing integration,
+impulses or collision scheduling. It is included in parity-v1. Legacy `PhysicsEvent::Serialize`
+and `PhysicsShotRecord` v2 keep their original byte format and omit this new diagnostic;
+legacy records are not used as complete COR-010 comparison records. No fault event was added.
+PhysicsBundle remains its existing bundle-v2 schema, PhysicsSnapshot remains v3, and ShotInput
+retains its existing unversioned 14-token layout, explicitly identified by the parity envelope.

@@ -87,3 +87,18 @@ Use one verifiable vertical slice per session, not one isolated file and not nec
 ## Generated files
 
 `build/` and `build-evidence/` are local generated directories. They are intentionally ignored and may be deleted/recreated without affecting source development or committed evidence summaries.
+
+## Real UE/CLI comparison boundary (COR-010, 2026-12-01)
+
+COR-010 authorizes the real Subsystem backend needed for comparison. Keep ownership in the
+world Subsystem, create via the original factory and forward native values without solver
+or rules edits. Export only the factory and serialization/config validation methods needed
+by the DLL transport and tests, using the existing UE-independent compiler visibility macro.
+
+The versioned parity-v1 record is the complete comparison transport, including intermediate
+events, all snapshot/pocket fields and the separate fault channel, with zero tolerance.
+Add the previously missing pre-response normal relative speed as a read-only event diagnostic;
+retain legacy event/PhysicsShotRecord-v2 bytes, which omit it. Do not infer the diagnostic
+from post-response state or conflate unavailable/rejected operations with physical faults.
+The existing ShotInput has no schema token; label its layout honestly inside parity-v1
+rather than inventing a new historical version. See [the boundary](UE_INTEGRATION.md#cor-010-real-service-and-cli-parity).

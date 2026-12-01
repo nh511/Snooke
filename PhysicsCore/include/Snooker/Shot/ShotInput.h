@@ -2,6 +2,7 @@
 
 #include "Snooker/Shot/CueProfile.h"
 #include "Snooker/Physics/BallState.h"
+#include <Snooker/Export.h>
 
 #include <string>
 
@@ -21,8 +22,8 @@ struct ShotInput
     bool IsValid(std::string* OutError = nullptr) const;
     bool ValidateFor(const CueProfile& Cue, const BallState& Ball, std::string* Error=nullptr) const;
     bool operator==(const ShotInput& Other) const;
-    std::string Serialize() const;
-    static bool Deserialize(const std::string& Serialized, ShotInput& OutInput, std::string* OutError = nullptr);
+    SNOOKER_CORE_API std::string Serialize() const;
+    SNOOKER_CORE_API static bool Deserialize(const std::string& Serialized, ShotInput& OutInput, std::string* OutError = nullptr);
 };
 using FShotInput = ShotInput;
 } // namespace Snooker
