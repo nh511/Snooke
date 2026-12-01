@@ -45,7 +45,8 @@ They currently return false and explain the unavailable service. All inputs and 
 state/snapshot arguments are preserved. A missing backend does not fabricate `Settled`,
 an empty successful snapshot, a shot result, a rules foul or a `PhysicsFault`. The native
 core structures retain SI units and double precision. Blueprint currently exposes only
-availability and component binding; reflected vectors, wrappers and conversion are COR-008.
+availability and component binding. Native math conversion is provided by COR-008 below;
+no additional Blueprint API is introduced.
 
 `AddPhysicsEventListener` / `RemovePhysicsEventListener` and
 `AddPhysicsFaultListener` / `RemovePhysicsFaultListener` use native delegate handles.
@@ -64,9 +65,51 @@ adapter unavailability nor rejected input as a physical fault. The current skele
 broadcasts neither channel. Real forwarding, reset/deduplication and reentrancy enforcement
 must be implemented and tested with the real backend in COR-009.
 
-## Direct downstream contracts
+## COR-008 type conversion boundary
 
-COR-008: implement FVector/FQuat/FTransform wrappers following PhysicsCore/include/Snooker/Math/SnookerCoordinateConvention.md; test handedness, units, polar/axial vectors and round trips in engine.
+The UE module owns `Public/SnookerTypeConversions.h` and `Private/SnookerTypeConversions.cpp`.
+`SnookerUE::Conversions` includes the original repository `Snooker/Math/CoreTypes.h` through
+the existing public include path. No shared header/source is copied into the Plugin, and no
+simulation `.cpp` is added to its build. The three independent cores contain no Unreal types.
+
+These stateless native functions convert caller-owned values and can run on any thread.
+They neither read nor change a Subsystem, component, solver, score, rule state or fault channel.
+The service protocol remains SI/double. Future presentation/input adapters must explicitly
+convert at their boundary; world placement is a separate transform applied after table-local
+conversion. A converted centimeter translation must not receive another factor of 100 via
+Actor scale. This task adds no Actor, Blueprint, DataAsset or live service integration.
+
+Core is a right-handed table-local basis: origin at table center, +X longitudinal, +Y lateral,
++Z up; angles follow the right-hand rule. The chosen left-handed UE table basis follows
+core +X, -Y, +Z. Let `M = diag(1,-1,1)`, with determinant -1:
+
+| Function pair (core / UE) | Forward mapping | Inverse / units |
+|---|---|---|
+| `CorePositionToUE` / `UEPositionToCore` | `100*M*v` | `M*v/100`; m / cm |
+| `CoreLinearVelocityToUE` / `UELinearVelocityToCore` | `100*M*v` | `M*v/100`; m/s / cm/s |
+| `CorePolarVectorToUE` / `UEPolarVectorToCore` | `(x,-y,z)` | same; unscaled directions/normals, no normalization |
+| `CoreAxialVectorToUE` / `UEAxialVectorToCore` | `det(M)*M*v = (-x,y,-z)` | same; angular velocity stays rad/s |
+| `CoreQuaternionToUE` / `UEQuaternionToCore` | `(-x,y,-z,w)` | same; implements `R_UE=M*R_core*M` |
+| `CoreTransformToUE` / `UETransformToCore` | translation as position, rotation as quaternion | scale `(sx,sy,sz)` unchanged and dimensionless |
+
+The quaternion mapping follows basis conjugation, rather than copying components. It keeps
+`q` and `-q` as supplied. Nonuniform, negative and zero scale follow the core forward-transform
+contract; zero scale does not imply an invertible transform. No matrix decomposition or shear
+conversion is claimed.
+
+All twelve functions return `EConversionResult`. `Success` is the only success value;
+`NonFiniteInput` rejects NaN/Inf, `NonUnitQuaternion` rejects finite quaternions outside
+the core `IsUnit()` contract (`abs(norm_squared-1) <= 1e-9`), and `NonFiniteResult` rejects
+finite positions/velocities whose centimeter multiplication overflows. Failure preserves the
+entire output argument. There is no clamping, silent normalization, exception, log emission,
+or invented `PhysicsFault`. UE transforms are checked with `ContainsNaN()` before getters
+can diagnose invalid values. Callers must check the result before consuming output.
+
+Real Editor tests and tolerances are listed in [UE_AUTOMATION](UE_AUTOMATION.md#cor-008-type-conversions).
+The dependency-free FND-005 numeric helpers remain the source of vector basis/unit rules;
+their standalone tests are unchanged.
+
+## Direct downstream contracts
 
 COR-009: compile the SAME PhysicsCore/RulesCore sources into the plugin without source copies or precompiled static libraries. Determine UE exception/RTTI and STL/runtime requirements and disable unity compilation if conflicting anonymous namespaces are combined. This integration is intentionally not predeclared as working by this module skeleton.
 

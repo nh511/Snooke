@@ -14,11 +14,11 @@ Updated: 2026-12-01. This card points to verified evidence and the next task. Th
 
 | Status | Tasks |
 |---|---:|
-| DONE | 73/121 |
+| DONE | 74/121 |
 | REVIEW | 10 |
 | IN_PROGRESS | 0 |
 | BLOCKED | 0 |
-| TODO | 38 |
+| TODO | 37 |
 
 Stage A has accepted FND-002 (project, Editor builds and module loading), FND-003 (real example resources) and FND-004 (clean clone, LFS and Plugin recovery). The clone passed Development, actual Editor loading, and standalone Debug and Release CTest 94/94 each. See the [FND-004 checkpoint](sessions/2026-11-30-fnd-004-checkpoint.md).
 
@@ -28,7 +28,7 @@ FND-007 is accepted: fresh-source core Debug/Release CTest passed 94/94 each; in
 
 ## Resume point
 
-COR-007 is DONE. Public world Subsystem, ball/table component skeletons and separate native event/fault subscriptions are accepted. Unconnected native operations explicitly fail without changing outputs. Actual UE5.8.4 Development/DebugGame builds and both real Automation runs (3/3 each) passed; fresh standalone Debug/Release passed 95/95 each, all exits 0. This session stops at COR-007; COR-008..010 require a new session. Active checkpoint: [COR-007](sessions/2026-12-01-cor-007-checkpoint.md).
+COR-008 is DONE. Checked native type conversions are accepted in the UE adapter; actual UE5.8.4 Development/DebugGame builds and both real Automation runs (4/4 each) passed with all exits 0. Fresh Debug covered all 95 tests successfully: 94 initial passes plus the failed CLI case passing after sandbox EPERM repair (retry 1/3; initial CTest 8/driver 1, retry 0). Fresh Release build and CTest 95/95 passed, both exit 0; repair driver exit 0. No assertions, tolerances or baselines changed. Active checkpoint: [COR-008](sessions/2026-12-01-cor-008-checkpoint.md). This session stops at COR-008; COR-009/010 are not authorized here.
 
 Accepted upstream: FND-008 is DONE. Its fresh core Debug/Release passed 95/95 each, three UE5.8.4 builds and Shipping guards passed, and Development/DebugGame Automation each passed 7/7 including real D3D12 pixel checks. See the [checkpoint](sessions/2026-11-30-fnd-008-checkpoint.md) and [evidence](evidence/fnd008-20261130.md). The user's saved static-mesh change is separate from the task commits and must be preserved.
 
@@ -36,6 +36,6 @@ After each task passes acceptance, follow the [version control and recovery work
 
 ## Ownership and scope
 
-The project targets a playable Snooker MVP. PhysicsCore, RulesCore and AICore are independent C++17 cores. UE owns presentation, resources and user interaction. The current UE Plugin provides module startup, dependency rules, unified log forwarding, development Automation tests, developer debug configuration/runtime switches, read-only diagnostic drawing and COR-007 world Subsystem/ball/table class skeletons. Its public native calls explicitly reject simulation while the backend is unavailable; event/fault subscriptions are separate. It compiles the original DebugOptions parser only; type conversion, shared simulation-source compilation and real service forwarding remain COR-008/009/010. The three real assets validate the resource layout and recovery. Gameplay assets remain future work.
+The project targets a playable Snooker MVP. PhysicsCore, RulesCore and AICore are independent C++17 cores. UE owns presentation, resources and user interaction. The current UE Plugin provides module startup, dependency rules, unified log forwarding, development Automation tests, developer debug configuration/runtime switches, read-only diagnostic drawing, COR-007 world Subsystem/ball/table class skeletons and COR-008 checked native type conversion. Its public service calls explicitly reject simulation while the backend is unavailable; event/fault subscriptions are separate. It compiles the original DebugOptions parser only; shared simulation-source compilation and real service forwarding remain COR-009, and UE/CLI simulation parity remains COR-010. The three real assets validate the resource layout and recovery. Gameplay assets remain future work.
 
 Read the active checkpoint and the relevant task row and acceptance section first. The [new-machine handoff](UE5_NEW_MACHINE_HANDOFF.md) locates the sources for the selected task. Stable constraints are in [AGENTS.md](../AGENTS.md) and rationale is in [DECISIONS.md](DECISIONS.md). Keep this card current at session boundaries and keep historical detail in checkpoint and evidence documents.

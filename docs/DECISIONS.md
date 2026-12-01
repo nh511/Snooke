@@ -37,8 +37,21 @@ adapter unavailability is separate from physical run state and faults.
 Native subscriptions carry the original const core event/fault payloads through separate private
 delegates, with explicit Add/Remove handles and teardown cleanup. Do not expose a mutable delegate
 for external broadcasting: this installation's UE5.8 `DECLARE_EVENT` macro does not restrict
-`Broadcast`. Coordinate conversion, real service forwarding and parity tests remain COR-008/009/010.
+`Broadcast`. Real service forwarding and parity tests remain COR-009/010.
 See [the public interface contract](UE_INTEGRATION.md#cor-007-public-interface).
+
+## UE type conversion ownership (COR-008, 2026-12-01)
+
+Keep checked, stateless native math conversion in `SnookerPhysicsUE`, referencing the original
+core math headers. Table-local mapping follows FND-005's reflection `M=diag(1,-1,1)`:
+positions/linear velocity use `100*M`, polar directions use `M`, axial angular velocity uses
+`det(M)*M`, and quaternion rotation uses `M*R*M`. Scale stays dimensionless. World placement
+is a separate presentation transform. Conversion never edits simulation or rules state.
+
+Reject nonfinite inputs/results and nonunit quaternions using the existing core norm contract;
+preserve outputs on failure and return an explicit adapter result. Do not clamp, silently
+normalize or classify conversion errors as physical faults. Keep native conversion separate
+from future Blueprint/service integration. See [the conversion contract](UE_INTEGRATION.md#cor-008-type-conversion-boundary).
 
 ## Data authority
 

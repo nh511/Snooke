@@ -123,3 +123,30 @@ DebugGame 先构建 `SnookerEditor Win64 DebugGame`，再传 `-Configuration Deb
 Success、零失败/未执行、完成标志和 Editor/driver 退出码；命令向量、引擎版本、套件和
 配置写入 `command.json`。测试使用 NullRHI，不声称渲染验收或真实物理模拟已经接入。
 类型转换、共享模拟源码编译、UE/CLI 对照分别属于 COR-008/009/010。
+
+## COR-008 type conversions
+
+`-Suite COR008` runs four actual Editor tests from `SnookerConversionTests.cpp`:
+
+| Full test name | Assertions |
+|---|---|
+| `Snooker.Integration.COR008.Vectors` | Real Plugin DLL provenance; Vec3d/FVector round trips, all basis axes, m/cm and m/s/cm/s, polar/axial mapping and angular cross-product consistency |
+| `Snooker.Integration.COR008.Quaternions` | Quatd/FQuat round trips, axis and compound rotations, q/-q and basis-conjugated vector rotation |
+| `Snooker.Integration.COR008.Transforms` | Transformd/FTransform round trips; translation units, dimensionless nonuniform/negative/zero scale, transformed-point consistency |
+| `Snooker.Integration.COR008.InvalidInputs` | Nonfinite values, overflow, zero/nonunit quaternions, exact error results and unchanged output on failure |
+
+Use a new explicit source snapshot without generated project files, restore the committed LFS
+assets in that snapshot, and build `SnookerEditor Win64 Development` and `DebugGame` separately.
+Run the driver for each configuration, pointing to that same snapshot:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File <source>/tools/ue/Test-Automation.ps1 -EngineRoot E:/UE_5.8 -Suite COR008 -Configuration Development -Evidence <new-development-evidence> -TimeoutSeconds 600
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File <source>/tools/ue/Test-Automation.ps1 -EngineRoot E:/UE_5.8 -Suite COR008 -Configuration DebugGame -Evidence <new-debuggame-evidence> -TimeoutSeconds 600
+```
+
+The driver verifies the installed engine is exactly 5.8.4, requests Cold DDC, checks exactly
+four Success results, zero failures/unrun tests, the completion marker and Editor/driver exits 0.
+DebugGame additionally verifies the actual DebugGame Plugin DLL was loaded. Vector/quaternion
+round trips use absolute component tolerance `1e-12`; transformed UE points use `1e-9` cm.
+Quaternion input validation retains the independent core squared-norm tolerance `1e-9`.
+These are conversion tests, with no connected physics service or UE/CLI simulation parity.
