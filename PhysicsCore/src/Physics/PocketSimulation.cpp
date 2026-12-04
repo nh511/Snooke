@@ -1,4 +1,5 @@
 #include <Snooker/Service/PocketSimulation.h>
+#include <Snooker/Data/PhysicsBundleSchema.h>
 #include <Snooker/Physics/ClothFriction.h>
 #include <Snooker/Physics/Sleep.h>
 #include <Snooker/Serialization/Text.h>
@@ -35,7 +36,7 @@ bool PocketSimulationConfig::IsValid(std::string* Error) const
 }
 std::string PocketSimulationConfig::Serialize() const
 {
-    auto s=Writer();s<<"snooker-physics-bundle-v2 "<<Version<<' '<<FixedStep<<' '<<Gravity<<' '<<Substeps
+    auto s=Writer();s<<PhysicsBundleSchema<<' '<<Version<<' '<<FixedStep<<' '<<Gravity<<' '<<Substeps
        <<' '<<Geometry.CoordinateTolerance<<' '<<Geometry.JawSubdivisions<<' '<<unsigned(Geometry.RequireClosedBoundary)
        <<"\ncloth "<<Cloth.ParameterVersion<<' '<<Cloth.Condition<<' '<<Cloth.Sliding<<' '<<Cloth.Rolling<<' '
        <<Cloth.Spin<<' '<<Cloth.SleepLinearSpeed<<' '<<Cloth.SleepAngularSpeed<<' '<<Cloth.SleepPositionTolerance<<' '<<Cloth.SleepDuration
@@ -51,9 +52,9 @@ bool PocketSimulationConfig::Deserialize(const std::string& Text,PocketSimulatio
     if(Text.size()>16*1024*1024)return Fail(Error,"pocket config exceeds 16 MiB");
     std::istringstream s(Text);s.imbue(std::locale::classic());PocketSimulationConfig c;std::string blob;
     std::string magic;unsigned closed=0;
-    if(!(s>>magic) || (magic!="snooker-physics-bundle-v1" && magic!="snooker-physics-bundle-v2") || !(s>>c.Version>>c.FixedStep>>c.Gravity) ||
+    if(!(s>>magic) || (magic!="snooker-physics-bundle-v1" && magic!=PhysicsBundleSchema) || !(s>>c.Version>>c.FixedStep>>c.Gravity) ||
        !ReadUnsigned(s,c.Substeps) || !(s>>c.Geometry.CoordinateTolerance) || !ReadUnsigned(s,c.Geometry.JawSubdivisions) ||
-       (magic=="snooker-physics-bundle-v2" && (!ReadUnsigned(s,closed) || closed>1)))return Fail(Error,"invalid bundle header");
+       (magic==PhysicsBundleSchema && (!ReadUnsigned(s,closed) || closed>1)))return Fail(Error,"invalid bundle header");
     c.Geometry.RequireClosedBoundary=closed!=0;
     if(!Tag(s,"cloth") || !(s>>c.Cloth.ParameterVersion>>c.Cloth.Condition>>c.Cloth.Sliding>>c.Cloth.Rolling>>c.Cloth.Spin
           >>c.Cloth.SleepLinearSpeed>>c.Cloth.SleepAngularSpeed>>c.Cloth.SleepPositionTolerance>>c.Cloth.SleepDuration) ||

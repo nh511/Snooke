@@ -70,7 +70,7 @@ bool BallDefinition::IsValid(std::string* OutError) const
         SetError(OutError, "ball radius and mass must be positive");
         return false;
     }
-    if (MaterialProfileId.empty() || MaterialProfileId.find_first_of(" \t\r\n") != std::string::npos)
+    if (MaterialProfileId.empty() || MaterialProfileId.find_first_of(" \t\r\n\v\f") != std::string::npos)
     {
         SetError(OutError, "material profile id must be a non-empty token");
         return false;

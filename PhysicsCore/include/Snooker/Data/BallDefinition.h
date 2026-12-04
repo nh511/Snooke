@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Snooker/Export.h"
 #include "Snooker/Math/SnookerUnits.h"
 
 #include <cstdint>
@@ -19,8 +20,8 @@ enum class EBallType : std::uint8_t
     Black,
 };
 
-const char* BallTypeToString(EBallType Type);
-bool TryParseBallType(const std::string& Value, EBallType& OutType);
+SNOOKER_CORE_API const char* BallTypeToString(EBallType Type);
+SNOOKER_CORE_API bool TryParseBallType(const std::string& Value, EBallType& OutType);
 
 struct BallDefinition
 {
@@ -31,10 +32,10 @@ struct BallDefinition
     Kilograms MassKg = 0.142;
     std::string MaterialProfileId = "standard";
 
-    bool IsValid(std::string* OutError = nullptr) const;
-    bool operator==(const BallDefinition& Other) const;
-    std::string Serialize() const;
-    static bool Deserialize(const std::string& Serialized, BallDefinition& OutDefinition, std::string* OutError = nullptr);
+    SNOOKER_CORE_API bool IsValid(std::string* OutError = nullptr) const;
+    SNOOKER_CORE_API bool operator==(const BallDefinition& Other) const;
+    SNOOKER_CORE_API std::string Serialize() const;
+    SNOOKER_CORE_API static bool Deserialize(const std::string& Serialized, BallDefinition& OutDefinition, std::string* OutError = nullptr);
 };
 using FBallDefinition = BallDefinition; // Compatibility with the original preparation API.
 } // namespace Snooker

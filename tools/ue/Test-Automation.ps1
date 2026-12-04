@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory=$true)][string]$EngineRoot,
     [Parameter(Mandatory=$true)][string]$Evidence,
-    [ValidateSet('FND007', 'COR007', 'COR008', 'COR009', 'COR010')][string]$Suite = 'FND007',
+    [ValidateSet('FND007', 'COR007', 'COR008', 'COR009', 'COR010', 'DAT001')][string]$Suite = 'FND007',
     [string]$CoreBinary,
     [ValidateSet('Debug', 'Release')][string]$CoreConfiguration = 'Release',
     [ValidateSet('Development', 'DebugGame')][string]$Configuration = 'Development',
@@ -43,6 +43,10 @@ if ($Suite -eq 'COR010') {
     $expected += @('Snooker.Integration.COR010.SingleBall', 'Snooker.Integration.COR010.MultiBall',
         'Snooker.Integration.COR010.PocketPot', 'Snooker.Integration.COR010.Timeout',
         'Snooker.Integration.COR010.BoundaryContract')
+}
+if ($Suite -eq 'DAT001') {
+    $filter = 'Snooker.Data.BallDefinition.'
+    $expected = @('Snooker.Data.BallDefinition.AssetRoundTrip', 'Snooker.Data.BallDefinition.InvalidInputs')
 }
 if (Test-Path -LiteralPath $Evidence) { throw 'Use a new evidence directory' }
 New-Item -ItemType Directory -Path $Evidence -Force | Out-Null

@@ -32,8 +32,21 @@ int main()
     FPhysicsSnapshot snapshot; snapshot.PhysicsParameterVersion="test-v1"; snapshot.Balls={ball};
     CHECK(Truncations(definition)); CHECK(Truncations(ball)); CHECK(Truncations(shot));
     CHECK(Reject<FBallDefinition>("-1 Cue 0 0 0 0.02625 0.142 standard",definition));
+    CHECK(Reject<FBallDefinition>("0 Cue 0 0 0 0.02625 0.142 standard",definition));
     CHECK(Reject<FBallDefinition>("4294967296 Cue 0 0 0 0.02625 0.142 standard",definition));
     CHECK(Reject<FBallDefinition>("1 Orange 0 0 0 0.02625 0.142 standard",definition));
+    CHECK(Reject<FBallDefinition>("1 Cue 0 0 0 0 0.142 standard",definition));
+    CHECK(Reject<FBallDefinition>("1 Cue 0 0 0 0.02625 -1 standard",definition));
+    CHECK(Reject<FBallDefinition>("1 Cue nan 0 0 0.02625 0.142 standard",definition));
+    CHECK(Reject<FBallDefinition>("1 Cue 0 0 0 inf 0.142 standard",definition));
+    CHECK(Reject<FBallDefinition>("1 Cue 0 0 0 0.02625 nan standard",definition));
+    for (const char separator : {' ', '\t', '\r', '\n', '\v', '\f'}) {
+        auto invalidMaterial = definition;
+        invalidMaterial.MaterialProfileId = std::string("two") + separator + "tokens";
+        std::string error;
+        CHECK(!invalidMaterial.IsValid(&error) && !error.empty());
+        CHECK(Reject<FBallDefinition>(invalidMaterial.Serialize(), definition));
+    }
     CHECK(Reject<FBallDefinition>(definition.Serialize()+" extra",definition));
     CHECK(Reject<FBallState>(ball.Serialize()+" extra",ball));
     CHECK(Reject<FShotInput>(shot.Serialize()+" extra",shot));

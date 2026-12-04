@@ -1,6 +1,6 @@
 # Snooker Project State
 
-Updated: 2026-12-01. This card points to verified evidence and the next task. The main table in [TASK_STATUS.md](TASK_STATUS.md) owns task status, and [EXECUTABLE_TASKS.md](EXECUTABLE_TASKS.md) owns acceptance criteria.
+Updated: 2026-12-04. This card points to verified evidence and the next task. The main table in [TASK_STATUS.md](TASK_STATUS.md) owns task status, and [EXECUTABLE_TASKS.md](EXECUTABLE_TASKS.md) owns acceptance criteria.
 
 ## Repository and environment
 
@@ -14,8 +14,8 @@ Updated: 2026-12-01. This card points to verified evidence and the next task. Th
 
 | Status | Tasks |
 |---|---:|
-| DONE | 77/121 |
-| REVIEW | 9 |
+| DONE | 78/121 |
+| REVIEW | 8 |
 | IN_PROGRESS | 0 |
 | BLOCKED | 0 |
 | TODO | 35 |
@@ -28,7 +28,9 @@ FND-007 is accepted: fresh-source core Debug/Release CTest passed 94/94 each; in
 
 ## Resume point
 
-COR-004 is DONE after a documentation-only acceptance audit of baseline `4b7f2af55941d66aa51f8e02b416a9876202b9dc`. Its original schema/default/version and seven parameter categories are present. COR-010 supplies the real UE acceptance for the same PhysicsBundle v2 file read by CLI and the UE adapter. All eight existing configuration/scene pairs have identical input-file/CLI/UE full parameter text. Original acceptance has no remaining gap. The active checkpoint and acceptance summary is [COR-004](sessions/2026-12-01-cor-004-checkpoint.md). Next candidate is DAT-001 UBallDefinitionAsset. Stop at COR-004 closure.
+The active checkpoint is [DAT-001](sessions/2026-12-01-dat-001-checkpoint.md). UBallDefinitionAsset imports all eight ball types into the standalone BallDefinition. UE5.8.4 Development and DebugGame each passed both Editor Automation tests using assets saved, unloaded and reloaded from disk. Standalone Debug and Release each passed 96/96. The [acceptance evidence](evidence/dat001-20261201.md) records schema compatibility, invalid-input rejection and material isolation. Work stops at DAT-001. DAT-002 remains REVIEW pending separate authorization.
+
+COR-004 is accepted for the seven parameter categories, schema and version shared by the CLI and UE through PhysicsBundle v2. See the [COR-004 checkpoint](sessions/2026-12-01-cor-004-checkpoint.md).
 
 COR-010 remains accepted. Real World Subsystem ownership/forwarding and four-scene CLI/UE comparison passed at tolerance 0, including complete parameters, ordered events, final snapshot/pocket state and independent PhysicsFault. Actual UE5.8.4 Development/DebugGame builds and Automation each 13/13 passed. Core Debug/Release CTest each 96/96 passed. The original failure/retry ledger and source provenance are retained in its [checkpoint](sessions/2026-12-01-cor-010-checkpoint.md) and [evidence](evidence/cor010-20261201.md).
 

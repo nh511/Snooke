@@ -10,6 +10,10 @@ public class SnookerPhysicsUE : ModuleRules
         if (Target.Configuration != UnrealTargetConfiguration.Shipping && Target.Configuration != UnrealTargetConfiguration.Test)
         {
             PrivateDependencyModuleNames.AddRange(new string[] { "Json", "RenderCore", "RHI" });
+            if (Target.bBuildEditor)
+            {
+                PrivateDependencyModuleNames.Add("UnrealEd"); // Package unload/reload in editor automation.
+            }
         }
     }
 }
