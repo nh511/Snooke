@@ -5,6 +5,12 @@
 This repository is a Snooker UE5.8.4 project with three UE-independent C++17 libraries:
 `PhysicsCore`, `RulesCore`, and `AICore`.
 
+## Project Harness
+
+- Explicitly apply `$project-harness` for every Snooker task from preflight through verification and handoff. Read its installed `project-harness/SKILL.md` under `$CODEX_HOME/skills` (default `~/.codex/skills`) at the start of each session.
+- Install `project-harness/` from [nh511/My-general-skills](https://github.com/nh511/My-general-skills/tree/00483b32c3117411a0582854ecfca2abe069e004/project-harness) on a machine where the skill is missing. The skill disables implicit invocation.
+- Choose Lite, Standard or Full for the task's scope. Treat Snooke as a software project with an Unreal Engine target. Use its existing state, task, evidence and handoff files and the acceptance rules below.
+
 ## Architecture invariants
 
 - `PhysicsCore`, `RulesCore`, and `AICore` must not include Unreal headers.

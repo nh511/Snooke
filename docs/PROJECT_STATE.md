@@ -1,6 +1,6 @@
 # Snooker Project State
 
-Updated: 2026-12-04. This card points to verified evidence and the next task. The main table in [TASK_STATUS.md](TASK_STATUS.md) owns task status, and [EXECUTABLE_TASKS.md](EXECUTABLE_TASKS.md) owns acceptance criteria.
+Updated: 2026-12-08. This card points to verified evidence and the next task. The main table in [TASK_STATUS.md](TASK_STATUS.md) owns task status, and [EXECUTABLE_TASKS.md](EXECUTABLE_TASKS.md) owns acceptance criteria.
 
 ## Repository and environment
 
@@ -9,6 +9,7 @@ Updated: 2026-12-04. This card points to verified evidence and the next task. Th
 - On this machine the installed release is UE 5.8.4 CL 58902052. The VS2022, MSVC, SDK and CMake versions are in the [toolchain and Editor acceptance](evidence/fnd002-20261130.md).
 - At each session start, check git status and current HEAD. Verify GitHub freshness with git fetch or git ls-remote. The cached tracking ref can lag the actual branch.
 - Build outputs and verification logs are machine-local. Recreate them in a fresh checkout when verifying recovery.
+- Apply `$project-harness` throughout each project task. See the [project rules](../AGENTS.md#project-harness) for the installation source and invocation.
 
 ## Task status
 
