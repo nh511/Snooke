@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory=$true)][string]$EngineRoot,
     [Parameter(Mandatory=$true)][string]$Evidence,
-    [ValidateSet('FND007', 'COR007', 'COR008', 'COR009', 'COR010', 'DAT001')][string]$Suite = 'FND007',
+    [ValidateSet('FND007', 'COR007', 'COR008', 'COR009', 'COR010', 'DAT001', 'DAT002')][string]$Suite = 'FND007',
     [string]$CoreBinary,
     [ValidateSet('Debug', 'Release')][string]$CoreConfiguration = 'Release',
     [ValidateSet('Development', 'DebugGame')][string]$Configuration = 'Development',
@@ -48,6 +48,10 @@ if ($Suite -eq 'DAT001') {
     $filter = 'Snooker.Data.BallDefinition.'
     $expected = @('Snooker.Data.BallDefinition.AssetRoundTrip', 'Snooker.Data.BallDefinition.InvalidInputs')
 }
+if ($Suite -eq 'DAT002') {
+    $filter = 'Snooker.Data.TableDefinition.'
+    $expected = @('Snooker.Data.TableDefinition.AssetRoundTrip', 'Snooker.Data.TableDefinition.InvalidInputs')
+}
 if (Test-Path -LiteralPath $Evidence) { throw 'Use a new evidence directory' }
 New-Item -ItemType Directory -Path $Evidence -Force | Out-Null
 $Evidence = (Resolve-Path -LiteralPath $Evidence).Path
@@ -64,6 +68,21 @@ function Invoke-ParityCommand([string]$Program, [string[]]$Arguments, [string]$N
     if ($nativeCode -ne $ExpectedCode) { throw "$Name returned $nativeCode; expected $ExpectedCode" }
 }
 try {
+    if ($Suite -eq 'DAT002') {
+        if (-not $CoreBinary) { throw 'DAT002 requires a fresh standalone -CoreBinary directory' }
+        $tableCli = Join-Path $CoreBinary "$CoreConfiguration/snooker_table_definition.exe"
+        if (-not (Test-Path -LiteralPath $tableCli -PathType Leaf)) { throw "Missing standalone table executable: $tableCli" }
+        foreach ($folder in @('inputs', 'cli', 'ue', 'packages')) {
+            New-Item -ItemType Directory -Path (Join-Path $Evidence $folder) | Out-Null
+        }
+        $tableNames = @('table-standard', 'table-training')
+        foreach ($name in $tableNames) {
+            $file = "$name.snooker"
+            $inputFile = Join-Path $Evidence "inputs/$file"
+            Copy-Item -LiteralPath (Join-Path $root "data/$file") -Destination $inputFile
+            Invoke-ParityCommand $tableCli @($inputFile, (Join-Path $Evidence "cli/$file")) "cli-$name"
+        }
+    }
     if ($Suite -eq 'COR010') {
         if (-not $CoreBinary) { throw 'COR010 requires a fresh standalone -CoreBinary directory' }
         $parity = Join-Path $CoreBinary "$CoreConfiguration/snooker_parity.exe"
@@ -83,6 +102,9 @@ try {
         "-ExecCmds=Automation RunTests $filter,Automation Quit")
     if ($Suite -eq 'COR010') {
         $arguments += @("-SnookerParityInputs=$inputs", "-SnookerParityOutput=$outputs")
+    }
+    if ($Suite -eq 'DAT002') {
+        $arguments += "-SnookerTableEvidence=$Evidence"
     }
     @{ Program=$editor; Arguments=$arguments; EngineVersion=$version; Suite=$Suite; Configuration=$Configuration;
        CoreBinary=$CoreBinary; CoreConfiguration=$CoreConfiguration } | ConvertTo-Json -Depth 4 |
@@ -121,6 +143,15 @@ try {
     }
     if ($Configuration -eq 'DebugGame' -and -not (Select-String -LiteralPath $log -SimpleMatch 'UnrealEditor-SnookerPhysicsUE-Win64-DebugGame.dll')) {
         throw 'Automation did not load the actual DebugGame plugin binary'
+    }
+    if ($Suite -eq 'DAT002') {
+        foreach ($name in $tableNames) {
+            $cliFile = Join-Path $Evidence "cli/$name.snooker"
+            $ueFile = Join-Path $Evidence "ue/$name.snooker"
+            Invoke-ParityCommand (Join-Path $env:SystemRoot 'System32/fc.exe') @('/b', $cliFile, $ueFile) "compare-$name"
+            $hash = (Get-FileHash -LiteralPath $ueFile -Algorithm SHA256).Hash
+            "$name CLI/UE byte-for-byte PASS; SHA256=$hash" | Add-Content -LiteralPath (Join-Path $Evidence 'summary.txt')
+        }
     }
     if ($Suite -eq 'COR010') {
         $comparator = Join-Path $root 'tools/parity/compare-parity.cjs'

@@ -15,8 +15,8 @@ Updated: 2026-12-08. This card points to verified evidence and the next task. Th
 
 | Status | Tasks |
 |---|---:|
-| DONE | 78/121 |
-| REVIEW | 8 |
+| DONE | 79/121 |
+| REVIEW | 7 |
 | IN_PROGRESS | 0 |
 | BLOCKED | 0 |
 | TODO | 35 |
@@ -29,7 +29,9 @@ FND-007 is accepted: fresh-source core Debug/Release CTest passed 94/94 each; in
 
 ## Resume point
 
-The active checkpoint is [DAT-001](sessions/2026-12-01-dat-001-checkpoint.md). UBallDefinitionAsset imports all eight ball types into the standalone BallDefinition. UE5.8.4 Development and DebugGame each passed both Editor Automation tests using assets saved, unloaded and reloaded from disk. Standalone Debug and Release each passed 96/96. The [acceptance evidence](evidence/dat001-20261201.md) records schema compatibility, invalid-input rejection and material isolation. Work stops at DAT-001. DAT-002 remains REVIEW pending separate authorization.
+The active checkpoint is [DAT-002](sessions/2026-12-08-dat-002-checkpoint.md). UTableDefinitionAsset stores editable table text and imports it through the same TableDefinition parser as the standalone CLI. UE5.8.4 Development and DebugGame each passed both Editor tests. Standard and training table assets were saved, unloaded and reloaded from disk. Both complete configurations matched CLI output byte for byte. Standalone Debug and Release each passed 96/96. Work stops at DAT-002. See the [DAT-002 evidence](evidence/dat002-20261208.md).
+
+DAT-001 remains accepted. UBallDefinitionAsset imports all eight ball types into the standalone BallDefinition. See the [DAT-001 checkpoint](sessions/2026-12-01-dat-001-checkpoint.md) and [acceptance evidence](evidence/dat001-20261201.md).
 
 COR-004 is accepted for the seven parameter categories, schema and version shared by the CLI and UE through PhysicsBundle v2. See the [COR-004 checkpoint](sessions/2026-12-01-cor-004-checkpoint.md).
 

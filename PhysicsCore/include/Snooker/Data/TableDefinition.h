@@ -1,5 +1,6 @@
 #pragma once
 #include <Snooker/Data/BallDefinition.h>
+#include <Snooker/Export.h>
 #include <Snooker/Math/CoreTypes.h>
 #include <vector>
 #include <string>
@@ -35,7 +36,7 @@ struct TableDefinition
     std::vector<BallSpot> Spots;
     std::vector<BallDefinition> InitialBalls;
     bool IsValid(std::string* Error=nullptr) const;
-    std::string Serialize() const;
-    static bool Deserialize(const std::string& Text, TableDefinition& Output, std::string* Error=nullptr);
+    SNOOKER_CORE_API std::string Serialize() const;
+    SNOOKER_CORE_API static bool Deserialize(const std::string& Text, TableDefinition& Output, std::string* Error=nullptr);
 };
 }
