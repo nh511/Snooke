@@ -10,3 +10,12 @@
 DAT-002 为 **DONE**，原始验收剩余 0 项。UE5.8.4 CL 58902052 Development / DebugGame 均构建成功，`Snooker.Data.TableDefinition.AssetRoundTrip` 和 `Snooker.Data.TableDefinition.InvalidInputs` 在两种配置下均成功。标准桌 722 字节、训练桌 489 字节，四组 CLI/UE 比较全部一致。独立 C++17 Debug / Release 各通过 96/96。
 
 本次业务构建与验收首次通过，修复重试 0/3。额外 CLI 负例首次遇到 Windows 沙箱进程管道权限错误，获准后运行成功；输入、输出哈希与预期退出码记录在证据中。项目主表统计 DONE 79/121、REVIEW 7、TODO 35、IN_PROGRESS 0、BLOCKED 0。本次停在 DAT-002，后续任务须另行授权。
+
+## 下一会话提示词
+
+```text
+在 E:\workSpace\Snooke 使用 `$project-harness` 的 Standard 模式。本会话只处理 DAT-003（布面参数资产）。
+先核对本地和 GitHub 的 Git 状态，保留用户未提交的 `SM_FoundationExample.uasset`。阅读 `docs/PROJECT_STATE.md`、DAT-002 checkpoint，以及 `docs/TASK_STATUS.md` 和 `docs/EXECUTABLE_TASKS.md` 中的 DAT-003 条目。
+复用独立核心已有的 `ClothProfile`，完成 `UClothProfileAsset` 及缺失的验收。验证独立物理测试可切换布况，运行 Debug 和 Release 回归，并使用真实 UE5.8.4 构建和验证资产。
+验收后更新任务台账、状态卡和 checkpoint，单独提交。推送前先下载并合入 GitHub 新提交和所需 LFS 对象，推送后核对远端。停在 DAT-003，在最终回复末尾给出可复制的下一会话提示词。
+```

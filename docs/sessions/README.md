@@ -58,6 +58,10 @@ Examples: `2026-11-30-cor-007-checkpoint.md`, `2026-12-01-dat-assets-checkpoint.
 - unrelated module
 - build output
 - large baseline CSV
+
+## Next-session prompt
+
+Paste the exact copyable prompt from the user-facing final response here.
 ```
 
 ## Rules
@@ -69,4 +73,4 @@ Examples: `2026-11-30-cor-007-checkpoint.md`, `2026-12-01-dat-assets-checkpoint.
 - Reconcile checkpoint facts with current code and user instructions; do not automatically rerun old commands or trust stale clean/synced flags.
 - Prefer about 40-100 lines. Expand only when a concrete handoff needs more detail.
 - Update `docs/PROJECT_STATE.md` with the active checkpoint path when the active slice, phase, blocker or task count changes. Do not write a self-referential "latest commit" into the state card.
-- Before ending, leave a short resume prompt: `Read PROJECT_STATE and its active checkpoint; continue <slice> from <next action>; verify Git first.`
+- End the user-facing final response for every project task with a short, standalone, copyable prompt in a fenced text block. Include the skill, live Git check, state/checkpoint, task ID or next action, and scope. Copy that same prompt into the checkpoint when one is used. A suggested next task is for a new session to authorize and run.

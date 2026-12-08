@@ -49,6 +49,7 @@ This repository is a Snooker UE5.8.4 project with three UE-independent C++17 lib
 - Update `docs/TASK_STATUS.md` with implementation, tests, evidence, and remaining acceptance.
 - Documentation-only changes need UTF-8, reference, format and state-consistency checks, not a rebuild of all C++ targets.
 - At completion, interruption or a session boundary, create/update a short checkpoint under `docs/sessions/` for unfinished or multi-session work; update the active pointer in `docs/PROJECT_STATE.md`. For a trivial finished documentation change, a focused commit and state update are sufficient.
+- End every project task's final response with a copyable next-session prompt in a fenced text block, including when the task is DONE, awaiting review, or blocked. Specify `$project-harness`, the state/checkpoint to read, live Git verification, and the next task or action and its scope. Put the same prompt in the checkpoint when one is used. If the next task is undecided, ask the next session to verify the state and confirm scope before implementation.
 
 ## Git and generated files
 
