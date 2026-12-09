@@ -15,8 +15,8 @@ Updated: 2026-12-09. This card points to verified evidence and the next task. Th
 
 | Status | Tasks |
 |---|---:|
-| DONE | 81/121 |
-| REVIEW | 5 |
+| DONE | 82/121 |
+| REVIEW | 4 |
 | IN_PROGRESS | 0 |
 | BLOCKED | 0 |
 | TODO | 35 |
@@ -29,7 +29,9 @@ FND-007 is accepted: fresh-source core Debug/Release CTest passed 94/94 each; in
 
 ## Resume point
 
-The active checkpoint is [DAT-004](sessions/2026-12-09-dat-004-checkpoint.md). UCushionProfileAsset uses the standalone CushionProfile validator. Debug and Release each passed 96/96, including two different rail materials on one table. UE5.8.4 Development and DebugGame each built and passed 2/2 Editor tests. Both reloaded profiles matched the table references and serialized identically across all four configurations. Work stops at DAT-004. DAT-005 is the next proposed task. See the [DAT-004 evidence](evidence/dat004-20261209.md).
+The active checkpoint is [DAT-005](sessions/2026-12-09-dat-005-checkpoint.md). UPocketProfileAsset uses the standalone PocketProfile validator. Debug and Release each passed 96/96, including independent capture depth tuning on a table with two pocket profiles. UE5.8.4 Development and DebugGame each built and passed 2/2 Editor tests. Both disk reloads matched the table references and the standalone outputs. Work stops at DAT-005. DAT-006 is the next proposed task. See the [DAT-005 evidence](evidence/dat005-20261209.md).
+
+[DAT-004](sessions/2026-12-09-dat-004-checkpoint.md) remains accepted. Mixed rail materials and UE5.8.4 cushion asset reloads passed. See the [DAT-004 evidence](evidence/dat004-20261209.md).
 
 [DAT-003](sessions/2026-12-09-dat-003-checkpoint.md) remains accepted. The standalone dry/damp comparison and UE5.8.4 cloth asset reloads passed. See the [DAT-003 evidence](evidence/dat003-20261208.md).
 

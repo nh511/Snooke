@@ -1,4 +1,5 @@
 #pragma once
+#include <Snooker/Export.h>
 #include <Snooker/Math/SnookerUnits.h>
 #include <string>
 
@@ -13,8 +14,8 @@ struct PocketProfile
     Radians BottomSlope=0;
     Meters CaptureDepth=0;
     Scalar JawRestitution=0, EjectionSpeedThreshold=0;
-    bool IsValid(std::string* Error=nullptr) const;
-    std::string Serialize() const;
-    static bool Deserialize(const std::string& Text,PocketProfile& Output,std::string* Error=nullptr);
+    SNOOKER_CORE_API bool IsValid(std::string* Error=nullptr) const;
+    SNOOKER_CORE_API std::string Serialize() const;
+    SNOOKER_CORE_API static bool Deserialize(const std::string& Text,PocketProfile& Output,std::string* Error=nullptr);
 };
 }

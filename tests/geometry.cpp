@@ -52,19 +52,53 @@ int CheckMixedCushions(Snooker::TableDefinition table, const Snooker::PocketProf
     return 0;
 }
 
+int CheckMixedPockets(Snooker::TableDefinition table, const Snooker::CushionProfile& cushion,
+                      const Snooker::PocketProfile& standard, Snooker::PocketProfile training)
+{
+    using namespace Snooker;
+    CHECK(table.Pockets.size()==2);
+    auto& second=table.Pockets[1];
+    second.ProfileId=training.Id;
+    second.Opening=training.OpeningWidth;
+    second.Depth=training.BottomDepth;
+    TableGeometry geometry;
+    CHECK(GenerateTableGeometry(table,{cushion},{training,standard},{},geometry));
+    CHECK(geometry.Pockets.size()==2);
+    for(const auto& pocket:geometry.Pockets) {
+        const auto& profile=pocket.Definition.Id==second.Id ? training : standard;
+        CHECK(pocket.Parameters.Serialize()==profile.Serialize());
+        CHECK(NearlyEqual((pocket.MouthEnd-pocket.MouthStart).Length(),profile.OpeningWidth));
+        CHECK(NearlyEqual(pocket.BottomCenter.Z,-profile.BottomDepth));
+        std::cout<<"pocket "<<pocket.Definition.Id<<" resolved "<<pocket.Parameters.Serialize()<<'\n';
+    }
+    // Tune capture without changing the table, the other pocket or any other field.
+    training.CaptureDepth*=0.5;
+    TableGeometry tuned;
+    CHECK(GenerateTableGeometry(table,{cushion},{training,standard},{},tuned));
+    CHECK(tuned.Pockets.size()==2);
+    CHECK(tuned.Pockets[0].Parameters.Serialize()==standard.Serialize());
+    CHECK(tuned.Pockets[1].Parameters.Serialize()==training.Serialize());
+    CHECK(tuned.Pockets[1].Parameters.CaptureDepth!=geometry.Pockets[1].Parameters.CaptureDepth);
+    return 0;
+}
+
 int main(int argc,char** argv)
 {
     using namespace Snooker;CHECK(argc==7);
     TableGeometry generated[2];
     CushionProfile profiles[2];
+    PocketProfile pockets[2];
     CHECK(CushionProfile::Deserialize(Read(argv[2]),profiles[0]));
     CHECK(CushionProfile::Deserialize(Read(argv[5]),profiles[1]));
+    CHECK(PocketProfile::Deserialize(Read(argv[3]),pockets[0]));
+    CHECK(PocketProfile::Deserialize(Read(argv[6]),pockets[1]));
     for(int i=0;i<2;++i) {
-        TableDefinition table;PocketProfile pocket;std::string error;
+        TableDefinition table;std::string error;
         const auto& cushion=profiles[i];
+        const auto& pocket=pockets[i];
         CHECK(TableDefinition::Deserialize(Read(argv[1+i*3]),table,&error));
-        CHECK(PocketProfile::Deserialize(Read(argv[3+i*3]),pocket,&error));
         if(i==0)CHECK(CheckMixedCushions(table,pocket,profiles[0],profiles[1])==0);
+        if(i==0)CHECK(CheckMixedPockets(table,cushion,pockets[0],pockets[1])==0);
         CHECK(GenerateTableGeometry(table,{cushion},{pocket},{},generated[i],&error));
         const auto& g=generated[i];CHECK(g.Pockets.size()==table.Pockets.size());
         for(const auto& segment:g.Segments) {
