@@ -22,7 +22,7 @@ Unlisted tasks are TODO. A partial implementation is not DONE.
 | PHY-002 | DONE | Default 240 Hz clock; identical state at 30/60/120 FPS; debt, restore and invalid time tested |
 | PHY-003 | DONE | Snapshot v2 restores clock remainder and ball state; persisted continuation matches uninterrupted execution |
 | COR-005 | DONE | ShotRecord schema/sample and file round trip passed with embedded config/input/snapshots/events/result; not physical replay |
-| DAT-003 | REVIEW | Shared cloth profile and bounds tests passed; real UClothProfileAsset remains unvalidated |
+| DAT-003 | DONE | UClothProfileAsset imports nine editable fields through core ClothProfile validation. Standalone Debug and Release each passed 96/96, including different sliding speeds on dry and damp cloth. UE5.8.4 Development and DebugGame each built and passed 2/2 Editor tests covering two disk round trips and seven invalid inputs. See [evidence](evidence/dat003-20261208.md) and [checkpoint](sessions/2026-12-09-dat-003-checkpoint.md). |
 | PHY-004 | DONE | Contact sliding friction and combined slide-to-stop tests passed; no energy gain |
 | PHY-005 | DONE | Rolling distance decreases with resistance; analytic stop distance and combined stable stop passed |
 | PHY-006 | DONE | Sliding torque integration, follow/backspin and symmetric side-spin decay passed |

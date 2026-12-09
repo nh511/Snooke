@@ -1,6 +1,6 @@
 # Snooker Project State
 
-Updated: 2026-12-08. This card points to verified evidence and the next task. The main table in [TASK_STATUS.md](TASK_STATUS.md) owns task status, and [EXECUTABLE_TASKS.md](EXECUTABLE_TASKS.md) owns acceptance criteria.
+Updated: 2026-12-09. This card points to verified evidence and the next task. The main table in [TASK_STATUS.md](TASK_STATUS.md) owns task status, and [EXECUTABLE_TASKS.md](EXECUTABLE_TASKS.md) owns acceptance criteria.
 
 ## Repository and environment
 
@@ -15,8 +15,8 @@ Updated: 2026-12-08. This card points to verified evidence and the next task. Th
 
 | Status | Tasks |
 |---|---:|
-| DONE | 79/121 |
-| REVIEW | 7 |
+| DONE | 80/121 |
+| REVIEW | 6 |
 | IN_PROGRESS | 0 |
 | BLOCKED | 0 |
 | TODO | 35 |
@@ -29,7 +29,9 @@ FND-007 is accepted: fresh-source core Debug/Release CTest passed 94/94 each; in
 
 ## Resume point
 
-The active checkpoint is [DAT-002](sessions/2026-12-08-dat-002-checkpoint.md). UTableDefinitionAsset stores editable table text and imports it through the same TableDefinition parser as the standalone CLI. UE5.8.4 Development and DebugGame each passed both Editor tests. Standard and training table assets were saved, unloaded and reloaded from disk. Both complete configurations matched CLI output byte for byte. Standalone Debug and Release each passed 96/96. Work stops at DAT-002. See the [DAT-002 evidence](evidence/dat002-20261208.md).
+The active checkpoint is [DAT-003](sessions/2026-12-09-dat-003-checkpoint.md). UClothProfileAsset uses the standalone ClothProfile validator. Debug and Release each passed 96/96, including the dry/damp sliding comparison. UE5.8.4 Development and DebugGame each built and passed both Editor tests with two real asset reloads and seven invalid inputs. Work stops at DAT-003. DAT-004 is the next proposed task. See the [DAT-003 evidence](evidence/dat003-20261208.md).
+
+[DAT-002](sessions/2026-12-08-dat-002-checkpoint.md) remains accepted. Standard and training table assets matched CLI output byte for byte in both UE configurations. See the [DAT-002 evidence](evidence/dat002-20261208.md).
 
 DAT-001 remains accepted. UBallDefinitionAsset imports all eight ball types into the standalone BallDefinition. See the [DAT-001 checkpoint](sessions/2026-12-01-dat-001-checkpoint.md) and [acceptance evidence](evidence/dat001-20261201.md).
 
