@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Snooker/Math/SnookerUnits.h"
+#include <Snooker/Export.h>
 
 #include <string>
 
@@ -19,11 +20,11 @@ struct CueProfile
     Scalar MaxOffsetRadiusRatio = 0.7;
     Scalar TipRestitution = 0.5;
 
-    bool IsValid(std::string* OutError = nullptr) const;
-    bool AllowsInput(Meters Pullback, Scalar ForwardSpeed, Meters Offset, Meters BallRadius,
-                     std::string* Error=nullptr) const;
-    std::string Serialize() const;
-    static bool Deserialize(const std::string& Text,CueProfile& Output,std::string* Error=nullptr);
+    SNOOKER_CORE_API bool IsValid(std::string* OutError = nullptr) const;
+    SNOOKER_CORE_API bool AllowsInput(Meters Pullback, Scalar ForwardSpeed, Meters Offset, Meters BallRadius,
+                                     std::string* Error=nullptr) const;
+    SNOOKER_CORE_API std::string Serialize() const;
+    SNOOKER_CORE_API static bool Deserialize(const std::string& Text,CueProfile& Output,std::string* Error=nullptr);
 };
 using FCueProfile = CueProfile;
 } // namespace Snooker

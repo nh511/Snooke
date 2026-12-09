@@ -20,7 +20,7 @@ struct ShotInput
     Seconds InputTimeSeconds = 0.0;
 
     bool IsValid(std::string* OutError = nullptr) const;
-    bool ValidateFor(const CueProfile& Cue, const BallState& Ball, std::string* Error=nullptr) const;
+    SNOOKER_CORE_API bool ValidateFor(const CueProfile& Cue, const BallState& Ball, std::string* Error=nullptr) const;
     bool operator==(const ShotInput& Other) const;
     SNOOKER_CORE_API std::string Serialize() const;
     SNOOKER_CORE_API static bool Deserialize(const std::string& Serialized, ShotInput& OutInput, std::string* OutError = nullptr);

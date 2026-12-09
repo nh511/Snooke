@@ -1,4 +1,5 @@
 #include <Snooker/Shot/CueProfile.h>
+#include <Snooker/Shot/ShotInput.h>
 #include <Snooker/Data/CoreConfig.h>
 #include <fstream>
 #include <iostream>
@@ -23,6 +24,34 @@ int main(int argc,char** argv)
     CHECK(!standard.AllowsInput(0.1,1,0,radius/10));
     CHECK(!standard.AllowsInput(-1,1,0,radius));
     CHECK(!standard.AllowsInput(0.1,std::numeric_limits<double>::infinity(),0,radius));
+
+    BallState ball;
+    ball.Id=1;
+    const auto accepts=[&](const CueProfile& cue,double pullback,double speed,double ratio) {
+        ShotInput shot;
+        shot.CueBallId=ball.Id;
+        shot.CueProfileId=cue.Id;
+        shot.PullbackDistanceMeters=pullback;
+        shot.ForwardSpeedMetersPerSecond=speed;
+        shot.StrikePointOnBall={0,ratio,0};
+        shot.CueTipOffsetMeters={0,ratio*ball.RadiusMeters,0};
+        return shot.ValidateFor(cue,ball);
+    };
+    // Match each ID, then vary one physical input at a time from the training limits.
+    for(const auto& cue:{standard,training}) {
+        const bool isStandard=cue.Id==standard.Id;
+        CHECK(accepts(cue,0.12,2,0.4));
+        CHECK(accepts(cue,0.13,2,0.4)==isStandard);
+        CHECK(accepts(cue,0.12,2.1,0.4)==isStandard);
+        CHECK(accepts(cue,0.12,2,0.5)==isStandard);
+        std::cout<<"validated cue "<<cue.Serialize()<<'\n';
+    }
+    auto edited=training;
+    edited.MaxPullbackMeters=0.13;
+    CHECK(accepts(edited,0.13,2,0.4));
+    CHECK(!accepts(edited,0.13,2.1,0.4));
+    CHECK(!accepts(edited,0.13,2,0.5));
+
     for(const auto& p:{standard,training}) {
         CueProfile restored; CHECK(CueProfile::Deserialize(p.Serialize(),restored));
         const auto saved=restored.Serialize(); CHECK(saved==p.Serialize());

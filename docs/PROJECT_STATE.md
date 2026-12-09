@@ -15,8 +15,8 @@ Updated: 2026-12-09. This card points to verified evidence and the next task. Th
 
 | Status | Tasks |
 |---|---:|
-| DONE | 82/121 |
-| REVIEW | 4 |
+| DONE | 83/121 |
+| REVIEW | 3 |
 | IN_PROGRESS | 0 |
 | BLOCKED | 0 |
 | TODO | 35 |
@@ -29,7 +29,9 @@ FND-007 is accepted: fresh-source core Debug/Release CTest passed 94/94 each; in
 
 ## Resume point
 
-The active checkpoint is [DAT-005](sessions/2026-12-09-dat-005-checkpoint.md). UPocketProfileAsset uses the standalone PocketProfile validator. Debug and Release each passed 96/96, including independent capture depth tuning on a table with two pocket profiles. UE5.8.4 Development and DebugGame each built and passed 2/2 Editor tests. Both disk reloads matched the table references and the standalone outputs. Work stops at DAT-005. DAT-006 is the next proposed task. See the [DAT-005 evidence](evidence/dat005-20261209.md).
+The active checkpoint is [DAT-006](sessions/2026-12-09-dat-006-checkpoint.md). UCueProfileAsset uses the standalone CueProfile defaults and validator. Debug and Release each passed 96/96. UE5.8.4 Development and DebugGame each built and passed 2/2 Editor tests. Both disk reloads matched the standalone profiles. Changing the cue affected pullback, speed and offset limits without writing rule state. Work stops at DAT-006. VAL-001 is the next proposed task. See the [DAT-006 evidence](evidence/dat006-20261209.md).
+
+[DAT-005](sessions/2026-12-09-dat-005-checkpoint.md) remains accepted. Independent capture depth tuning and UE5.8.4 pocket asset reloads passed. See the [DAT-005 evidence](evidence/dat005-20261209.md).
 
 [DAT-004](sessions/2026-12-09-dat-004-checkpoint.md) remains accepted. Mixed rail materials and UE5.8.4 cushion asset reloads passed. See the [DAT-004 evidence](evidence/dat004-20261209.md).
 
