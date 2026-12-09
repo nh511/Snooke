@@ -1,19 +1,70 @@
 #include <Snooker/Table/TableGeometry.h>
+#include <algorithm>
+#include <cmath>
 #include <fstream>
 #include <iostream>
 #include <iterator>
 
 #define CHECK(x) do { if(!(x)) { std::cerr<<"FAIL geometry line "<<__LINE__<<": "<<#x<<'\n'; return 1; } } while(false)
 std::string Read(const char* path) {std::ifstream f(path);return {std::istreambuf_iterator<char>(f),{}};}
+
+// Use both file presets on one table, deliberately reversing the material lookup order.
+int CheckMixedCushions(Snooker::TableDefinition table, const Snooker::PocketProfile& pocket,
+                       const Snooker::CushionProfile& standard, const Snooker::CushionProfile& training)
+{
+    using namespace Snooker;
+    CHECK(table.Cushions.size()==2);
+    auto& second=table.Cushions[1];
+    second.ProfileId=training.Id;
+    second.Start.Z=second.End.Z=training.ContactHeight;
+    TableGeometry geometry;
+    CHECK(GenerateTableGeometry(table,{training,standard},{pocket},{},geometry));
+    CHECK(geometry.CushionMaterials.size()==2);
+    for(const auto& rail:table.Cushions) {
+        const auto& profile=rail.ProfileId==standard.Id ? standard : training;
+        const auto material=std::find_if(geometry.CushionMaterials.begin(),geometry.CushionMaterials.end(),
+            [&](const auto& p){return p.Id==rail.ProfileId;});
+        CHECK(material!=geometry.CushionMaterials.end());
+        CHECK(material->Serialize()==profile.Serialize());
+        const auto face=std::find_if(geometry.Segments.begin(),geometry.Segments.end(),
+            [&](const auto& s){return s.OwnerId==rail.Id && s.Feature==TableFeature::CushionFace;});
+        CHECK(face!=geometry.Segments.end());
+        const auto length=profile.PocketTransitionLength;
+        CHECK(NearlyEqual((face->End-face->Start).Length(),(rail.End-rail.Start).Length()-2*length));
+        int faces=0,tops=0,transitions=0;
+        for(const auto& segment:geometry.Segments) {
+            if(segment.OwnerId!=rail.Id || segment.Feature==TableFeature::PocketJaw ||
+               segment.Feature==TableFeature::ClothBoundary)continue;
+            CHECK(segment.ProfileId==profile.Id && segment.ProfileVersion==profile.ParameterVersion);
+            CHECK(NearlyEqual(segment.Start.Z,profile.ContactHeight) && NearlyEqual(segment.End.Z,profile.ContactHeight));
+            if(segment.Feature==TableFeature::CushionFace)++faces;
+            if(segment.Feature==TableFeature::CushionTop)++tops;
+            if(segment.Feature==TableFeature::PocketTransition) {
+                ++transitions;
+                CHECK(NearlyEqual((segment.End-segment.Start).Length(),length));
+                const auto outer=segment.End.NearlyEquals(face->Start) ? segment.Start : segment.End;
+                CHECK(NearlyEqual((face->Start-outer).Dot(face->InwardNormal),length*std::sin(profile.PocketTransitionAngle)));
+            }
+        }
+        CHECK(faces==1 && tops==1 && transitions==2);
+        std::cout<<"rail "<<rail.Id<<" resolved "<<material->Serialize()<<'\n';
+    }
+    return 0;
+}
+
 int main(int argc,char** argv)
 {
     using namespace Snooker;CHECK(argc==7);
     TableGeometry generated[2];
+    CushionProfile profiles[2];
+    CHECK(CushionProfile::Deserialize(Read(argv[2]),profiles[0]));
+    CHECK(CushionProfile::Deserialize(Read(argv[5]),profiles[1]));
     for(int i=0;i<2;++i) {
-        TableDefinition table;CushionProfile cushion;PocketProfile pocket;std::string error;
+        TableDefinition table;PocketProfile pocket;std::string error;
+        const auto& cushion=profiles[i];
         CHECK(TableDefinition::Deserialize(Read(argv[1+i*3]),table,&error));
-        CHECK(CushionProfile::Deserialize(Read(argv[2+i*3]),cushion,&error));
         CHECK(PocketProfile::Deserialize(Read(argv[3+i*3]),pocket,&error));
+        if(i==0)CHECK(CheckMixedCushions(table,pocket,profiles[0],profiles[1])==0);
         CHECK(GenerateTableGeometry(table,{cushion},{pocket},{},generated[i],&error));
         const auto& g=generated[i];CHECK(g.Pockets.size()==table.Pockets.size());
         for(const auto& segment:g.Segments) {

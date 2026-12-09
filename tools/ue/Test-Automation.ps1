@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory=$true)][string]$EngineRoot,
     [Parameter(Mandatory=$true)][string]$Evidence,
-    [ValidateSet('FND007', 'COR007', 'COR008', 'COR009', 'COR010', 'DAT001', 'DAT002', 'DAT003')][string]$Suite = 'FND007',
+    [ValidateSet('FND007', 'COR007', 'COR008', 'COR009', 'COR010', 'DAT001', 'DAT002', 'DAT003', 'DAT004')][string]$Suite = 'FND007',
     [string]$CoreBinary,
     [ValidateSet('Debug', 'Release')][string]$CoreConfiguration = 'Release',
     [ValidateSet('Development', 'DebugGame')][string]$Configuration = 'Development',
@@ -55,6 +55,10 @@ if ($Suite -eq 'DAT002') {
 if ($Suite -eq 'DAT003') {
     $filter = 'Snooker.Data.ClothProfile.'
     $expected = @('Snooker.Data.ClothProfile.AssetRoundTrip', 'Snooker.Data.ClothProfile.InvalidInputs')
+}
+if ($Suite -eq 'DAT004') {
+    $filter = 'Snooker.Data.CushionProfile.'
+    $expected = @('Snooker.Data.CushionProfile.AssetRoundTrip', 'Snooker.Data.CushionProfile.InvalidInputs')
 }
 if (Test-Path -LiteralPath $Evidence) { throw 'Use a new evidence directory' }
 New-Item -ItemType Directory -Path $Evidence -Force | Out-Null
@@ -112,6 +116,9 @@ try {
     }
     if ($Suite -eq 'DAT003') {
         $arguments += "-SnookerClothEvidence=$Evidence"
+    }
+    if ($Suite -eq 'DAT004') {
+        $arguments += "-SnookerCushionEvidence=$Evidence"
     }
     @{ Program=$editor; Arguments=$arguments; EngineVersion=$version; Suite=$Suite; Configuration=$Configuration;
        CoreBinary=$CoreBinary; CoreConfiguration=$CoreConfiguration } | ConvertTo-Json -Depth 4 |

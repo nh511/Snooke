@@ -1,4 +1,5 @@
 #pragma once
+#include <Snooker/Export.h>
 #include <Snooker/Math/SnookerUnits.h>
 #include <string>
 
@@ -14,8 +15,8 @@ struct CushionProfile
     Meters PocketTransitionLength=0;
     Radians PocketTransitionAngle=0;
 
-    bool IsValid(std::string* Error=nullptr) const;
-    std::string Serialize() const;
-    static bool Deserialize(const std::string& Text, CushionProfile& Output, std::string* Error=nullptr);
+    SNOOKER_CORE_API bool IsValid(std::string* Error=nullptr) const;
+    SNOOKER_CORE_API std::string Serialize() const;
+    SNOOKER_CORE_API static bool Deserialize(const std::string& Text, CushionProfile& Output, std::string* Error=nullptr);
 };
 }
