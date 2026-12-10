@@ -1,6 +1,6 @@
 # Snooker Project State
 
-Updated: 2026-12-09. This card points to verified evidence and the next task. The main table in [TASK_STATUS.md](TASK_STATUS.md) owns task status, and [EXECUTABLE_TASKS.md](EXECUTABLE_TASKS.md) owns acceptance criteria.
+Updated: 2026-12-10. This card points to verified evidence and the next task. The main table in [TASK_STATUS.md](TASK_STATUS.md) owns task status, and [EXECUTABLE_TASKS.md](EXECUTABLE_TASKS.md) owns acceptance criteria.
 
 ## Repository and environment
 
@@ -15,8 +15,8 @@ Updated: 2026-12-09. This card points to verified evidence and the next task. Th
 
 | Status | Tasks |
 |---|---:|
-| DONE | 83/121 |
-| REVIEW | 3 |
+| DONE | 84/121 |
+| REVIEW | 2 |
 | IN_PROGRESS | 0 |
 | BLOCKED | 0 |
 | TODO | 35 |
@@ -29,7 +29,9 @@ FND-007 is accepted: fresh-source core Debug/Release CTest passed 94/94 each; in
 
 ## Resume point
 
-The active checkpoint is [DAT-006](sessions/2026-12-09-dat-006-checkpoint.md). UCueProfileAsset uses the standalone CueProfile defaults and validator. Debug and Release each passed 96/96. UE5.8.4 Development and DebugGame each built and passed 2/2 Editor tests. Both disk reloads matched the standalone profiles. Changing the cue affected pullback, speed and offset limits without writing rule state. Work stops at DAT-006. VAL-001 is the next proposed task. See the [DAT-006 evidence](evidence/dat006-20261209.md).
+The active checkpoint is [VAL-001](sessions/2026-12-10-val-001-checkpoint.md). The saved Map_PhysicsLab runs four console presets through the world physics service. Development and DebugGame each passed the UE5.8.4 PIE test, including CLI comparisons of every final snapshot and event stream. D3D12 player-view capture and standalone Debug/Release 96/96 passed. VAL-002 is the next proposed task. See the [VAL-001 evidence](evidence/val001-20261210.md).
+
+[DAT-006](sessions/2026-12-09-dat-006-checkpoint.md) remains accepted. Both Editor configurations reloaded the cue profiles and verified pullback, speed and offset limits. See the [DAT-006 evidence](evidence/dat006-20261209.md).
 
 [DAT-005](sessions/2026-12-09-dat-005-checkpoint.md) remains accepted. Independent capture depth tuning and UE5.8.4 pocket asset reloads passed. See the [DAT-005 evidence](evidence/dat005-20261209.md).
 
@@ -51,6 +53,6 @@ After each task passes acceptance, follow the [version control and recovery work
 
 ## Ownership and scope
 
-The project targets a playable Snooker MVP. PhysicsCore, RulesCore and AICore are independent C++17 cores. UE owns presentation, resources and user interaction. The current UE Plugin provides module startup, dependency rules, unified log forwarding, development Automation tests, developer debug configuration/runtime switches, read-only diagnostic drawing, world Subsystem and ball/table presentation bindings and COR-008 checked native type conversion. Unconfigured public service calls reject simulation; COR-010 adds explicit native bundle configuration and exclusive real service ownership, while event/fault subscriptions remain separate. COR-009 directly compiles the original PhysicsCore/RulesCore source trees through UBT, with accepted build/link/load checks. COR-010 real service forwarding and UE/CLI simulation parity are accepted for the documented fixed scenarios, with native explicit configuration and no automatic ticking. The three real assets validate the resource layout and recovery. Gameplay assets remain future work.
+The project targets a playable Snooker MVP. PhysicsCore, RulesCore and AICore are independent C++17 cores. UE owns presentation, resources and user interaction. The current UE Plugin provides module startup, dependency rules, unified log forwarding, development Automation tests, developer debug configuration/runtime switches, read-only diagnostic drawing, world Subsystem and ball/table presentation bindings and COR-008 checked native type conversion. Unconfigured public service calls reject simulation; COR-010 adds explicit native bundle configuration and exclusive real service ownership, while event/fault subscriptions remain separate. COR-009 directly compiles the original PhysicsCore/RulesCore source trees through UBT, with accepted build/link/load checks. The VAL-001 lab actor drives the configured world service and displays core snapshots on a generated table. Its map accompanies the three original resource-layout examples.
 
 Read the active checkpoint and the relevant task row and acceptance section first. The [new-machine handoff](UE5_NEW_MACHINE_HANDOFF.md) locates the sources for the selected task. Stable constraints are in [AGENTS.md](../AGENTS.md) and rationale is in [DECISIONS.md](DECISIONS.md). Keep this card current at session boundaries and keep historical detail in checkpoint and evidence documents.

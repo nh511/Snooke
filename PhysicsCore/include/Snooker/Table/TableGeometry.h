@@ -1,4 +1,5 @@
 #pragma once
+#include <Snooker/Export.h>
 #include <Snooker/Data/TableDefinition.h>
 #include <Snooker/Data/CushionProfile.h>
 #include <Snooker/Data/PocketProfile.h>
@@ -43,7 +44,7 @@ struct GeometrySettings
 };
 // Table-v1 supports straight rails on axis-aligned cloth edges, with +Z up.
 // Output is replaced only after complete validation. Inputs are not mutated.
-bool GenerateTableGeometry(const TableDefinition& Table,const std::vector<CushionProfile>& Cushions,
+SNOOKER_CORE_API bool GenerateTableGeometry(const TableDefinition& Table,const std::vector<CushionProfile>& Cushions,
     const std::vector<PocketProfile>& Pockets,const GeometrySettings& Settings,TableGeometry& Output,
     std::string* Error=nullptr);
 }

@@ -24,7 +24,7 @@ UE 包位于 `/Game/Snooker`，对应 `UnrealProject/Content/Snooker`。
 | Meshes/SM_FoundationExample | StaticMesh | 从仓库自建 50 cm OBJ 立方体导入，保留可移植源文件 |
 | Maps/Map_FoundationExample | World | 唯一 FoundationExample 静态立方体引用上述网格与材质 |
 
-三个资源由 UE5.8.4 实际创建/保存，地图、几何边界、导入源路径和保存后的对象引用通过 UE API 验证。立方体仅作目录验证显示，不模拟物理；这张地图不代替后续 VAL-001 的 Map_PhysicsLab，也不实现球桌/球 Actor、角色、动画、UI 或业务 DataAsset。其他目录保留规范说明，后续任务创建实际业务资源。
+三个样例资源由 UE5.8.4 实际创建并保存。地图、几何边界、导入源路径和保存后的对象引用通过 UE API 验证。另有供物理实验使用的 `Maps/Map_PhysicsLab`，四个开发者命令见[地图说明](../UnrealProject/Content/Snooker/Maps/README.md)。
 
 ## 重现与验证
 

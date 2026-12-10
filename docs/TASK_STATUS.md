@@ -56,7 +56,7 @@ Unlisted tasks are TODO. A partial implementation is not DONE.
 | PHY-020 | DONE | Eight fault codes, checkpoint/diagnostic separation, per-step event budget, frozen failed step and independent speed/timeout/event-loop fault-file replay passed; Debug/Release 54/54 |
 | PHY-021 | DONE | Unified service/CLI, closed six-pocket boundary, multi-contact scheduling, 22-ball opening/training pot and mid-shot continuation passed; clean-copy Debug/Release 56/56 |
 | REP-001 | DONE | shot-v2 embeds bundle/input/initial/final/events; real 22-ball record file round trip and malformed/order/reference/version rejection passed Debug/Release 56/56 |
-| VAL-001 | REVIEW | CLI physics lab generates single-ball, collision, cushion and pocket snapshots/inputs; UE Map_PhysicsLab pending UE5 |
+| VAL-001 | DONE | UE5.8.4 Map_PhysicsLab runs all four developer presets on the shared core service. Development and DebugGame each passed the real PIE map test, matching the CLI final snapshots and ordered events. The D3D12 player view shows the six-pocket table and both collision balls without a HUD. Standalone Debug and Release each passed 96/96. See [evidence](evidence/val001-20261210.md) and [checkpoint](sessions/2026-12-10-val-001-checkpoint.md). |
 | VAL-002 | REVIEW | 2D inspector supports top/world projections, paths, velocity/angular vectors, contacts/normals, sleeping and timeline; UE 3D component pending UE5 |
 | VAL-003 | DONE | Fixed-step multi-ball CSV and JSON snapshots/parameters/events/geometry independently parsed by Node; Debug/Release 56/56 |
 | VAL-004 | DONE | Center-strike 476-row short baseline, explicit speed perturbation and first differing step/ball/field report passed Debug/Release 57/57 |
