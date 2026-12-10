@@ -15,8 +15,8 @@ Updated: 2026-12-10. This card points to verified evidence and the next task. Th
 
 | Status | Tasks |
 |---|---:|
-| DONE | 84/121 |
-| REVIEW | 2 |
+| DONE | 85/121 |
+| REVIEW | 1 |
 | IN_PROGRESS | 0 |
 | BLOCKED | 0 |
 | TODO | 35 |
@@ -29,7 +29,9 @@ FND-007 is accepted: fresh-source core Debug/Release CTest passed 94/94 each; in
 
 ## Resume point
 
-The active checkpoint is [VAL-001](sessions/2026-12-10-val-001-checkpoint.md). The saved Map_PhysicsLab runs four console presets through the world physics service. Development and DebugGame each passed the UE5.8.4 PIE test, including CLI comparisons of every final snapshot and event stream. D3D12 player-view capture and standalone Debug/Release 96/96 passed. VAL-002 is the next proposed task. See the [VAL-001 evidence](evidence/val001-20261210.md).
+The active checkpoint is [VAL-002](sessions/2026-12-10-val-002-checkpoint.md). Map_PhysicsLab can inspect one shot in world, overhead and timeline views. Development and DebugGame each passed both UE5.8.4 PIE tests, including the four CLI comparisons. D3D12 captures show the same sample in all three views. Standalone Debug and Release each passed 96/96. Confirm the next task with the user before implementation. See the [VAL-002 evidence](evidence/val002-20261210.md) and [lab controls](../UnrealProject/Content/Snooker/Maps/README.md).
+
+[VAL-001](sessions/2026-12-10-val-001-checkpoint.md) provides the saved six-pocket lab table and four console presets driven by the world physics service. See the [map evidence](evidence/val001-20261210.md).
 
 [DAT-006](sessions/2026-12-09-dat-006-checkpoint.md) remains accepted. Both Editor configurations reloaded the cue profiles and verified pullback, speed and offset limits. See the [DAT-006 evidence](evidence/dat006-20261209.md).
 

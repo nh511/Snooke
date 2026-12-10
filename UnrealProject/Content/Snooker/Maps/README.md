@@ -12,3 +12,19 @@ Open `/Game/Snooker/Maps/Map_PhysicsLab` in the UE5.8.4 Editor and select **Play
 | `Snooker.Lab.Preset pocket` | The cue ball enters the middle pocket and disappears when the core reports it potted. |
 
 The map stores the bundle, initial snapshots and shot inputs generated for the standalone lab. See the [map authoring script](../../../../tools/ue/create_physics_lab.py) and [verification evidence](../../../../docs/evidence/val001-20261210.md).
+
+### Inspect a shot
+
+In Development or DebugGame, run `Snooker.Lab.Preset ball-collision` and let the balls settle. Enter `Snooker.Lab.View timeline` to see the frame range. Use `Snooker.Lab.Frame 10` to inspect sample 10, or choose another index within that range. Switch views to examine the same instant from different angles.
+
+| Console command | Display |
+|---|---|
+| `Snooker.Lab.View world` | Oblique perspective of the 3D table. |
+| `Snooker.Lab.View top` | The map's overhead orthographic projection. |
+| `Snooker.Lab.View timeline` | Overhead view with a time bar, red contact ticks, a white cursor, frame range, physics step and seconds. |
+| `Snooker.Lab.Frame live` | Follow the latest snapshot, including the final positions after rest. |
+| `Snooker.Lab.View off` | Hide trajectory diagnostics and return to the live overhead view. This is the default. |
+
+Cyan lines trace each ball up to the selected frame. White arrows show linear velocity (0.30 seconds of travel) and orange arrows show angular velocity (1.5 cm per rad/s). Red markers locate ball, cushion, jaw and pocket contacts. The timeline marks every contact recorded so far, including those after the cursor.
+
+Frame 0 is the post-strike snapshot. Each subsequent sample captures a new physics step observed by the lab on a render tick. Several fixed steps can pass between samples. The time bar uses simulation seconds. Seeking changes only the display while the service continues the shot. Starting a preset replaces the recording and resumes live tracking in the selected view.

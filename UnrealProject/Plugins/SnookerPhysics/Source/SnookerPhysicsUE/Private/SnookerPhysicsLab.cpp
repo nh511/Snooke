@@ -1,6 +1,8 @@
 #include "SnookerPhysicsLab.h"
+#include "SnookerLabTrajectoryComponent.h"
 #include "SnookerPhysicsSubsystem.h"
 #include "SnookerTypeConversions.h"
+#include "SnookerUEDebug.h"
 #include "SnookerUELog.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -28,19 +30,21 @@ bool ReadTable(const FString& Text, Snooker::PhysicsBundle& Bundle, Snooker::Tab
 }
 
 #if !UE_BUILD_SHIPPING && !UE_BUILD_TEST
-void RunLabPreset(const TArray<FString>& Args, UWorld* World)
+ASnookerPhysicsLab* FindLab(UWorld* World)
 {
-    if (!World || !World->IsGameWorld() || Args.Num() != 1)
-    {
-        UE_LOG(LogSnookerValidation, Display, TEXT("In Map_PhysicsLab play mode, enter Snooker.Lab.Preset single-ball|ball-collision|cushion|pocket"));
-        return;
-    }
+    if (!World || !World->IsGameWorld()) return nullptr;
     TActorIterator<ASnookerPhysicsLab> It(World);
     ASnookerPhysicsLab* Lab = It ? *It : nullptr;
     if (Lab) ++It;
-    if (!Lab || It || !Lab->HasActorBegunPlay())
+    return Lab && !It && Lab->HasActorBegunPlay() ? Lab : nullptr;
+}
+
+void RunLabPreset(const TArray<FString>& Args, UWorld* World)
+{
+    auto* Lab = FindLab(World);
+    if (!Lab || Args.Num() != 1)
     {
-        UE_LOG(LogSnookerValidation, Display, TEXT("The current play world must contain one initialized physics lab."));
+        UE_LOG(LogSnookerValidation, Display, TEXT("In Map_PhysicsLab play mode, enter Snooker.Lab.Preset single-ball|ball-collision|cushion|pocket"));
         return;
     }
     FString Error;
@@ -51,6 +55,24 @@ void RunLabPreset(const TArray<FString>& Args, UWorld* World)
 FAutoConsoleCommandWithWorldAndArgs LabCommand(TEXT("Snooker.Lab.Preset"),
     TEXT("Start a Map_PhysicsLab experiment: single-ball | ball-collision | cushion | pocket"),
     FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&RunLabPreset));
+
+FAutoConsoleCommandWithWorldAndArgs LabViewCommand(TEXT("Snooker.Lab.View"),
+    TEXT("Inspect the current lab shot: world | top | timeline | off"),
+    FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+    {
+        auto* Lab = FindLab(World);
+        if (!Lab || Args.Num() != 1 || !Lab->SetLabView(Args[0]))
+            UE_LOG(LogSnookerValidation, Display, TEXT("In Map_PhysicsLab play mode, enter Snooker.Lab.View world|top|timeline|off"));
+    }));
+
+FAutoConsoleCommandWithWorldAndArgs LabFrameCommand(TEXT("Snooker.Lab.Frame"),
+    TEXT("Inspect a recorded frame by zero-based index, or follow live physics."),
+    FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+    {
+        auto* Lab = FindLab(World);
+        if (!Lab || Args.Num() != 1 || !Lab->SelectLabFrame(Args[0]))
+            UE_LOG(LogSnookerValidation, Display, TEXT("Enable a lab view, then enter Snooker.Lab.Frame <recorded index>|live"));
+    }));
 #endif
 }
 
@@ -72,6 +94,8 @@ ASnookerPhysicsLab::ASnookerPhysicsLab()
     PrimaryActorTick.bCanEverTick = true;
     PrimaryActorTick.bStartWithTickEnabled = false;
     SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("TableOrigin")));
+    if (SnookerUE::IsDebugAvailable())
+        Trajectory = CreateDefaultSubobject<USnookerLabTrajectoryComponent>(TEXT("LabTrajectory"));
 
     static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeAsset(TEXT("/Engine/BasicShapes/Cube.Cube"));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> CylinderAsset(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
@@ -222,9 +246,46 @@ bool ASnookerPhysicsLab::StartPreset(const FString& Name, FString& OutError)
 
     for (auto& Entry : BallMeshes) Entry.Value->DestroyComponent();
     BallMeshes.Reset();
+    if (Trajectory) Trajectory->RecordFrame(Current, *Physics, true);
     ShowSnapshot(Current);
     SetActorTickEnabled(true);
     UE_LOG(LogSnookerValidation, Display, TEXT("Started lab preset %s (%d balls)."), *Name, BallMeshes.Num());
+    return true;
+}
+
+bool ASnookerPhysicsLab::SetLabView(const FString& Name)
+{
+    if (!Trajectory) return false;
+    ESnookerLabView View;
+    if (Name.Equals(TEXT("world"), ESearchCase::IgnoreCase)) View = ESnookerLabView::World;
+    else if (Name.Equals(TEXT("top"), ESearchCase::IgnoreCase)) View = ESnookerLabView::Top;
+    else if (Name.Equals(TEXT("timeline"), ESearchCase::IgnoreCase)) View = ESnookerLabView::Timeline;
+    else if (Name.Equals(TEXT("off"), ESearchCase::IgnoreCase)) View = ESnookerLabView::Off;
+    else return false;
+
+    if (!Trajectory->SetView(View)) return false;
+    const auto& Selected = *Trajectory->GetSelectedSnapshot();
+    ShowSnapshot(Selected);
+    UE_LOG(LogSnookerValidation, Display, TEXT("Lab view %s at frame %d, step %llu."),
+        *Name, Trajectory->GetSelectedIndex(), Selected.StepIndex);
+    return true;
+}
+
+bool ASnookerPhysicsLab::SelectLabFrame(const FString& Argument)
+{
+    if (!Trajectory) return false;
+    int32 Index = INDEX_NONE;
+    if (!Argument.Equals(TEXT("live"), ESearchCase::IgnoreCase))
+    {
+        if (Argument.IsEmpty() || Argument.Len() > 10) return false;
+        for (TCHAR Digit : Argument)
+            if (Digit < '0' || Digit > '9') return false;
+        const int64 Parsed = FCString::Atoi64(*Argument);
+        if (Parsed >= Trajectory->GetFrameCount()) return false;
+        Index = static_cast<int32>(Parsed);
+    }
+    if (!Trajectory->SelectFrame(Index)) return false;
+    ShowSnapshot(*Trajectory->GetSelectedSnapshot());
     return true;
 }
 
@@ -265,7 +326,11 @@ void ASnookerPhysicsLab::Tick(float DeltaSeconds)
             UE_LOG(LogSnookerValidation, Error, TEXT("Lab PhysicsFault at step %llu: %s"), Fault.Step, UTF8_TO_TCHAR(Fault.Message.c_str()));
     }
     Snooker::PhysicsSnapshot Snapshot;
-    if (Physics->TryGetSnapshot(Snapshot, Error)) ShowSnapshot(Snapshot);
+    if (Physics->TryGetSnapshot(Snapshot, Error))
+    {
+        if (Trajectory) Trajectory->RecordFrame(Snapshot, *Physics, false);
+        ShowSnapshot(Trajectory ? *Trajectory->GetSelectedSnapshot() : Snapshot);
+    }
     else
     {
         SetActorTickEnabled(false);

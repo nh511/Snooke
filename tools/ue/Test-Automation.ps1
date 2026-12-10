@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory=$true)][string]$EngineRoot,
     [Parameter(Mandatory=$true)][string]$Evidence,
-    [ValidateSet('FND007', 'COR007', 'COR008', 'COR009', 'COR010', 'DAT001', 'DAT002', 'DAT003', 'DAT004', 'DAT005', 'DAT006', 'VAL001')][string]$Suite = 'FND007',
+    [ValidateSet('FND007', 'COR007', 'COR008', 'COR009', 'COR010', 'DAT001', 'DAT002', 'DAT003', 'DAT004', 'DAT005', 'DAT006', 'VAL001', 'VAL002')][string]$Suite = 'FND007',
     [string]$CoreBinary,
     [ValidateSet('Debug', 'Release')][string]$CoreConfiguration = 'Release',
     [ValidateSet('Development', 'DebugGame')][string]$Configuration = 'Development',
@@ -68,9 +68,14 @@ if ($Suite -eq 'DAT006') {
     $filter = 'Snooker.Data.CueProfile.'
     $expected = @('Snooker.Data.CueProfile.AssetRoundTrip', 'Snooker.Data.CueProfile.InvalidInputs')
 }
-if ($Suite -eq 'VAL001') {
+$labSuite = $Suite -in @('VAL001', 'VAL002')
+if ($labSuite) {
     $filter = 'Snooker.Validation.PhysicsLab.'
     $expected = @('Snooker.Validation.PhysicsLab.MapPresets')
+}
+if ($Suite -eq 'VAL002') {
+    $filter += '+Snooker.Validation.Trajectory.'
+    $expected += 'Snooker.Validation.Trajectory.Views'
 }
 if (Test-Path -LiteralPath $Evidence) { throw 'Use a new evidence directory' }
 New-Item -ItemType Directory -Path $Evidence -Force | Out-Null
@@ -88,8 +93,8 @@ function Invoke-ParityCommand([string]$Program, [string[]]$Arguments, [string]$N
     if ($nativeCode -ne $ExpectedCode) { throw "$Name returned $nativeCode; expected $ExpectedCode" }
 }
 try {
-    if ($Suite -eq 'VAL001') {
-        if (-not $CoreBinary) { throw 'VAL001 requires -CoreBinary for the standalone lab and simulation' }
+    if ($labSuite) {
+        if (-not $CoreBinary) { throw "$Suite requires -CoreBinary for the standalone lab and simulation" }
         $lab = Join-Path $CoreBinary "$CoreConfiguration/snooker_physics_lab.exe"
         $simulation = Join-Path $CoreBinary "$CoreConfiguration/snooker_simulate.exe"
         $inputs = Join-Path $Evidence 'inputs'
@@ -152,7 +157,7 @@ try {
     if ($Suite -eq 'DAT006') {
         $arguments += "-SnookerCueEvidence=$Evidence"
     }
-    if ($Suite -eq 'VAL001') {
+    if ($labSuite) {
         $arguments += "-SnookerLabReference=$inputs"
     }
     @{ Program=$editor; Arguments=$arguments; EngineVersion=$version; Suite=$Suite; Configuration=$Configuration;

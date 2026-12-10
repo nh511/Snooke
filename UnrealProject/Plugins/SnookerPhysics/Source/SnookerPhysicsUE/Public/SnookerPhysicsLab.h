@@ -8,6 +8,7 @@
 class UMaterialInterface;
 class UStaticMesh;
 class UStaticMeshComponent;
+class USnookerLabTrajectoryComponent;
 class USnookerPhysicsSubsystem;
 namespace Snooker { struct PhysicsSnapshot; struct TableGeometry; }
 
@@ -20,6 +21,8 @@ class SNOOKERPHYSICSUE_API ASnookerPhysicsLab : public AActor
 public:
     ASnookerPhysicsLab();
     bool StartPreset(const FString& Name, FString& OutError);
+    bool SetLabView(const FString& Name);
+    bool SelectLabFrame(const FString& Argument);
     virtual void Tick(float DeltaSeconds) override;
 
     UPROPERTY(EditInstanceOnly, Category = "Snooker|Lab")
@@ -53,6 +56,7 @@ private:
     UPROPERTY() TObjectPtr<UStaticMesh> Sphere;
     UPROPERTY() TObjectPtr<UMaterialInterface> DisplayMaterial;
     UPROPERTY(Transient) TObjectPtr<USnookerPhysicsSubsystem> Physics;
+    UPROPERTY(Transient) TObjectPtr<USnookerLabTrajectoryComponent> Trajectory;
     UPROPERTY(Transient) TMap<uint32, TObjectPtr<UStaticMeshComponent>> BallMeshes;
 };
 
