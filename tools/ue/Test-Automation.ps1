@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory=$true)][string]$EngineRoot,
     [Parameter(Mandatory=$true)][string]$Evidence,
-    [ValidateSet('FND007', 'COR007', 'COR008', 'COR009', 'COR010', 'DAT001', 'DAT002', 'DAT003', 'DAT004', 'DAT005', 'DAT006', 'VAL001', 'VAL002', 'INT001')][string]$Suite = 'FND007',
+    [ValidateSet('FND007', 'COR007', 'COR008', 'COR009', 'COR010', 'DAT001', 'DAT002', 'DAT003', 'DAT004', 'DAT005', 'DAT006', 'VAL001', 'VAL002', 'INT001', 'INT002')][string]$Suite = 'FND007',
     [string]$CoreBinary,
     [ValidateSet('Debug', 'Release')][string]$CoreConfiguration = 'Release',
     [ValidateSet('Development', 'DebugGame')][string]$Configuration = 'Development',
@@ -81,6 +81,13 @@ if ($Suite -eq 'INT001') {
     $filter = 'Snooker.Foundation.FND007.ModuleLoading+Snooker.Interaction.INT001.'
     $expected = @('Snooker.Foundation.FND007.ModuleLoading', 'Snooker.Interaction.INT001.TransitionMatrix',
         'Snooker.Interaction.INT001.CancelRecovery', 'Snooker.Interaction.INT001.Permissions')
+}
+if ($Suite -eq 'INT002') {
+    $filter = 'Snooker.Foundation.FND007.ModuleLoading+Snooker.Interaction.INT002.'
+    $expected = @('Snooker.Foundation.FND007.ModuleLoading', 'Snooker.Interaction.INT002.Assets')
+    foreach ($action in 'Move','Look','Crouch','Approach','Aim','Spin','Pullback','Cancel') {
+        $expected += "Snooker.Interaction.INT002.Keys.$action"
+    }
 }
 if (Test-Path -LiteralPath $Evidence) { throw 'Use a new evidence directory' }
 New-Item -ItemType Directory -Path $Evidence -Force | Out-Null
@@ -203,15 +210,17 @@ try {
     if ($Configuration -eq 'DebugGame' -and -not (Select-String -LiteralPath $log -SimpleMatch 'UnrealEditor-SnookerPhysicsUE-Win64-DebugGame.dll')) {
         throw 'Automation did not load the actual DebugGame plugin binary'
     }
-    if ($Suite -eq 'INT001') {
+    if ($Suite -in @('INT001', 'INT002')) {
         if ($result.succeededWithWarnings -ne 0 -or @($result.tests | Where-Object { $_.warnings -ne 0 }).Count) {
-            throw 'INT001 Automation must pass without warnings'
+            throw "$Suite Automation must pass without warnings"
         }
         $gameDll = if ($Configuration -eq 'DebugGame') { 'UnrealEditor-SnookerGame-Win64-DebugGame.dll' } else { 'UnrealEditor-SnookerGame.dll' }
         $gameLoads = @(Select-String -LiteralPath $log -SimpleMatch -CaseSensitive "LogModuleManager: InternalLoadLibrary: 'SnookerGame' (")
         if ($gameLoads.Count -ne 1 -or -not $gameLoads[0].Line.EndsWith("/$gameDll')")) {
             throw "Expected SnookerGame to load from $gameDll"
         }
+    }
+    if ($Suite -eq 'INT001') {
         # Match whole native lines, including the last character. Other tests repeat valid edges.
         $states = @('FreeWalk', 'Observe', 'Approach', 'Aiming', 'SpinSelect', 'PracticeStroke',
             'CommitShot', 'Simulating', 'ShotReview')

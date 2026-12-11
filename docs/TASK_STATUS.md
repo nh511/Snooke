@@ -92,6 +92,7 @@ Unlisted tasks are TODO. A partial implementation is not DONE.
 | AIC-004 | DONE | Enumerated legal target/pocket/speed candidates, physically evaluated and selected a real scoring shot; Debug/Release 89/89 |
 | AIC-005 | DONE | Seeded difficulty error plus offense/safety/risk explainable weighting selects different real easy/hard shots; Debug/Release 90/90 |
 | INT-001 | DONE | SnookerGame implements all nine player phases, cancellation, permissions and logged rejection. UE5.8.4 Development and DebugGame each built and passed 4/4 Editor tests with 99 distinct state/event pairs verified. Shared logging 7/7, standalone Debug and Release 96/96 each. See [evidence](evidence/int001-20261211.md) and [checkpoint](sessions/2026-12-11-int-001-checkpoint.md). |
+| INT-002 | DONE | Enhanced Input loads IMC_Snooker with eight player actions and three mouse button actions. UE5.8.4 Development and DebugGame each passed 10/10 including eight independent keyboard/mouse PIE tests. Standalone Debug and Release each passed 96/96. See [evidence](evidence/int002-20261211.md) and [checkpoint](sessions/2026-12-11-int-002-checkpoint.md). |
 
 ## Execution Rules
 

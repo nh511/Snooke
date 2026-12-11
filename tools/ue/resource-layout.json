@@ -11,7 +11,7 @@
     "Animation": ["ABP_", "Anim_", "CR_", "AM_"],
     "Audio": ["S_", "SC_"],
     "UI": ["WBP_"],
-    "Data": ["DA_"],
+    "Data": ["DA_", "IA_", "IMC_"],
     "Debug": ["BP_Debug_", "M_Debug_"]
   },
   "examples": [

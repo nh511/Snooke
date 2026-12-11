@@ -32,6 +32,15 @@ notifications with the current shot because the state machine uses ShotId for lo
 only. CommitShot grants permission to request submission through the service. No phase
 grants direct access to change ball or rule state.
 
+## Enhanced Input (INT-002, 2026-12-11)
+
+The local player loads `IMC_Snooker` through the project's default Enhanced Input
+contexts. Mouse look, aim, spin and pullback share Mouse2D. Consumers listen for
+`Triggered` to distinguish the active chord because a blocked mapping can still carry
+the raw axis value in UE 5.8.4. The hold actions track buttons separately so a pause
+in mouse movement does not imply a release. The mapping supplies input intent only.
+The player state machine owns permissions. See the [bindings](../UnrealProject/Content/Snooker/Data/README.md).
+
 ## Fault channel
 
 Faults are not `PhysicsEventKind` values. A physical failure latches `PhysicsRunState::Faulted` and is exposed through `PhysicsFault`, `GetFault()` and the standalone fault-package format.

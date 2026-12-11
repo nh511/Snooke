@@ -11,7 +11,7 @@ UE 包位于 `/Game/Snooker`，对应 `UnrealProject/Content/Snooker`。
 | Animation | ABP_、Anim_、CR_、AM_ | 动画蓝图、序列、Control Rig、蒙太奇 |
 | Audio | S_、SC_ | 声音及 Sound Cue |
 | UI | WBP_ | UMG Widget Blueprint |
-| Data | DA_ | UE DataAsset；独立核心参数仍在仓库 data 中 |
+| Data | DA_、IA_、IMC_ | UE 数据资产与 [Enhanced Input 映射](../UnrealProject/Content/Snooker/Data/README.md)。独立核心参数仍在仓库 data 中 |
 | Debug | BP_Debug_、M_Debug_ | 调试资源 |
 
 源代码分别留在 `UnrealProject/Source`、`UnrealProject/Plugins`、`PhysicsCore`、`RulesCore`、`AICore`；资源不可散落在 Content 根目录。Wavefront `.obj` 是模型数据，位于 Meshes/Source，并固定 LF 以保持导入源哈希稳定。
