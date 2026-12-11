@@ -22,6 +22,16 @@ The UE plugin must compile the same `PhysicsCore` and `RulesCore` source files. 
 
 UE submits validated `ShotInput` to `ISnookerPhysicsService` and reads `PhysicsSnapshot`, `PhysicsEvent`, `PhysicsPerformanceSample` and `PhysicsFault`. UE must not mutate core state directly.
 
+## Player interaction (INT-001, 2026-12-11)
+
+Each player owns an interaction state machine in `SnookerGame`. Cancel reverses one
+preparation step from Observe through PracticeStroke so the player can revise a choice
+without restarting the entire sequence. Release locks player input. Only the service
+consumer reports shot acceptance and stopped balls, in that order. It must correlate
+notifications with the current shot because the state machine uses ShotId for logging
+only. CommitShot grants permission to request submission through the service. No phase
+grants direct access to change ball or rule state.
+
 ## Fault channel
 
 Faults are not `PhysicsEventKind` values. A physical failure latches `PhysicsRunState::Faulted` and is exposed through `PhysicsFault`, `GetFault()` and the standalone fault-package format.

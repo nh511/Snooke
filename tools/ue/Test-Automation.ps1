@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory=$true)][string]$EngineRoot,
     [Parameter(Mandatory=$true)][string]$Evidence,
-    [ValidateSet('FND007', 'COR007', 'COR008', 'COR009', 'COR010', 'DAT001', 'DAT002', 'DAT003', 'DAT004', 'DAT005', 'DAT006', 'VAL001', 'VAL002')][string]$Suite = 'FND007',
+    [ValidateSet('FND007', 'COR007', 'COR008', 'COR009', 'COR010', 'DAT001', 'DAT002', 'DAT003', 'DAT004', 'DAT005', 'DAT006', 'VAL001', 'VAL002', 'INT001')][string]$Suite = 'FND007',
     [string]$CoreBinary,
     [ValidateSet('Debug', 'Release')][string]$CoreConfiguration = 'Release',
     [ValidateSet('Development', 'DebugGame')][string]$Configuration = 'Development',
@@ -76,6 +76,11 @@ if ($labSuite) {
 if ($Suite -eq 'VAL002') {
     $filter += '+Snooker.Validation.Trajectory.'
     $expected += 'Snooker.Validation.Trajectory.Views'
+}
+if ($Suite -eq 'INT001') {
+    $filter = 'Snooker.Foundation.FND007.ModuleLoading+Snooker.Interaction.INT001.'
+    $expected = @('Snooker.Foundation.FND007.ModuleLoading', 'Snooker.Interaction.INT001.TransitionMatrix',
+        'Snooker.Interaction.INT001.CancelRecovery', 'Snooker.Interaction.INT001.Permissions')
 }
 if (Test-Path -LiteralPath $Evidence) { throw 'Use a new evidence directory' }
 New-Item -ItemType Directory -Path $Evidence -Force | Out-Null
@@ -197,6 +202,39 @@ try {
     }
     if ($Configuration -eq 'DebugGame' -and -not (Select-String -LiteralPath $log -SimpleMatch 'UnrealEditor-SnookerPhysicsUE-Win64-DebugGame.dll')) {
         throw 'Automation did not load the actual DebugGame plugin binary'
+    }
+    if ($Suite -eq 'INT001') {
+        if ($result.succeededWithWarnings -ne 0 -or @($result.tests | Where-Object { $_.warnings -ne 0 }).Count) {
+            throw 'INT001 Automation must pass without warnings'
+        }
+        $gameDll = if ($Configuration -eq 'DebugGame') { 'UnrealEditor-SnookerGame-Win64-DebugGame.dll' } else { 'UnrealEditor-SnookerGame.dll' }
+        $gameLoads = @(Select-String -LiteralPath $log -SimpleMatch -CaseSensitive "LogModuleManager: InternalLoadLibrary: 'SnookerGame' (")
+        if ($gameLoads.Count -ne 1 -or -not $gameLoads[0].Line.EndsWith("/$gameDll')")) {
+            throw "Expected SnookerGame to load from $gameDll"
+        }
+        # Match whole native lines, including the last character. Other tests repeat valid edges.
+        $states = @('FreeWalk', 'Observe', 'Approach', 'Aiming', 'SpinSelect', 'PracticeStroke',
+            'CommitShot', 'Simulating', 'ShotReview')
+        $forward = @('Observe', 'Approach', 'ConfirmStance', 'SelectSpin', 'BeginPractice',
+            'ReleaseShot', 'ShotAccepted', 'BallsStopped', 'DismissReview')
+        $expectedLogs = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        for ($i = 0; $i -lt $states.Count; ++$i) {
+            $from = $states[$i]
+            foreach ($eventName in ($forward + @('Cancel', 'InvalidAction'))) {
+                $to = $from
+                if ($eventName -eq $forward[$i]) { $to = $states[($i + 1) % $states.Count] }
+                if ($eventName -eq 'Cancel' -and $i -ge 1 -and $i -le 5) { $to = $states[$i - 1] }
+                $outcome = if ($to -eq $from) { 'rejected' } else { 'accepted' }
+                $null = $expectedLogs.Add("LogSnookerInteraction: [shot=41001] PlayerState $outcome from=$from event=$eventName to=$to")
+            }
+        }
+        $lines = @(Select-String -LiteralPath $log -Encoding UTF8 -Pattern '^LogSnookerInteraction: .*PlayerState ')
+        foreach ($line in $lines) {
+            if (-not $expectedLogs.Contains($line.Line)) { throw "Invalid player transition at editor.log line $($line.LineNumber)" }
+        }
+        if (-not $expectedLogs.SetEquals([string[]]$lines.Line)) { throw 'Missing player transition logs' }
+        "$gameDll loaded; $($expectedLogs.Count) state/event pairs verified in $($lines.Count) native logs" |
+            Add-Content -LiteralPath (Join-Path $Evidence 'summary.txt')
     }
     if ($Suite -eq 'DAT002') {
         foreach ($name in $tableNames) {

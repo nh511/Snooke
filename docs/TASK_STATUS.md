@@ -91,6 +91,7 @@ Unlisted tasks are TODO. A partial implementation is not DONE.
 | AIC-003 | DONE | Candidate shared-service evaluation, shot-v2 record, scoring diagnostics, immutable query and exact replay passed Debug/Release 88/88 |
 | AIC-004 | DONE | Enumerated legal target/pocket/speed candidates, physically evaluated and selected a real scoring shot; Debug/Release 89/89 |
 | AIC-005 | DONE | Seeded difficulty error plus offense/safety/risk explainable weighting selects different real easy/hard shots; Debug/Release 90/90 |
+| INT-001 | DONE | SnookerGame implements all nine player phases, cancellation, permissions and logged rejection. UE5.8.4 Development and DebugGame each built and passed 4/4 Editor tests with 99 distinct state/event pairs verified. Shared logging 7/7, standalone Debug and Release 96/96 each. See [evidence](evidence/int001-20261211.md) and [checkpoint](sessions/2026-12-11-int-001-checkpoint.md). |
 
 ## Execution Rules
 
@@ -112,6 +113,8 @@ Current machine (2026-11-30): UE 5.8.4 CL 58902052 at `E:\UE_5.8`; VS2022 Build 
 The earlier Unity/C# branch of the documents is superseded; no C# migration is being performed.
 
 ## Failure Ledger
+
+- 2026-12-11 INT-001: Initial substring checks missed trailing data in the UE interaction log. Fixed UTF-8 termination and required exact lines. Retry 1 passed Development, but DebugGame reused an older binary because the copied source timestamp preceded the object. The driver rejected it (exit 1). Retry 2/3 recompiled the verified source, relinked the DebugGame plugin and passed. See [details](evidence/int001-20261211.md).
 
 - 2026-11-30 FND-004 fresh-clone Debug CTest: `physics_bundle_byte_match` failed, 93/94 and exit 8. The committed LF bundle was 2696 bytes; Windows text-mode output inserted 35 CR bytes, first difference at byte offset 105. Fix only the export CLI to preserve the serialized bytes with binary mode. The unchanged exact comparison passed 1/1, then a new build directory passed full Debug/Release 94/94. Original logs and byte diagnostics are indexed in [FND-004 acceptance](evidence/fnd004-20261130.md).
 

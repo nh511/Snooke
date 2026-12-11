@@ -1,6 +1,6 @@
 # Snooker Project State
 
-Updated: 2026-12-10. This card points to verified evidence and the next task. The main table in [TASK_STATUS.md](TASK_STATUS.md) owns task status, and [EXECUTABLE_TASKS.md](EXECUTABLE_TASKS.md) owns acceptance criteria.
+Updated: 2026-12-11. This card points to verified evidence and the next task. The main table in [TASK_STATUS.md](TASK_STATUS.md) owns task status, and [EXECUTABLE_TASKS.md](EXECUTABLE_TASKS.md) owns acceptance criteria.
 
 ## Repository and environment
 
@@ -15,11 +15,11 @@ Updated: 2026-12-10. This card points to verified evidence and the next task. Th
 
 | Status | Tasks |
 |---|---:|
-| DONE | 85/121 |
+| DONE | 86/121 |
 | REVIEW | 1 |
 | IN_PROGRESS | 0 |
 | BLOCKED | 0 |
-| TODO | 35 |
+| TODO | 34 |
 
 Stage A has accepted FND-002 (project, Editor builds and module loading), FND-003 (real example resources) and FND-004 (clean clone, LFS and Plugin recovery). The clone passed Development, actual Editor loading, and standalone Debug and Release CTest 94/94 each. See the [FND-004 checkpoint](sessions/2026-11-30-fnd-004-checkpoint.md).
 
@@ -29,7 +29,9 @@ FND-007 is accepted: fresh-source core Debug/Release CTest passed 94/94 each; in
 
 ## Resume point
 
-The active checkpoint is [VAL-002](sessions/2026-12-10-val-002-checkpoint.md). Map_PhysicsLab can inspect one shot in world, overhead and timeline views. Development and DebugGame each passed both UE5.8.4 PIE tests, including the four CLI comparisons. D3D12 captures show the same sample in all three views. Standalone Debug and Release each passed 96/96. Confirm the next task with the user before implementation. See the [VAL-002 evidence](evidence/val002-20261210.md) and [lab controls](../UnrealProject/Content/Snooker/Maps/README.md).
+The active checkpoint is [INT-001](sessions/2026-12-11-int-001-checkpoint.md). SnookerGame now owns the nine-phase player interaction state machine. UE5.8.4 Development and DebugGame each passed 4/4 Editor tests, including exact logs for 99 state/event pairs. Shared logging passed 7/7. Standalone Debug and Release each passed 96/96. See the [INT-001 evidence](evidence/int001-20261211.md). The next task is undecided. Confirm its scope with the user before implementation.
+
+[VAL-002](sessions/2026-12-10-val-002-checkpoint.md) provides world, overhead and timeline views of the same recorded shot. See the [VAL-002 evidence](evidence/val002-20261210.md) and [lab controls](../UnrealProject/Content/Snooker/Maps/README.md).
 
 [VAL-001](sessions/2026-12-10-val-001-checkpoint.md) provides the saved six-pocket lab table and four console presets driven by the world physics service. See the [map evidence](evidence/val001-20261210.md).
 

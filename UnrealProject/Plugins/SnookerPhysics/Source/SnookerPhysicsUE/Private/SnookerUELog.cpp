@@ -16,7 +16,8 @@ template <auto& Category>
 void Forward(const Snooker::LogEntry& Entry)
 {
     const auto ShotId = static_cast<unsigned long long>(Entry.ShotId);
-    const FUTF8ToTCHAR Message(Entry.Message.c_str(), static_cast<int32>(Entry.Message.size()));
+    // UE_LOG's %s requires a terminator. The explicit byte count excluded it.
+    const FUTF8ToTCHAR Message(Entry.Message.c_str());
     switch (Entry.Level)
     {
     case Snooker::LogLevel::Trace:
