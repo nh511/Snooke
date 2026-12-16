@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory=$true)][string]$EngineRoot,
     [Parameter(Mandatory=$true)][string]$Evidence,
-    [ValidateSet('FND007', 'COR007', 'COR008', 'COR009', 'COR010', 'DAT001', 'DAT002', 'DAT003', 'DAT004', 'DAT005', 'DAT006', 'VAL001', 'VAL002', 'INT001', 'INT002', 'INT003', 'INT004', 'INT005', 'INT006')][string]$Suite = 'FND007',
+    [ValidateSet('FND007', 'COR007', 'COR008', 'COR009', 'COR010', 'DAT001', 'DAT002', 'DAT003', 'DAT004', 'DAT005', 'DAT006', 'VAL001', 'VAL002', 'INT001', 'INT002', 'INT003', 'INT004', 'INT005', 'INT006', 'INT007')][string]$Suite = 'FND007',
     [string]$CoreBinary,
     [ValidateSet('Debug', 'Release')][string]$CoreConfiguration = 'Release',
     [ValidateSet('Development', 'DebugGame')][string]$Configuration = 'Development',
@@ -89,21 +89,25 @@ if ($Suite -eq 'INT002') {
         $expected += "Snooker.Interaction.INT002.Keys.$action"
     }
 }
-if ($Suite -in @('INT003', 'INT004', 'INT005', 'INT006')) {
+if ($Suite -in @('INT003', 'INT004', 'INT005', 'INT006', 'INT007')) {
     $filter = 'Snooker.Foundation.FND007.ModuleLoading+Snooker.Interaction.INT003.'
     $expected = @('Snooker.Foundation.FND007.ModuleLoading', 'Snooker.Interaction.INT003.Circuit',
         'Snooker.Interaction.INT003.Blocking', 'Snooker.Interaction.INT003.Control')
-    if ($Suite -in @('INT004', 'INT005', 'INT006')) {
+    if ($Suite -in @('INT004', 'INT005', 'INT006', 'INT007')) {
         $filter += '+Snooker.Interaction.INT004.'
         $expected += @('Snooker.Interaction.INT004.Stance', 'Snooker.Interaction.INT004.Rail')
     }
-    if ($Suite -in @('INT005', 'INT006')) {
+    if ($Suite -in @('INT005', 'INT006', 'INT007')) {
         $filter += '+Snooker.Interaction.INT005.'
         $expected += @('Snooker.Interaction.INT005.Switch', 'Snooker.Interaction.INT005.Tracking')
     }
-    if ($Suite -eq 'INT006') {
+    if ($Suite -in @('INT006', 'INT007')) {
         $filter += '+Snooker.Interaction.INT006.'
         $expected += @('Snooker.Interaction.INT006.Line', 'Snooker.Interaction.INT006.Clearance')
+    }
+    if ($Suite -eq 'INT007') {
+        $filter += '+Snooker.Interaction.INT007.'
+        $expected += @('Snooker.Interaction.INT007.Reach', 'Snooker.Interaction.INT007.Obstacles')
     }
 }
 if (Test-Path -LiteralPath $Evidence) { throw 'Use a new evidence directory' }
@@ -227,7 +231,7 @@ try {
     if ($Configuration -eq 'DebugGame' -and -not (Select-String -LiteralPath $log -SimpleMatch 'UnrealEditor-SnookerPhysicsUE-Win64-DebugGame.dll')) {
         throw 'Automation did not load the actual DebugGame plugin binary'
     }
-    if ($Suite -in @('INT001', 'INT002', 'INT003', 'INT004', 'INT005', 'INT006')) {
+    if ($Suite -in @('INT001', 'INT002', 'INT003', 'INT004', 'INT005', 'INT006', 'INT007')) {
         if ($result.succeededWithWarnings -ne 0 -or @($result.tests | Where-Object { $_.warnings -ne 0 }).Count) {
             throw "$Suite Automation must pass without warnings"
         }

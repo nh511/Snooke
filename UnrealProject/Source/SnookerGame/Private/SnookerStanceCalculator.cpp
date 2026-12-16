@@ -5,21 +5,31 @@
 #include "SnookerWalkPawn.h"
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 
-TArray<FSnookerStanceCandidate> FSnookerStanceCalculator::Generate(const ASnookerWalkPawn& Walker,
-    const ASnookerPhysicsLab& Lab, const FVector& ShotDirection)
+namespace
+{
+using EFailure = ESnookerStanceFailure;
+
+struct FStanceScene
+{
+    TArray<FSphere> Balls;
+    int32 CueIndex = INDEX_NONE;
+
+    const FSphere& Cue() const { return Balls[CueIndex]; }
+};
+
+EFailure ReadScene(const ASnookerWalkPawn& Walker, const ASnookerPhysicsLab& Lab, FStanceScene& Scene)
 {
     const auto* Table = Lab.GetWalkBlocker();
     UWorld* World = Walker.GetWorld();
-    if (!World || !Table || Lab.GetWorld() != World) return {};
+    if (!World || !Table || Lab.GetWorld() != World) return EFailure::SceneUnavailable;
     const auto* Physics = World->GetSubsystem<USnookerPhysicsSubsystem>();
     Snooker::PhysicsSnapshot Snapshot;
     FString Error;
-    if (!Physics || !Physics->TryGetSnapshot(Snapshot, Error)) return {};
+    if (!Physics || !Physics->TryGetSnapshot(Snapshot, Error)) return EFailure::SceneUnavailable;
 
-    TOptional<FVector> Cue;
-    TArray<FSphere> Balls;
     const FTransform Placement = Lab.GetActorTransform();
     for (std::size_t I = 0; I < Snapshot.Balls.size(); ++I)
     {
@@ -28,13 +38,142 @@ TArray<FSnookerStanceCandidate> FSnookerStanceCalculator::Generate(const ASnooke
             continue;
         FVector Local;
         if (SnookerUE::Conversions::CorePositionToUE(Ball.PositionMeters, Local) !=
-            SnookerUE::Conversions::EConversionResult::Success) return {};
+            SnookerUE::Conversions::EConversionResult::Success) return EFailure::SceneUnavailable;
         const FVector Center = Placement.TransformPosition(Local);
-        Balls.Emplace(Center, Ball.RadiusMeters * 100.0 * Placement.GetMaximumAxisScale());
-        if (Ball.Id == 1) Cue = Center;
+        const int32 Index = Scene.Balls.Emplace(Center, Ball.RadiusMeters * 100.0 * Placement.GetMaximumAxisScale());
+        if (Ball.Id == 1) Scene.CueIndex = Index;
     }
-    if (!Cue.IsSet()) return {};
-    return AlongLine(Walker, *Table, Cue.GetValue(), ShotDirection, Balls);
+    return Scene.CueIndex == INDEX_NONE ? EFailure::NoCueBall : EFailure::None;
+}
+
+// The lab meshes have collision disabled. Keep the bounds in each mesh's
+// rotated frame so diagonal pocket jaws do not become world-aligned barriers.
+struct FStanceBox
+{
+    FVector Center;
+    FQuat Rotation;
+    FVector Extent;
+
+    explicit FStanceBox(const UStaticMeshComponent& Mesh)
+    {
+        FVector Min, Max;
+        Mesh.GetLocalBounds(Min, Max);
+        Center = Mesh.GetComponentTransform().TransformPosition((Min + Max) * 0.5);
+        Rotation = Mesh.GetComponentQuat();
+        Extent = (Max - Min) * 0.5 * Mesh.GetComponentScale().GetAbs();
+    }
+
+    FVector Local(const FVector& P) const { return Rotation.UnrotateVector(P - Center); }
+
+    bool Blocks(const FVector& A, const FVector& B, double Radius) const
+    {
+        const FVector Start = Local(A), End = Local(B);
+        const FBox Box = FBox(-Extent, Extent).ExpandBy(Radius);
+        return Box.IsInsideOrOn(Start) || FMath::LineBoxIntersection(Box, Start, End, End - Start);
+    }
+};
+
+// A fixed, slightly elevated centre-ball setup. This is a reach envelope,
+// not a skeletal pose or a request to move the pawn. All lengths are cm.
+EFailure CheckPose(const ASnookerWalkPawn& Walker, const ASnookerPhysicsLab& Lab,
+    const FStanceScene& Scene, const FSnookerStanceCandidate& Stance)
+{
+    const FVector Forward = Stance.Facing.Vector();
+    const FVector Up = FVector::UpVector;
+    const FVector Back = (Up * 0.06 - Forward).GetSafeNormal();
+    const FVector Tip = Scene.Cue().Center + Back * Scene.Cue().W;
+    const FVector Butt = Tip + Back * 145.0;
+    const FVector Grip = Scene.Cue().Center + Back * 116.0;
+    const FVector Bridge = Scene.Cue().Center + Back * 25.0;
+    constexpr double PalmRadius = 5.0;
+
+    TArray<FStanceBox> Rails;
+    TOptional<FStanceBox> Cloth;
+    TInlineComponentArray<UStaticMeshComponent*> Meshes;
+    Lab.GetComponents(Meshes);
+    for (const auto* Mesh : Meshes)
+    {
+        if (Mesh->ComponentHasTag(TEXT("LabCloth"))) Cloth.Emplace(*Mesh);
+        else if (Mesh->ComponentHasTag(TEXT("LabRail"))) Rails.Emplace(*Mesh);
+        else if (Mesh->ComponentHasTag(TEXT("LabPocket")))
+        {
+            const FStanceBox Mouth(*Mesh);
+            if (FVector::Dist2D(Bridge, Mouth.Center) <= PalmRadius + FMath::Max(Mouth.Extent.X, Mouth.Extent.Y))
+                return EFailure::BridgeUnsupported;
+        }
+    }
+    if (!Cloth.IsSet() || Rails.IsEmpty()) return EFailure::SceneUnavailable;
+    const FVector Hand = Cloth->Local(Bridge);
+    const double Lift = Hand.Z - Cloth->Extent.Z;
+    if (FMath::Abs(Hand.X) + PalmRadius > Cloth->Extent.X ||
+        FMath::Abs(Hand.Y) + PalmRadius > Cloth->Extent.Y || Lift < 3.0 || Lift > 6.0)
+        return EFailure::BridgeUnsupported;
+
+    // The walking blocker extends above the cloth. Use the actual rails and
+    // ball spheres here, retaining Pawn-channel obstacles outside the table.
+    FCollisionQueryParams Query(SCENE_QUERY_STAT(SnookerReach), false, &Walker);
+    Query.AddIgnoredComponent(Lab.GetWalkBlocker());
+    const auto Blocked = [&](const FVector& A, const FVector& B, double Radius, bool bCue = false)
+    {
+        for (int32 I = 0; I < Scene.Balls.Num(); ++I)
+        {
+            if (bCue && I == Scene.CueIndex) continue;
+            const FSphere& Ball = Scene.Balls[I];
+            if (FMath::PointDistToSegmentSquared(Ball.Center, A, B) <= FMath::Square(Radius + Ball.W))
+                return true;
+        }
+        for (const auto& Rail : Rails)
+            if (Rail.Blocks(A, B, Radius)) return true;
+        const auto Shape = FCollisionShape::MakeSphere(static_cast<float>(Radius));
+        UWorld* World = Walker.GetWorld();
+        return World->OverlapBlockingTestByChannel(A, FQuat::Identity, ECC_Pawn, Shape, Query) ||
+            (!A.Equals(B) && World->SweepTestByChannel(A, B, FQuat::Identity, ECC_Pawn, Shape, Query));
+    };
+    const FVector Palm = Bridge - Up * (Lift * 0.5);
+    if (Blocked(Palm, Palm, PalmRadius)) return EFailure::BridgeBlocked;
+    if (Blocked(Tip, Butt, 1.0, true)) return EFailure::CueBlocked;
+
+    const FVector Hip = Stance.Feet + Up * 100.0;
+    const FVector Shoulders = Stance.Feet + Forward * 54.0 + Up * 112.0;
+    const FVector Side = Up.Cross(Forward) * 16.0;
+    if (Blocked(Hip, Shoulders, 12.0) || Blocked(Shoulders - Side, Shoulders + Side, 8.0))
+        return EFailure::BodyBlocked;
+    const double GripOffset = (Grip - Hip).Dot(Forward);
+    if (GripOffset < -35.0 || GripOffset > 65.0) return EFailure::GripOutOfRange;
+    constexpr double Reach = 76.0;
+    if (FVector::Dist(Shoulders - Side, Bridge) > Reach || FVector::Dist(Shoulders + Side, Grip) > Reach)
+        return EFailure::ArmOutOfReach;
+    if (Blocked(Shoulders - Side, Bridge, 3.0) || Blocked(Shoulders + Side, Grip, 3.0))
+        return EFailure::ArmBlocked;
+    return EFailure::None;
+}
+}
+
+TArray<FSnookerStanceCandidate> FSnookerStanceCalculator::Generate(const ASnookerWalkPawn& Walker,
+    const ASnookerPhysicsLab& Lab, const FVector& ShotDirection)
+{
+    FStanceScene Scene;
+    if (ReadScene(Walker, Lab, Scene) != EFailure::None) return {};
+    return AlongLine(Walker, *Lab.GetWalkBlocker(), Scene.Cue().Center, ShotDirection, Scene.Balls);
+}
+
+FSnookerStanceReachability FSnookerStanceCalculator::CheckReachability(const ASnookerWalkPawn& Walker,
+    const ASnookerPhysicsLab& Lab, const FVector& ShotDirection)
+{
+    if (ShotDirection.ContainsNaN() || ShotDirection.GetSafeNormal2D().IsNearlyZero())
+        return {EFailure::InvalidDirection, {}};
+    FStanceScene Scene;
+    const EFailure Status = ReadScene(Walker, Lab, Scene);
+    if (Status != EFailure::None) return {Status, {}};
+    const auto Candidates = AlongLine(Walker, *Lab.GetWalkBlocker(), Scene.Cue().Center, ShotDirection, Scene.Balls);
+    EFailure First = EFailure::NoWalkableCandidate;
+    for (const auto& Candidate : Candidates)
+    {
+        const EFailure Failure = CheckPose(Walker, Lab, Scene, Candidate);
+        if (Failure == EFailure::None) return {Failure, Candidate};
+        if (First == EFailure::NoWalkableCandidate) First = Failure;
+    }
+    return {First, {}};
 }
 
 TArray<FSnookerStanceCandidate> FSnookerStanceCalculator::AlongLine(const ASnookerWalkPawn& Walker,

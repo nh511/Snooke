@@ -89,6 +89,32 @@ collision channel and the projected radii of all unpotted balls. This bounded
 search may omit longer detours around unrelated obstacles. INT-007 owns pose,
 cue, arm and bridge-hand constraints.
 
+## Stance reachability (INT-007, 2026-12-16)
+
+[CheckReachability](../UnrealProject/Source/SnookerGame/Public/SnookerStanceCalculator.h)
+shares the live snapshot and walking checks with INT-006. It tries candidates
+nearest first. Only a successful query supplies a candidate. If none pass, the
+nearest candidate's first failed constraint explains the rejection. Missing
+scene data, a missing cue ball, invalid direction and no walking route have
+separate reasons. The caller must leave the pawn in place on failure.
+
+Use a fixed right-handed setup on the lab's horizontal shot line until CHA-004
+solves a skeletal pose. The standard 145 cm cue rises 6 cm per metre toward
+the butt. Measure the bridge and grip 25 and 116 cm from the ball centre.
+Require a 5 cm palm radius on the cloth clear of pocket mouths, a bridge
+height of 3–6 cm and a grip between 35 cm behind and 65 cm ahead of the hips.
+Place shoulder centres 54 cm forward, 112 cm high and 16 cm to either side.
+Both hands must be within 76 cm of their respective shoulders. These values
+are gameplay assumptions for the lab pawn. Other cues, handedness, rail
+bridges and alternate elevations may need different constraints.
+
+Use the lab's oriented mesh bounds for rails and jaws, live unpotted ball
+spheres for clearance and Pawn-channel queries for other blockers. The walk
+box extends above the cloth and would reject legal bridges, so exclude it
+only during upper-body and cue checks. Straight arm segments and expanded
+rail boxes can conservatively reject some feasible poses. No query applies
+a transform, initiates a shot or changes the physics snapshot.
+
 ## Fault channel
 
 Faults are not `PhysicsEventKind` values. A physical failure latches `PhysicsRunState::Faulted` and is exposed through `PhysicsFault`, `GetFault()` and the standalone fault-package format.

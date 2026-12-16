@@ -15,11 +15,11 @@ Updated: 2026-12-16. This card points to verified evidence and the next task. Th
 
 | Status | Tasks |
 |---|---:|
-| DONE | 91/121 |
+| DONE | 92/121 |
 | REVIEW | 1 |
 | IN_PROGRESS | 0 |
 | BLOCKED | 0 |
-| TODO | 29 |
+| TODO | 28 |
 
 Stage A has accepted FND-002 (project, Editor builds and module loading), FND-003 (real example resources) and FND-004 (clean clone, LFS and Plugin recovery). The clone passed Development, actual Editor loading, and standalone Debug and Release CTest 94/94 each. See the [FND-004 checkpoint](sessions/2026-11-30-fnd-004-checkpoint.md).
 
@@ -29,7 +29,9 @@ FND-007 is accepted: fresh-source core Debug/Release CTest passed 94/94 each; in
 
 ## Resume point
 
-The active checkpoint is [INT-006](sessions/2026-12-16-int-006-checkpoint.md). The [stance calculator](DECISIONS.md#stance-candidates-int-006-2026-12-16) returns reachable feet positions and facing along the shot line. UE 5.8.4 Development and DebugGame each passed 10/10, standalone Debug and Release each passed 96/96. See the [INT-006 evidence](evidence/int006-20261216.md). Confirm the next task and acceptance with the user before implementation.
+The active checkpoint is [INT-007](sessions/2026-12-16-int-007-checkpoint.md). The [reachability query](DECISIONS.md#stance-reachability-int-007-2026-12-16) returns a feasible stance or a failure reason without moving the pawn. UE 5.8.4 Development and DebugGame each passed 12/12, standalone Debug and Release each passed 96/96. See the [INT-007 evidence](evidence/int007-20261216.md). Confirm the next task and acceptance with the user before implementation.
+
+[INT-006](sessions/2026-12-16-int-006-checkpoint.md) provides [walking candidates](DECISIONS.md#stance-candidates-int-006-2026-12-16) with feet positions and facing along the shot line. See the [INT-006 evidence](evidence/int006-20261216.md).
 
 [INT-005](sessions/2026-12-16-int-005-checkpoint.md) provides [camera lock and release](../UnrealProject/Content/Snooker/Maps/README.md#lock-the-walking-camera) in Map_PhysicsLab walk mode. Target changes preserved the physics snapshot. See the [INT-005 evidence](evidence/int005-20261216.md).
 
