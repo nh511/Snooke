@@ -21,7 +21,8 @@ namespace
 {
 bool ReleaseAtRest(USnookerCueAimComponent& Aim, const FSnookerPlayerStateMachine& State)
 {
-    return Aim.UpdatePullback(State, true, 0.0, 0.0) && Aim.UpdatePullback(State, false, 0.0, 0.0) &&
+    constexpr double Frame = 1.0 / 60.0;
+    return Aim.UpdatePullback(State, true, 0.0, 0.0, Frame) && Aim.UpdatePullback(State, false, 0.0, 0.0, Frame) &&
         Aim.GetPullbackState() == ESnookerPullbackState::Released;
 }
 

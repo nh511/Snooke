@@ -238,6 +238,30 @@ discards it. Read the state after sampling and call `TryReleaseShot` explicitly
 to validate a released draft and enter `CommitShot`. Input sampling alone
 never advances the player state or calls the physics service.
 
+## Forward stroke sampling (INT-014, 2026-12-16)
+
+Pass the interval in seconds to `UpdatePullback` or use `UpdateFromPlayer`
+once per frame. The first held sample starts the clock at zero. The first
+sample with both controls released freezes `ShotInput.InputTimeSeconds` at
+the elapsed time since that press, including the release interval. Invalid
+samples are ignored. A new press or cancellation clears the stroke.
+
+For consecutive held samples on the same device, divide the decrease in
+bounded pullback by the frame interval and cap the speed at the cue limit.
+The first decrease starts the forward stroke. Include later stationary
+intervals in its duration. A renewed pull or change of device clears that
+motion history while keeping the press time. Button-up preserves the last
+held distance and adds no travel. With no measured forward step the speed
+is zero, which PhysicsCore treats as a no-op.
+
+`GetStrokeSmoothness()` reports the time-weighted mean speed divided by
+the peak, or zero without motion. At release the peak times this ratio
+gives `ShotInput.ForwardSpeedMetersPerSecond`. A slow interval or a pause
+reduces the contribution of a brief peak. This leaves the serialized input
+layout and core impulse calculation unchanged. The Editor test calls the
+exported core solver on a private ball copy. Service submission belongs
+to INT-015.
+
 ## Fault channel
 
 Faults are not `PhysicsEventKind` values. A physical failure latches `PhysicsRunState::Faulted` and is exposed through `PhysicsFault`, `GetFault()` and the standalone fault-package format.

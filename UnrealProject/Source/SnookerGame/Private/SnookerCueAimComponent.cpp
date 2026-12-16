@@ -66,6 +66,7 @@ bool USnookerCueAimComponent::BeginAim(const UCueProfileAsset& Asset, const Snoo
 
 void USnookerCueAimComponent::EndAim()
 {
+    Stroke = {};
     PullbackState = ESnookerPullbackState::Idle;
     PracticePhase.Reset();
     Draft.Reset();
@@ -94,7 +95,7 @@ bool USnookerCueAimComponent::UpdateFromPlayer(const APlayerController& Player,
 
     const bool bPullbackChanged = UpdatePullback(Interaction, Player.IsInputKeyDown(EKeys::LeftMouseButton),
         Player.PlayerInput->GetRawKeyValue(EKeys::MouseY),
-        Player.PlayerInput->GetRawKeyValue(EKeys::Gamepad_RightTriggerAxis));
+        Player.PlayerInput->GetRawKeyValue(EKeys::Gamepad_RightTriggerAxis), DeltaSeconds);
     if (!EnumHasAnyFlags(Interaction.GetPermissions().Adjustments, ESnookerAdjustment::Aim))
         return bPullbackChanged;
 
@@ -134,8 +135,14 @@ bool USnookerCueAimComponent::UpdateFromPlayer(const APlayerController& Player,
     return true;
 }
 
+double USnookerCueAimComponent::GetStrokeSmoothness() const
+{
+    if (Stroke.PeakSpeed <= 0.0) return 0.0;
+    return FMath::Min(1.0, (Stroke.ForwardMeters / Stroke.ForwardSeconds) / Stroke.PeakSpeed);
+}
+
 bool USnookerCueAimComponent::UpdatePullback(const FSnookerPlayerStateMachine& Interaction,
-    bool bMouseHeld, double MouseDeltaY, double RightTrigger)
+    bool bMouseHeld, double MouseDeltaY, double RightTrigger, double DeltaSeconds)
 {
     using EState = ESnookerPullbackState;
     if (!Draft.IsSet()) return false;
@@ -146,15 +153,26 @@ bool USnookerCueAimComponent::UpdatePullback(const FSnookerPlayerStateMachine& I
         if (Interaction.GetState() > ESnookerPlayerState::PracticeStroke || PullbackState == EState::Idle)
             return false;
         PullbackState = EState::Idle;
+        Stroke = {};
         Distance = 0.0;
+        Draft->ForwardSpeedMetersPerSecond = 0.0;
+        Draft->InputTimeSeconds = 0.0;
         return true;
     }
-    if (!FMath::IsFinite(MouseDeltaY) || !FMath::IsFinite(RightTrigger)) return false;
+    if (!FMath::IsFinite(MouseDeltaY) || !FMath::IsFinite(RightTrigger) ||
+        !FMath::IsFinite(DeltaSeconds) || DeltaSeconds <= 0.0) return false;
+
+    const bool bHeld = PullbackState == EState::Held;
+    const double Elapsed = bHeld ? Stroke.HeldSeconds + DeltaSeconds : 0.0;
+    if (!FMath::IsFinite(Elapsed)) return false;
 
     constexpr double TriggerDeadZone = 0.05;
     if (!bMouseHeld && RightTrigger <= TriggerDeadZone)
     {
-        if (PullbackState != EState::Held) return false;
+        if (!bHeld) return false;
+        // Button-up timestamps the release. It is not a measured trip back to zero.
+        Draft->InputTimeSeconds = Elapsed;
+        Draft->ForwardSpeedMetersPerSecond = Stroke.PeakSpeed * GetStrokeSmoothness();
         PullbackState = EState::Released;
         return true; // Preserve the last held distance for the caller.
     }
@@ -163,11 +181,28 @@ bool USnookerCueAimComponent::UpdatePullback(const FSnookerPlayerStateMachine& I
     // Mouse takes priority until lifted, and both controls must be up to release.
     constexpr double MetersPerMouseUnit = 0.001;
     const double Limit = ActiveCue.MaxPullbackMeters;
-    const double Start = PullbackState == EState::Held ? Distance : 0.0;
+    const double Start = bHeld ? Distance : 0.0;
     const double Next = bMouseHeld
         ? FMath::Clamp(Start - MouseDeltaY * MetersPerMouseUnit, 0.0, Limit)
         : FMath::Min(RightTrigger, 1.0) * Limit;
-    const bool bChanged = PullbackState != EState::Held || Next != Distance;
+    if (!bHeld || Stroke.bMouse != bMouseHeld || Next > Start)
+    {
+        // A fresh pull or device handoff cannot supply a forward velocity.
+        Stroke = {};
+        Stroke.bMouse = bMouseHeld;
+        Draft->InputTimeSeconds = 0.0;
+        Draft->ForwardSpeedMetersPerSecond = 0.0;
+    }
+    else if (Next < Start || Stroke.ForwardSeconds > 0.0)
+    {
+        // Include pauses after the first forward step. Weight by time, not frame count.
+        const double Speed = FMath::Min((Start - Next) / DeltaSeconds, ActiveCue.MaxForwardSpeedMetersPerSecond);
+        Stroke.PeakSpeed = FMath::Max(Stroke.PeakSpeed, Speed);
+        Stroke.ForwardMeters += Speed * DeltaSeconds;
+        Stroke.ForwardSeconds += DeltaSeconds;
+    }
+    Stroke.HeldSeconds = Elapsed;
+    const bool bChanged = !bHeld || Next != Distance;
     PullbackState = EState::Held;
     Distance = Next;
     return bChanged;

@@ -48,8 +48,10 @@ public:
         double DeltaSeconds);
     // For callers supplying their own samples instead of UpdateFromPlayer. Negative Y pulls back.
     bool UpdatePullback(const FSnookerPlayerStateMachine& Interaction, bool bMouseHeld,
-        double MouseDeltaY, double RightTrigger);
+        double MouseDeltaY, double RightTrigger, double DeltaSeconds);
     ESnookerPullbackState GetPullbackState() const { return PullbackState; }
+    // Time-weighted mean / peak speed of the forward stroke, zero without movement.
+    double GetStrokeSmoothness() const;
     // Cue-facing unit disc, +X right, +Y up. Selection follows subsequent aim changes.
     bool SelectStrikePoint(FVector2D Point, const FSnookerPlayerStateMachine& Interaction);
     FVector2D GetStrikePoint() const { return StrikePoint; }
@@ -66,6 +68,16 @@ public:
 
 private:
     void PlaceCue();
+
+    struct FStrokeSamples
+    {
+        bool bMouse = false;
+        double HeldSeconds = 0;
+        double ForwardSeconds = 0;
+        double ForwardMeters = 0;
+        double PeakSpeed = 0;
+    };
+    FStrokeSamples Stroke;
 
     TOptional<Snooker::ShotInput> Draft;
     ESnookerPullbackState PullbackState = ESnookerPullbackState::Idle;

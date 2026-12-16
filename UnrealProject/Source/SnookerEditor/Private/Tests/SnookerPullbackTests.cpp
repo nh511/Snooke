@@ -57,7 +57,7 @@ public:
             Aim->UpdateFromPlayer(*PC, State, Seconds);
         };
         const auto Initial = *Aim->GetDraft();
-        auto Check = [&](EPull Phase, double Expected)
+        auto Check = [&](EPull Phase, double Expected, double ReleaseTime = 0.0, double Speed = 0.0)
         {
             const auto& Draft = *Aim->GetDraft();
             Test.TestTrue(FString::Printf(TEXT("Expected %.6f m, got %.6f m"), Expected, Draft.PullbackDistanceMeters),
@@ -65,8 +65,13 @@ public:
                 Draft.PullbackDistanceMeters >= 0 && Draft.PullbackDistanceMeters <= Limit &&
                 Draft.ValidateFor(Profile, Ball));
             auto Restored = Draft;
+            Test.TestTrue(TEXT("Only release records stroke timing and speed"),
+                FMath::IsNearlyEqual(Draft.InputTimeSeconds, ReleaseTime, 1.e-8) &&
+                FMath::IsNearlyEqual(Draft.ForwardSpeedMetersPerSecond, Speed, 1.e-8));
+            Restored.InputTimeSeconds = 0;
+            Restored.ForwardSpeedMetersPerSecond = 0;
             Restored.PullbackDistanceMeters = 0;
-            Test.TestTrue(TEXT("Only pullback changed"), Restored.Serialize() == Initial.Serialize());
+            Test.TestTrue(TEXT("Only stroke fields changed"), Restored.Serialize() == Initial.Serialize());
             Test.TestTrue(TEXT("Expected input state"), Aim->GetPullbackState() == Phase);
             if (Phase != EPull::Released)
                 Test.TestFalse(TEXT("Cannot release early"), Aim->TryReleaseShot(State).IsSet());
@@ -95,7 +100,7 @@ public:
             Check(EPull::Held, Limit);
             Sample(0, 0.25f);
             Check(EPull::Held, 0.03);
-            Aim->UpdatePullback(State, false, 0, 2);
+            Aim->UpdatePullback(State, false, 0, 2, 1.0 / 60.0);
             Check(EPull::Held, Limit);
         }
         else
@@ -114,12 +119,13 @@ public:
             Mouse(false);
         }
         Test.TestFalse(TEXT("Bad sample cannot release"), Aim->UpdatePullback(State, false, 0,
-            std::numeric_limits<double>::quiet_NaN()));
+            std::numeric_limits<double>::quiet_NaN(), 1.0 / 60.0));
         Check(EPull::Held, Limit);
         Sample(0, 0);
-        Check(EPull::Released, Limit);
+        const double Duration = 6.0 / 60.0;
+        Check(EPull::Released, Limit, Duration);
         Sample(-20, 0);
-        Check(EPull::Released, Limit);
+        Check(EPull::Released, Limit, Duration);
 
         Mouse(true);
         Sample(-30, 1);
@@ -134,12 +140,21 @@ public:
         Sample(0, 0);
         Check(EPull::Idle, 0);
 
+        // Feed actual PIE axes through the frame-time path, including a timed forward step.
+        if (!bPad) Mouse(true);
+        Sample(-90, bPad ? 0.75f : 0.f);
+        Sample(30, bPad ? 0.5f : 0.f, 0.03125f);
+        Check(EPull::Held, 0.06);
+        if (!bPad) Mouse(false);
+        Sample(0, 0, 0.015625f);
+        Check(EPull::Released, 0.06, 0.046875, 0.96);
+
         if (!bPad) Mouse(true);
         Sample(-60, bPad ? 0.5f : 0.f);
         Check(EPull::Held, 0.06);
         if (!bPad) Mouse(false);
         Sample(0, 0);
-        Check(EPull::Released, 0.06);
+        Check(EPull::Released, 0.06, 1.0 / 60.0);
         Test.TestTrue(TEXT("Release alone keeps practice"), State.GetState() == ESnookerPlayerState::PracticeStroke);
         const auto Shot = Aim->TryReleaseShot(State);
         Test.TestTrue(TEXT("Explicit release returns the bounded draft once"), Shot.IsSet() &&
