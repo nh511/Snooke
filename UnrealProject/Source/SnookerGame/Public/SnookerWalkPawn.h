@@ -31,6 +31,8 @@ public:
     ASnookerWalkPawn();
     virtual UPawnMovementComponent* GetMovementComponent() const override { return Movement; }
     FSnookerPlayerStateMachine& GetInteraction() { return Interaction; }
+    bool IsCrouched() const { return bCrouched; }
+    void UpdateStance();
     static void ToggleLabWalk(UWorld* World);
 
 protected:
@@ -41,8 +43,10 @@ private:
     void Look(const FInputActionValue& Value);
 
     FSnookerPlayerStateMachine Interaction;
+    bool bCrouched = false;
     TWeakObjectPtr<AActor> PreviousView;
     UPROPERTY(VisibleAnywhere) TObjectPtr<USnookerWalkMovement> Movement;
     UPROPERTY() TObjectPtr<UInputAction> MoveAction;
     UPROPERTY() TObjectPtr<UInputAction> LookAction;
+    UPROPERTY() TObjectPtr<UInputAction> CrouchAction;
 };

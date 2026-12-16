@@ -17,6 +17,8 @@ The map stores the bundle, initial snapshots and shot inputs generated for the s
 
 In Development or DebugGame, start Play in `Map_PhysicsLab` and enter `Snooker.Lab.Walk` in the console. Close the console and focus the game viewport. You start one metre from the short rail. Use the mouse to look around and **W A S D** to walk relative to the direction you face. Looking up or down keeps your feet on the same level. Hold two keys to move diagonally or slide along a rail. Enter `Snooker.Lab.Walk` again to restore the overhead camera.
 
+Hold **C** to crouch. Your eye level drops from 162.5 cm to 107.5 cm above the floor and your top speed drops from 180 to 90 cm/s. Release **C** to stand. If something blocks your head, move out from under it to stand automatically.
+
 Walking uses a 32 cm radius capsule on a flat plane. The lab supplies a player blocker that matches the table footprint. Other obstacles must have collision enabled for queries and block the Pawn channel. The lab has no outer walls. The walking controls do not change the running shot.
 
 ### Inspect a shot

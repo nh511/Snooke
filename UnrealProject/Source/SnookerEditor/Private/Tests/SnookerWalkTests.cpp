@@ -2,6 +2,7 @@
 
 #include "SnookerWalkPawn.h"
 #include "SnookerPhysicsLab.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -48,14 +49,20 @@ public:
             !Test.TestNotNull(TEXT("Enhanced input"), Input)) return true;
         Test.TestTrue(TEXT("Walk view"), PC->GetViewTarget() == Pawn);
         auto* Movement = CastChecked<USnookerWalkMovement>(Pawn->GetMovementComponent());
-        const double Radius = CastChecked<UCapsuleComponent>(Pawn->GetRootComponent())->GetScaledCapsuleRadius();
+        const auto* Capsule = CastChecked<UCapsuleComponent>(Pawn->GetRootComponent());
+        const double Radius = Capsule->GetScaledCapsuleRadius();
         const FVector Start = Pawn->GetActorLocation();
+        const double FloorZ = Start.Z - Capsule->GetScaledCapsuleHalfHeight();
+        const bool bStanceCase = Case == TEXT("Stance") || Case == TEXT("Rail");
+        APlayerCameraManager* Camera = PC->PlayerCameraManager;
+        if (bStanceCase && !Test.TestNotNull(TEXT("Player camera"), Camera)) return true;
         const auto Key = [Input](FKey Button, bool bDown) {
             Input->InputKey(FInputKeyEventArgs::CreateSimulated(Button, bDown ? IE_Pressed : IE_Released,
                 bDown ? 1.f : 0.f));
         };
         // Drive the possessed pawn's normal input stack and swept movement at a fixed rate.
         bool bClear = true;
+        bool bCameraClear = true;
         const auto Step = [&](int32 Frames, float Dt = 1.f / 60.f) {
             for (int32 Frame = 0; Frame < Frames; ++Frame)
             {
@@ -64,11 +71,89 @@ public:
                 Movement->TickComponent(Dt, LEVELTICK_All, nullptr);
                 const FVector P = Pawn->GetActorLocation();
                 const double Distance = FVector::Dist2D(P, Bounds.GetClosestPointTo(P));
-                bClear &= Distance >= Radius - 0.1 && FMath::IsNearlyEqual(P.Z, Start.Z, 0.01);
+                bClear &= Distance >= Radius - 0.1 && Capsule->GetScaledCapsuleRadius() == Radius &&
+                    FMath::IsNearlyEqual(P.Z - Capsule->GetScaledCapsuleHalfHeight(), FloorZ, 0.01);
+                if (bStanceCase)
+                {
+                    Camera->UpdateCamera(Dt);
+                    const FVector Eye = Camera->GetCameraLocation();
+                    bCameraClear &= FVector::Dist2D(Eye, Bounds.GetClosestPointTo(Eye)) >= Radius - 0.1 &&
+                        Eye.Equals(Pawn->GetPawnViewLocation(), 0.01);
+                }
+                else bClear &= FMath::IsNearlyEqual(P.Z, Start.Z, 0.01);
             }
         };
         const auto Speed = [Movement]() { return Movement->Velocity.Size(); };
-        if (Case == TEXT("Circuit"))
+        if (Case == TEXT("Stance"))
+        {
+            Key(EKeys::D, true);
+            Step(15);
+            const double StandingEye = Camera->GetCameraLocation().Z;
+            Test.TestTrue(TEXT("Start standing at full speed"), !Pawn->IsCrouched() &&
+                FMath::IsNearlyEqual(StandingEye - FloorZ, 162.5, 0.01) && FMath::IsNearlyEqual(Speed(), 180.0, 0.01));
+            Key(EKeys::C, true);
+            Step(1);
+            Test.TestTrue(TEXT("C lowers the view and caps existing velocity immediately"), Pawn->IsCrouched() &&
+                FMath::IsNearlyEqual(StandingEye - Camera->GetCameraLocation().Z, 55.0, 0.01) &&
+                FMath::IsNearlyEqual(Capsule->GetScaledCapsuleHalfHeight(), 60.f) &&
+                FMath::IsNearlyEqual(Speed(), 90.0, 0.01));
+            const double Before = Pawn->GetActorLocation().Y;
+            Step(30);
+            Test.TestTrue(TEXT("Half second crouched travel"), FMath::IsNearlyEqual(Pawn->GetActorLocation().Y - Before, 45.0, 0.01));
+            Key(EKeys::C, false);
+            Step(15);
+            Test.TestTrue(TEXT("Release restores standing view and speed"), !Pawn->IsCrouched() &&
+                FMath::IsNearlyEqual(Camera->GetCameraLocation().Z, StandingEye, 0.01) &&
+                FMath::IsNearlyEqual(Speed(), 180.0, 0.01));
+            Key(EKeys::D, false);
+            Step(15);
+
+            Key(EKeys::C, true);
+            Step(2);
+            AActor* Roof = World->SpawnActor<AActor>();
+            auto* Box = NewObject<UBoxComponent>(Roof);
+            Roof->SetRootComponent(Box);
+            Box->InitBoxExtent(FVector(50, 50, 5));
+            Box->SetWorldLocation(Pawn->GetActorLocation() + FVector::UpVector * 80);
+            Box->SetCollisionProfileName(TEXT("BlockAll"));
+            Box->RegisterComponent();
+            Key(EKeys::C, false);
+            Step(3);
+            Test.TestTrue(TEXT("No expansion through low ceiling"), Pawn->IsCrouched() &&
+                FMath::IsNearlyEqual(Camera->GetCameraLocation().Z - FloorZ, 107.5, 0.01));
+            Roof->Destroy();
+            Step(2);
+            Test.TestTrue(TEXT("Stand once clear without another key press"), !Pawn->IsCrouched());
+        }
+        else if (Case == TEXT("Rail"))
+        {
+            PC->SetControlRotation(FRotator(-35, 0, 0));
+            Key(EKeys::C, true);
+            Key(EKeys::W, true);
+            Step(75);
+            const auto AtRail = [&]() {
+                return FMath::IsNearlyEqual(Pawn->GetActorLocation().X, Bounds.Min.X - Radius, 0.5);
+            };
+            Test.TestTrue(TEXT("Crouched stop at rail"), Pawn->IsCrouched() && AtRail());
+            for (int32 Cycle = 0; Cycle < 3; ++Cycle)
+            {
+                Key(EKeys::C, false);
+                Step(2);
+                Test.TestTrue(TEXT("Stand against rail"), !Pawn->IsCrouched() && AtRail());
+                Key(EKeys::C, true);
+                Step(2);
+                Test.TestTrue(TEXT("Crouch against rail"), Pawn->IsCrouched() && AtRail());
+            }
+            Key(EKeys::D, true);
+            Step(30);
+            Test.TestTrue(TEXT("Slide crouched along rail"), Pawn->GetActorLocation().Y > Start.Y + 15 && AtRail());
+            Key(EKeys::D, false);
+            Key(EKeys::W, false);
+            Key(EKeys::C, false);
+            Step(15);
+            Test.TestTrue(TEXT("Standing at rail after release"), !Pawn->IsCrouched() && AtRail());
+        }
+        else if (Case == TEXT("Circuit"))
         {
             // Reach each side without teleporting. Include the braking distance at each turn.
             const auto Leg = [&](FKey Button, int32 Axis, double Target, double Sign) {
@@ -161,6 +246,7 @@ public:
             Step(1);
         }
         Test.TestTrue(TEXT("Capsule clear of bed and level on every step"), bClear);
+        if (bStanceCase) Test.TestTrue(TEXT("Actual camera stays outside bed footprint every step"), bCameraClear);
         Test.TestTrue(TEXT("Exit walk"), ToggleWalk(World));
         PC->TickActor(1.f / 60.f, LEVELTICK_All, PC->PrimaryActorTick);
         Test.TestTrue(TEXT("Return to spectator"), !PC->GetPawn() && PC->IsInState(NAME_Spectating));
@@ -229,6 +315,23 @@ bool FSnookerWalkTests::RunTest(const FString& Parameters)
     {
         ADD_LATENT_AUTOMATION_COMMAND(FWalkToRail(*this));
     }
+    ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+    return true;
+}
+
+IMPLEMENT_COMPLEX_AUTOMATION_TEST(FSnookerStanceTests, "Snooker.Interaction.INT004",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+void FSnookerStanceTests::GetTests(TArray<FString>& Names, TArray<FString>& Commands) const
+{
+    Names = {TEXT("Stance"), TEXT("Rail")};
+    Commands = Names;
+}
+
+bool FSnookerStanceTests::RunTest(const FString& Parameters)
+{
+    if (!AutomationOpenMap(TEXT("/Game/Snooker/Maps/Map_PhysicsLab"), true)) return false;
+    ADD_LATENT_AUTOMATION_COMMAND(FExerciseSnookerWalk(*this, Parameters));
     ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
     return true;
 }

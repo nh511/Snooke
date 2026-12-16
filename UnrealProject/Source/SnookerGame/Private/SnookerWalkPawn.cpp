@@ -10,9 +10,18 @@
 #include "InputAction.h"
 #include "UObject/ConstructorHelpers.h"
 
+namespace
+{
+constexpr float StandingHalfHeight = 87.5f;
+constexpr float CrouchedHalfHeight = 60.f;
+constexpr float EyeBelowTop = 12.5f;
+constexpr float StandingSpeed = 180.f;
+constexpr float CrouchedSpeed = 90.f;
+}
+
 USnookerWalkMovement::USnookerWalkMovement()
 {
-    MaxSpeed = 180.f;
+    MaxSpeed = StandingSpeed;
     Acceleration = 900.f;
     Deceleration = 1200.f;
     SetPlaneConstraintNormal(FVector::UpVector);
@@ -21,7 +30,9 @@ USnookerWalkMovement::USnookerWalkMovement()
 
 void USnookerWalkMovement::ApplyControlInputToVelocity(float DeltaTime)
 {
-    const auto& Permissions = CastChecked<ASnookerWalkPawn>(PawnOwner)->GetInteraction().GetPermissions();
+    auto* Walker = CastChecked<ASnookerWalkPawn>(PawnOwner);
+    Walker->UpdateStance();
+    const auto& Permissions = Walker->GetInteraction().GetPermissions();
     if (Permissions.Character != ESnookerControl::Player ||
         !EnumHasAnyFlags(Permissions.Adjustments, ESnookerAdjustment::Move))
     {
@@ -37,20 +48,22 @@ ASnookerWalkPawn::ASnookerWalkPawn()
 {
     auto* Capsule = CreateDefaultSubobject<UCapsuleComponent>(TEXT("WalkCapsule"));
     SetRootComponent(Capsule);
-    Capsule->InitCapsuleSize(32.f, 87.5f);
+    Capsule->InitCapsuleSize(32.f, StandingHalfHeight);
     Capsule->SetCollisionProfileName(TEXT("Pawn"));
     Capsule->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
     Capsule->SetGenerateOverlapEvents(false);
     Capsule->SetCanEverAffectNavigation(false);
-    BaseEyeHeight = 75.f;
+    BaseEyeHeight = StandingHalfHeight - EyeBelowTop;
 
     Movement = CreateDefaultSubobject<USnookerWalkMovement>(TEXT("WalkMovement"));
     Movement->SetUpdatedComponent(Capsule);
 
     static ConstructorHelpers::FObjectFinder<UInputAction> MoveAsset(TEXT("/Game/Snooker/Data/Input/IA_Move.IA_Move"));
     static ConstructorHelpers::FObjectFinder<UInputAction> LookAsset(TEXT("/Game/Snooker/Data/Input/IA_Look.IA_Look"));
+    static ConstructorHelpers::FObjectFinder<UInputAction> CrouchAsset(TEXT("/Game/Snooker/Data/Input/IA_Crouch.IA_Crouch"));
     MoveAction = MoveAsset.Object;
     LookAction = LookAsset.Object;
+    CrouchAction = CrouchAsset.Object;
 }
 
 void ASnookerWalkPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -59,6 +72,34 @@ void ASnookerWalkPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
     auto* Input = CastChecked<UEnhancedInputComponent>(PlayerInputComponent);
     Input->BindAction(MoveAction, ETriggerEvent::Triggered, this, &ASnookerWalkPawn::Move);
     Input->BindAction(LookAction, ETriggerEvent::Triggered, this, &ASnookerWalkPawn::Look);
+    Input->BindActionValue(CrouchAction);
+}
+
+void ASnookerWalkPawn::UpdateStance()
+{
+    const auto* Input = Cast<UEnhancedInputComponent>(InputComponent);
+    if (!Input || !EnumHasAnyFlags(Interaction.GetPermissions().Adjustments, ESnookerAdjustment::Stance)) return;
+    const bool bWantCrouch = Input->GetBoundActionValue(CrouchAction).Get<bool>();
+    if (bCrouched == bWantCrouch) return;
+
+    auto* Capsule = CastChecked<UCapsuleComponent>(GetRootComponent());
+    const float HalfHeight = bWantCrouch ? CrouchedHalfHeight : StandingHalfHeight;
+    const float ScaledHeight = HalfHeight * Capsule->GetShapeScale();
+    const FVector Center = GetActorLocation() + FVector::UpVector * (ScaledHeight - Capsule->GetScaledCapsuleHalfHeight());
+    // Keep the feet fixed. Only expand after checking the full standing volume.
+    if (!bWantCrouch && GetWorld()->OverlapBlockingTestByChannel(Center, Capsule->GetComponentQuat(),
+        Capsule->GetCollisionObjectType(), FCollisionShape::MakeCapsule(Capsule->GetScaledCapsuleRadius(), ScaledHeight),
+        FCollisionQueryParams(SCENE_QUERY_STAT(SnookerStand), false, this),
+        FCollisionResponseParams(Capsule->GetCollisionResponseToChannels()))) return;
+
+    // The smaller capsule stays inside the standing volume throughout the change.
+    if (bWantCrouch) Capsule->SetCapsuleHalfHeight(HalfHeight);
+    SetActorLocation(Center);
+    if (!bWantCrouch) Capsule->SetCapsuleHalfHeight(HalfHeight);
+    bCrouched = bWantCrouch;
+    BaseEyeHeight = HalfHeight - EyeBelowTop;
+    Movement->MaxSpeed = bCrouched ? CrouchedSpeed : StandingSpeed;
+    Movement->Velocity = Movement->Velocity.GetClampedToMaxSize(Movement->MaxSpeed);
 }
 
 void ASnookerWalkPawn::Move(const FInputActionValue& Value)

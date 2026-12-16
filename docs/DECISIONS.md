@@ -51,6 +51,16 @@ the Pawn channel. Display meshes keep collision disabled and PhysicsCore retains
 all ball contacts. The [walk command](../UnrealProject/Content/Snooker/Maps/README.md#walk-around-the-table)
 preserves the lab's default overhead view and requires no map re-save.
 
+## Walking stance (INT-004, 2026-12-16)
+
+The walk pawn reads the existing `IA_Crouch` hold value when the interaction phase
+allows stance changes. It checks this before applying movement so a change in
+capsule height contributes no vertical velocity. Both poses keep the same feet
+position, 32 cm radius and eye point 12.5 cm below the capsule top. The standing
+capsule must fit before the pawn rises. Rechecking the held value each tick lets
+the player stand after clearing a low obstacle or regaining stance control.
+The camera uses the pawn's eye position, keeping it inside the capsule.
+
 ## Fault channel
 
 Faults are not `PhysicsEventKind` values. A physical failure latches `PhysicsRunState::Faulted` and is exposed through `PhysicsFault`, `GetFault()` and the standalone fault-package format.
