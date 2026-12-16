@@ -115,6 +115,29 @@ only during upper-body and cue checks. Straight arm segments and expanded
 rail boxes can conservatively reject some feasible poses. No query applies
 a transform, initiates a shot or changes the physics snapshot.
 
+## Cue aiming (INT-008, 2026-12-16)
+
+[USnookerCueAimComponent](../UnrealProject/Source/SnookerGame/Public/SnookerCueAimComponent.h)
+stores one centre-ball draft. `ShotInput.CueDirection` is the unit direction from
+butt to tip in the core's table frame. Convert this polar vector to UE by flipping
+Y, then apply only the table rotation. Convert the ball centre from metres to
+centimetres before applying the rigid table placement. The collision-free cylinder
+uses the profile length and tip diameter. Its positive Z end touches the ball.
+
+Call `BeginAim` with a DAT-006 asset, a snapshot ball and the table transform.
+The initial direction is table +X. Call `UpdateFromPlayer` once after local input
+processing with the player's INT-001 state machine. Aiming and PracticeStroke
+allow edits. Right-button mouse motion contributes 0.25 degrees per raw axis
+unit so camera smoothing cannot alter the aim. The right stick contributes
+90 degrees per second at full deflection.
+Positive X turns toward UE table +Y. Positive Y raises the butt, limited to
+0–89 degrees to retain a horizontal heading. These initial rates leave coarse
+and fine control to INT-009.
+
+`GetDraft` supplies read-only input for later shot preparation. The caller ends
+the preview with `EndAim` and starts another when the table or ball moves.
+This component owns no phase transitions, shot submission or simulation state.
+
 ## Fault channel
 
 Faults are not `PhysicsEventKind` values. A physical failure latches `PhysicsRunState::Faulted` and is exposed through `PhysicsFault`, `GetFault()` and the standalone fault-package format.

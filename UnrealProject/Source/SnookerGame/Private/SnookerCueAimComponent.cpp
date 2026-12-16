@@ -1,0 +1,112 @@
+#include "SnookerCueAimComponent.h"
+
+#include "CueProfileAsset.h"
+#include "Engine/StaticMesh.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerInput.h"
+#include "InputCoreTypes.h"
+#include "SnookerPlayerStateMachine.h"
+#include "SnookerTypeConversions.h"
+#include "UObject/ConstructorHelpers.h"
+
+USnookerCueAimComponent::USnookerCueAimComponent()
+{
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Shaft(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+    SetStaticMesh(Shaft.Object);
+    SetMobility(EComponentMobility::Movable);
+    SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    SetGenerateOverlapEvents(false);
+    SetCanEverAffectNavigation(false);
+    SetAbsolute(true, true, true);
+    SetVisibility(false);
+}
+
+bool USnookerCueAimComponent::BeginAim(const UCueProfileAsset& Asset, const Snooker::BallState& CueBall,
+    const FTransform& TableToWorld, FString& Error)
+{
+    using namespace SnookerUE::Conversions;
+    EndAim();
+    Snooker::CueProfile Profile;
+    if (!Asset.TryToCore(Profile, Error)) return false;
+
+    Snooker::ShotInput Shot;
+    Shot.CueProfileId = Profile.Id;
+    Shot.CueBallId = CueBall.Id;
+    std::string Reason;
+    if (!Shot.ValidateFor(Profile, CueBall, &Reason))
+    {
+        Error = UTF8_TO_TCHAR(Reason.c_str());
+        return false;
+    }
+
+    FVector LocalCenter;
+    if (!TableToWorld.IsValid() || !TableToWorld.GetScale3D().Equals(FVector::OneVector) ||
+        CorePositionToUE(CueBall.PositionMeters, LocalCenter) != EConversionResult::Success ||
+        !FMath::IsFinite(Profile.LengthMeters * 100.0))
+    {
+        Error = TEXT("Aim requires a rigid table transform and finite dimensions in cm");
+        return false;
+    }
+
+    TableRotation = TableToWorld.GetRotation();
+    BallCenter = TableToWorld.TransformPositionNoScale(LocalCenter);
+    RadiusCm = CueBall.RadiusMeters * 100.0;
+    LengthCm = Profile.LengthMeters * 100.0;
+    // Engine cylinder has 100 cm diameter and height.
+    const double Diameter = 2.0 * Profile.TipRadiusMeters;
+    SetWorldScale3D(FVector(Diameter, Diameter, Profile.LengthMeters));
+    Draft = MoveTemp(Shot);
+    PlaceCue();
+    SetVisibility(true);
+    return true;
+}
+
+void USnookerCueAimComponent::EndAim()
+{
+    Draft.Reset();
+    SetVisibility(false);
+}
+
+bool USnookerCueAimComponent::UpdateFromPlayer(const APlayerController& Player,
+    const FSnookerPlayerStateMachine& Interaction, double DeltaSeconds)
+{
+    using namespace SnookerUE::Conversions;
+    if (!Draft.IsSet() || !Player.IsLocalController() || !Player.PlayerInput ||
+        !EnumHasAnyFlags(Interaction.GetPermissions().Adjustments, ESnookerAdjustment::Aim) ||
+        !FMath::IsFinite(DeltaSeconds) || DeltaSeconds <= 0.0) return false;
+
+    FVector2D Mouse = FVector2D::ZeroVector;
+    // GetInputMouseDelta applies camera FOV and frame-dependent smoothing. Aim
+    // needs equal and opposite physical displacements to cancel at any frame rate.
+    if (Player.IsInputKeyDown(EKeys::RightMouseButton))
+    {
+        Mouse.X = Player.PlayerInput->GetRawKeyValue(EKeys::MouseX);
+        Mouse.Y = Player.PlayerInput->GetRawKeyValue(EKeys::MouseY);
+    }
+    FVector2D Stick;
+    Player.GetInputAnalogStickState(EControllerAnalogStick::CAS_RightStick, Stick.X, Stick.Y);
+
+    // Mouse samples are displacements. Stick deflection sets an angular velocity.
+    const FVector2D Degrees = Mouse * 0.25 + Stick * (90.0 * DeltaSeconds);
+    if (Degrees.ContainsNaN() || Degrees.IsZero()) return false;
+
+    FVector Local;
+    if (CorePolarVectorToUE(Draft->CueDirection, Local) != EConversionResult::Success) return false;
+    FRotator Angles = Local.Rotation();
+    Angles.Yaw = FRotator::NormalizeAxis(Angles.Yaw + Degrees.X);
+    // Raising the butt points the tip down. Keep a horizontal heading at the upper limit.
+    Angles.Pitch = FMath::Clamp(Angles.Pitch - Degrees.Y, -89.0, 0.0);
+    if (UEPolarVectorToCore(Angles.Vector(), Draft->CueDirection) != EConversionResult::Success) return false;
+    PlaceCue();
+    return true;
+}
+
+void USnookerCueAimComponent::PlaceCue()
+{
+    FVector Local;
+    const auto Result = SnookerUE::Conversions::CorePolarVectorToUE(Draft->CueDirection, Local);
+    check(Result == SnookerUE::Conversions::EConversionResult::Success);
+    const FVector Direction = TableRotation.RotateVector(Local);
+    SetWorldLocationAndRotation(BallCenter - Direction * (RadiusCm + LengthCm * 0.5),
+        FRotationMatrix::MakeFromZ(Direction).ToQuat());
+}

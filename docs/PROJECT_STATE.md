@@ -15,11 +15,11 @@ Updated: 2026-12-16. This card points to verified evidence and the next task. Th
 
 | Status | Tasks |
 |---|---:|
-| DONE | 92/121 |
+| DONE | 93/121 |
 | REVIEW | 1 |
 | IN_PROGRESS | 0 |
 | BLOCKED | 0 |
-| TODO | 28 |
+| TODO | 27 |
 
 Stage A has accepted FND-002 (project, Editor builds and module loading), FND-003 (real example resources) and FND-004 (clean clone, LFS and Plugin recovery). The clone passed Development, actual Editor loading, and standalone Debug and Release CTest 94/94 each. See the [FND-004 checkpoint](sessions/2026-11-30-fnd-004-checkpoint.md).
 
@@ -29,7 +29,9 @@ FND-007 is accepted: fresh-source core Debug/Release CTest passed 94/94 each; in
 
 ## Resume point
 
-The active checkpoint is [INT-007](sessions/2026-12-16-int-007-checkpoint.md). The [reachability query](DECISIONS.md#stance-reachability-int-007-2026-12-16) returns a feasible stance or a failure reason without moving the pawn. UE 5.8.4 Development and DebugGame each passed 12/12, standalone Debug and Release each passed 96/96. See the [INT-007 evidence](evidence/int007-20261216.md). Confirm the next task and acceptance with the user before implementation.
+The active checkpoint is [INT-008](sessions/2026-12-16-int-008-checkpoint.md). [Cue aiming](DECISIONS.md#cue-aiming-int-008-2026-12-16) uses the draft ShotInput direction to place the cue for mouse and gamepad input. UE 5.8.4 Development and DebugGame passed 6/6 each, standalone Debug and Release passed 96/96 each. See the [INT-008 evidence](evidence/int008-20261216.md). Confirm the next task and acceptance with the user before implementation.
+
+[INT-007](sessions/2026-12-16-int-007-checkpoint.md) provides the [reachability query](DECISIONS.md#stance-reachability-int-007-2026-12-16), which returns a feasible stance or a failure reason without moving the pawn. See the [INT-007 evidence](evidence/int007-20261216.md).
 
 [INT-006](sessions/2026-12-16-int-006-checkpoint.md) provides [walking candidates](DECISIONS.md#stance-candidates-int-006-2026-12-16) with feet positions and facing along the shot line. See the [INT-006 evidence](evidence/int006-20261216.md).
 

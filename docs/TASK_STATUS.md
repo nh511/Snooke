@@ -98,6 +98,7 @@ Unlisted tasks are TODO. A partial implementation is not DONE.
 | INT-005 | DONE | Walking camera locks onto the cue ball, object balls, pockets and straight cushions. Switching preserves the serialized physics snapshot. UE 5.8.4 Development and DebugGame each passed 8/8, standalone Debug and Release each passed 96/96. No remaining acceptance. See [evidence](evidence/int005-20261216.md) and [checkpoint](sessions/2026-12-16-int-005-checkpoint.md). |
 | INT-006 | DONE | Shot-line stance candidates face the shot and clear the table, balls and blocked routes. UE 5.8.4 Development and DebugGame each passed 10/10, standalone Debug and Release each passed 96/96. No remaining acceptance. See [evidence](evidence/int006-20261216.md) and [checkpoint](sessions/2026-12-16-int-006-checkpoint.md). |
 | INT-007 | DONE | Checks body, cue, arms and bridge hand on INT-006 candidates. Rejection returns a reason and no stance, preserving the pawn transform and physics snapshot. UE 5.8.4 Development and DebugGame each passed 12/12, standalone Debug and Release each passed 96/96. No remaining acceptance. See [evidence](evidence/int007-20261216.md) and [checkpoint](sessions/2026-12-16-int-007-checkpoint.md). |
+| INT-008 | DONE | Mouse and right-stick aim share ShotInput direction with the 3D cue. UE 5.8.4 Development and DebugGame each built and passed 6/6, standalone Debug and Release each passed 96/96. No remaining acceptance. See [evidence](evidence/int008-20261216.md) and [checkpoint](sessions/2026-12-16-int-008-checkpoint.md). |
 
 ## Execution Rules
 
