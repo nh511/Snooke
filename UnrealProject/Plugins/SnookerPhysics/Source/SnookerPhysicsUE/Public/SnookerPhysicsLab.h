@@ -5,6 +5,7 @@
 #include "GameFramework/GameModeBase.h"
 #include "SnookerPhysicsLab.generated.h"
 
+class UBoxComponent;
 class UMaterialInterface;
 class UStaticMesh;
 class UStaticMeshComponent;
@@ -20,6 +21,7 @@ class SNOOKERPHYSICSUE_API ASnookerPhysicsLab : public AActor
 
 public:
     ASnookerPhysicsLab();
+    const UBoxComponent* GetWalkBlocker() const { return WalkBlocker; }
     bool StartPreset(const FString& Name, FString& OutError);
     bool SetLabView(const FString& Name);
     bool SelectLabFrame(const FString& Argument);
@@ -51,6 +53,7 @@ private:
     FString EditorPreviewBundle;
 #endif
 
+    UPROPERTY(Transient) TObjectPtr<UBoxComponent> WalkBlocker;
     UPROPERTY() TObjectPtr<UStaticMesh> Cube;
     UPROPERTY() TObjectPtr<UStaticMesh> Cylinder;
     UPROPERTY() TObjectPtr<UStaticMesh> Sphere;

@@ -41,6 +41,16 @@ the raw axis value in UE 5.8.4. The hold actions track buttons separately so a p
 in mouse movement does not imply a release. The mapping supplies input intent only.
 The player state machine owns permissions. See the [bindings](../UnrealProject/Content/Snooker/Data/README.md).
 
+## Free walking (INT-003, 2026-12-16)
+
+The level lab has no walkable floor mesh. The player therefore uses a swept capsule
+on a horizontal plane with UE's `UFloatingPawnMovement` acceleration, braking and
+sliding. The interaction state machine gates movement each frame, including residual
+velocity. The lab builds a separate query-only box from the core table bounds for
+the Pawn channel. Display meshes keep collision disabled and PhysicsCore retains
+all ball contacts. The [walk command](../UnrealProject/Content/Snooker/Maps/README.md#walk-around-the-table)
+preserves the lab's default overhead view and requires no map re-save.
+
 ## Fault channel
 
 Faults are not `PhysicsEventKind` values. A physical failure latches `PhysicsRunState::Faulted` and is exposed through `PhysicsFault`, `GetFault()` and the standalone fault-package format.

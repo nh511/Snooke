@@ -4,6 +4,7 @@
 #include "SnookerTypeConversions.h"
 #include "SnookerUEDebug.h"
 #include "SnookerUELog.h"
+#include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -218,6 +219,21 @@ void ASnookerPhysicsLab::BeginPlay()
     }
     Physics = Subsystem;
     BuildTable(Geometry);
+
+    // Cloth is at local Z=0. Only the walking capsule queries this volume.
+    const FVector A = TablePosition({Geometry.Table.Min.X, Geometry.Table.Min.Y, 0});
+    const FVector B = TablePosition({Geometry.Table.Max.X, Geometry.Table.Max.Y, 0});
+    WalkBlocker = NewObject<UBoxComponent>(this, TEXT("TableWalkBlocker"), RF_Transient);
+    WalkBlocker->SetupAttachment(RootComponent);
+    WalkBlocker->InitBoxExtent((B - A).GetAbs() * 0.5 + FVector(0, 0, 45));
+    WalkBlocker->SetRelativeLocation((A + B) * 0.5 - FVector(0, 0, 40));
+    WalkBlocker->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+    WalkBlocker->SetCollisionResponseToAllChannels(ECR_Ignore);
+    WalkBlocker->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+    WalkBlocker->SetGenerateOverlapEvents(false);
+    WalkBlocker->SetCanEverAffectNavigation(false);
+    WalkBlocker->RegisterComponent();
+
     if (!StartPreset(TEXT("single-ball"), Error))
         UE_LOG(LogSnookerValidation, Error, TEXT("Cannot start the default lab preset: %s"), *Error);
 }

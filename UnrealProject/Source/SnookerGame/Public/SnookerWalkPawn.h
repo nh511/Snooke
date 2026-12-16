@@ -1,0 +1,48 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/FloatingPawnMovement.h"
+#include "GameFramework/Pawn.h"
+#include "SnookerPlayerStateMachine.h"
+#include "SnookerWalkPawn.generated.h"
+
+class UInputAction;
+struct FInputActionValue;
+
+/** A swept, planar walk on the flat floor around the table. */
+UCLASS()
+class SNOOKERGAME_API USnookerWalkMovement : public UFloatingPawnMovement
+{
+    GENERATED_BODY()
+
+public:
+    USnookerWalkMovement();
+
+protected:
+    virtual void ApplyControlInputToVelocity(float DeltaTime) override;
+};
+
+UCLASS()
+class SNOOKERGAME_API ASnookerWalkPawn : public APawn
+{
+    GENERATED_BODY()
+
+public:
+    ASnookerWalkPawn();
+    virtual UPawnMovementComponent* GetMovementComponent() const override { return Movement; }
+    FSnookerPlayerStateMachine& GetInteraction() { return Interaction; }
+    static void ToggleLabWalk(UWorld* World);
+
+protected:
+    virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
+
+private:
+    void Move(const FInputActionValue& Value);
+    void Look(const FInputActionValue& Value);
+
+    FSnookerPlayerStateMachine Interaction;
+    TWeakObjectPtr<AActor> PreviousView;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<USnookerWalkMovement> Movement;
+    UPROPERTY() TObjectPtr<UInputAction> MoveAction;
+    UPROPERTY() TObjectPtr<UInputAction> LookAction;
+};

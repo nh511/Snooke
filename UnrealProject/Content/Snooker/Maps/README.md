@@ -13,6 +13,12 @@ Open `/Game/Snooker/Maps/Map_PhysicsLab` in the UE5.8.4 Editor and select **Play
 
 The map stores the bundle, initial snapshots and shot inputs generated for the standalone lab. See the [map authoring script](../../../../tools/ue/create_physics_lab.py) and [verification evidence](../../../../docs/evidence/val001-20261210.md).
 
+### Walk around the table
+
+In Development or DebugGame, start Play in `Map_PhysicsLab` and enter `Snooker.Lab.Walk` in the console. Close the console and focus the game viewport. You start one metre from the short rail. Use the mouse to look around and **W A S D** to walk relative to the direction you face. Looking up or down keeps your feet on the same level. Hold two keys to move diagonally or slide along a rail. Enter `Snooker.Lab.Walk` again to restore the overhead camera.
+
+Walking uses a 32 cm radius capsule on a flat plane. The lab supplies a player blocker that matches the table footprint. Other obstacles must have collision enabled for queries and block the Pawn channel. The lab has no outer walls. The walking controls do not change the running shot.
+
 ### Inspect a shot
 
 In Development or DebugGame, run `Snooker.Lab.Preset ball-collision` and let the balls settle. Enter `Snooker.Lab.View timeline` to see the frame range. Use `Snooker.Lab.Frame 10` to inspect sample 10, or choose another index within that range. Switch views to examine the same instant from different angles.

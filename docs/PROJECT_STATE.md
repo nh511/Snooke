@@ -1,6 +1,6 @@
 # Snooker Project State
 
-Updated: 2026-12-11. This card points to verified evidence and the next task. The main table in [TASK_STATUS.md](TASK_STATUS.md) owns task status, and [EXECUTABLE_TASKS.md](EXECUTABLE_TASKS.md) owns acceptance criteria.
+Updated: 2026-12-16. This card points to verified evidence and the next task. The main table in [TASK_STATUS.md](TASK_STATUS.md) owns task status, and [EXECUTABLE_TASKS.md](EXECUTABLE_TASKS.md) owns acceptance criteria.
 
 ## Repository and environment
 
@@ -15,11 +15,11 @@ Updated: 2026-12-11. This card points to verified evidence and the next task. Th
 
 | Status | Tasks |
 |---|---:|
-| DONE | 87/121 |
+| DONE | 88/121 |
 | REVIEW | 1 |
 | IN_PROGRESS | 0 |
 | BLOCKED | 0 |
-| TODO | 33 |
+| TODO | 32 |
 
 Stage A has accepted FND-002 (project, Editor builds and module loading), FND-003 (real example resources) and FND-004 (clean clone, LFS and Plugin recovery). The clone passed Development, actual Editor loading, and standalone Debug and Release CTest 94/94 each. See the [FND-004 checkpoint](sessions/2026-11-30-fnd-004-checkpoint.md).
 
@@ -29,7 +29,9 @@ FND-007 is accepted: fresh-source core Debug/Release CTest passed 94/94 each; in
 
 ## Resume point
 
-The active checkpoint is [INT-002](sessions/2026-12-11-int-002-checkpoint.md). Local players automatically load the [keyboard and mouse mappings](../UnrealProject/Content/Snooker/Data/README.md). UE5.8.4 Development and DebugGame each passed 10/10 Editor tests, including eight independent PIE action tests. Standalone Debug and Release each passed 96/96. See the [INT-002 evidence](evidence/int002-20261211.md). Confirm the next task with the user before implementation.
+The active checkpoint is [INT-003](sessions/2026-12-16-int-003-checkpoint.md). Use [Snooker.Lab.Walk](../UnrealProject/Content/Snooker/Maps/README.md#walk-around-the-table) in Map_PhysicsLab to walk around the table. UE5.8.4 Development and DebugGame each passed 4/4 Editor tests. Standalone Debug and Release each passed 96/96. See the [INT-003 evidence](evidence/int003-20261216.md). Confirm the next task with the user before implementation.
+
+[INT-002](sessions/2026-12-11-int-002-checkpoint.md) loads the [keyboard and mouse mappings](../UnrealProject/Content/Snooker/Data/README.md) for local players. UE5.8.4 Development and DebugGame each passed 10/10 Editor tests, including eight independent PIE action tests. See the [INT-002 evidence](evidence/int002-20261211.md).
 
 [INT-001](sessions/2026-12-11-int-001-checkpoint.md) provides the nine-phase player interaction state machine and permission checks. See the [INT-001 evidence](evidence/int001-20261211.md).
 
