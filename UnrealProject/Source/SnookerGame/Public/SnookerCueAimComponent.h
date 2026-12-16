@@ -2,12 +2,23 @@
 
 #include "CoreMinimal.h"
 #include "Components/StaticMeshComponent.h"
+#include <Snooker/Physics/PhysicsSnapshot.h>
+#include <Snooker/Rules/MatchState.h>
 #include <Snooker/Shot/ShotInput.h>
 #include "SnookerCueAimComponent.generated.h"
 
 class APlayerController;
 class FSnookerPlayerStateMachine;
 class UCueProfileAsset;
+
+/** Inputs captured by value for the accepted shot, independent of subsequent simulation. */
+struct FSnookerCommittedShot
+{
+    uint64 ShotId;
+    Snooker::ShotInput Input;
+    Snooker::PhysicsSnapshot Before;
+    Snooker::MatchState MatchBefore;
+};
 
 enum class ESnookerPullbackState : uint8 { Idle, Held, Released };
 
@@ -63,8 +74,13 @@ public:
     ESnookerStrikeStatus GetStrikeStatus() const;
     // Preview only. An unreachable selection stays visible so a previous valid point cannot be fired.
     const Snooker::ShotInput* GetDraft() const { return Draft.IsSet() ? &Draft.GetValue() : nullptr; }
-    // Only a valid practice release may enter CommitShot. The caller owns service submission.
-    TOptional<Snooker::ShotInput> TryReleaseShot(FSnookerPlayerStateMachine& Interaction) const;
+    // Low-level validation and transition only. Use TryCommitShot for gameplay.
+    TOptional<Snooker::ShotInput> TryReleaseShot(FSnookerPlayerStateMachine& Interaction, uint64 ShotId = 0) const;
+    // Call instead of TryReleaseShot after sampling. Opening is required only before the
+    // world's first shot. A rejected service call stays locked in CommitShot.
+    TOptional<FSnookerCommittedShot> TryCommitShot(FSnookerPlayerStateMachine& Interaction,
+        uint64 ShotId, const Snooker::MatchState& Match, FString& Error,
+        const Snooker::PhysicsSnapshot* Opening = nullptr) const;
 
 private:
     void PlaceCue();

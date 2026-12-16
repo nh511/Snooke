@@ -1,6 +1,6 @@
 # Snooker Project State
 
-Updated: 2026-12-16. This card points to verified evidence and the next task. The main table in [TASK_STATUS.md](TASK_STATUS.md) owns task status, and [EXECUTABLE_TASKS.md](EXECUTABLE_TASKS.md) owns acceptance criteria.
+Updated: 2026-12-17. This card points to verified evidence and the next task. The main table in [TASK_STATUS.md](TASK_STATUS.md) owns task status, and [EXECUTABLE_TASKS.md](EXECUTABLE_TASKS.md) owns acceptance criteria.
 
 ## Repository and environment
 
@@ -15,11 +15,11 @@ Updated: 2026-12-16. This card points to verified evidence and the next task. Th
 
 | Status | Tasks |
 |---|---:|
-| DONE | 99/121 |
+| DONE | 100/121 |
 | REVIEW | 1 |
 | IN_PROGRESS | 0 |
 | BLOCKED | 0 |
-| TODO | 21 |
+| TODO | 20 |
 
 Stage A has accepted FND-002 (project, Editor builds and module loading), FND-003 (real example resources) and FND-004 (clean clone, LFS and Plugin recovery). The clone passed Development, actual Editor loading, and standalone Debug and Release CTest 94/94 each. See the [FND-004 checkpoint](sessions/2026-11-30-fnd-004-checkpoint.md).
 
@@ -29,7 +29,9 @@ FND-007 is accepted: fresh-source core Debug/Release CTest passed 94/94 each; in
 
 ## Resume point
 
-The active checkpoint is [INT-014](sessions/2026-12-16-int-014-checkpoint.md). [Forward stroke sampling](DECISIONS.md#forward-stroke-sampling-int-014-2026-12-16) records effective speed and release time. With equal pullback, doubling the sampled speed doubled the uncapped impulse. Both UE 5.8.4 Editor configurations passed 17/17 and standalone Debug and Release passed 96/96 each. See the [INT-014 evidence](evidence/int014-20261216.md). Confirm the next task before starting INT-015 service submission.
+The active checkpoint is [INT-015](sessions/2026-12-16-int-015-checkpoint.md). [Shot submission](DECISIONS.md#shot-submission-int-015-2026-12-16) captures the pre-shot state and sends one released input to the world service. Both Editor configurations passed 20/20. All 96 standalone cases passed in each configuration after one Debug timeout retry. See the [INT-015 evidence](evidence/int015-20261216.md). Confirm the next scope before starting INT-016 recovery.
+
+[INT-014](sessions/2026-12-16-int-014-checkpoint.md) provides [forward stroke sampling](DECISIONS.md#forward-stroke-sampling-int-014-2026-12-16) for effective speed and release time. With equal pullback, doubling the sampled speed doubled the uncapped impulse. See the [INT-014 evidence](evidence/int014-20261216.md).
 
 [INT-013](sessions/2026-12-16-int-013-checkpoint.md) provides [pullback input](DECISIONS.md#pullback-input-int-013-2026-12-16) that maps mouse drag and trigger travel to the active cue's limit and blocks early release. See the [INT-013 evidence](evidence/int013-20261216.md).
 

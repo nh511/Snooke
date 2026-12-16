@@ -37,6 +37,8 @@ public:
     // Transactional replacement: no injected backend and no mutation on invalid config.
     // Configuration is native-only and requires an explicit successful BeginShot.
     bool TryConfigureService(const Snooker::PhysicsBundle& Bundle, FString& OutError);
+    // A configured service has no live table until its first successful BeginShot.
+    bool HasInitializedShot() const { check(IsInGameThread()); return bShotInitialized; }
 
     // Failure leaves all output arguments except OutError untouched.
     // COR-008 owns UE type conversion; these APIs use the original core protocol.

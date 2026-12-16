@@ -234,9 +234,9 @@ Mouse takes priority while held. A stationary mouse remains held.
 are up it becomes `Released` and retains the last held distance, including
 any reduction as the trigger eased back. A new drag starts from zero.
 Cancellation clears the input when sampled outside practice, and `EndAim`
-discards it. Read the state after sampling and call `TryReleaseShot` explicitly
-to validate a released draft and enter `CommitShot`. Input sampling alone
-never advances the player state or calls the physics service.
+discards it. After sampling, the [submission entry point](#shot-submission-int-015-2026-12-16)
+calls `TryReleaseShot` to validate the draft and enter `CommitShot`. Input
+sampling alone never advances the player state or calls the physics service.
 
 ## Forward stroke sampling (INT-014, 2026-12-16)
 
@@ -261,6 +261,29 @@ reduces the contribution of a brief peak. This leaves the serialized input
 layout and core impulse calculation unchanged. The Editor test calls the
 exported core solver on a private ball copy. Service submission belongs
 to INT-015.
+
+## Shot submission (INT-015, 2026-12-16)
+
+After sampling a release, call
+[`TryCommitShot(State, ShotId, Match, Error, Opening)`](../UnrealProject/Source/SnookerGame/Public/SnookerCueAimComponent.h)
+once on the player's aim component. Pass the same interaction state used for
+sampling. The method runs `TryReleaseShot` internally. Calling it separately
+would consume the only legal release transition.
+
+In `CommitShot`, capture the validated input, shot ID and read-only match
+state by value. A newly configured world requires a `BeforeShot` opening
+snapshot from the caller. Once initialized, the world service supplies
+the complete `AfterShot` snapshot. As in `ContinueFrame`, set only the
+copy's phase to `BeforeShot`, retaining the clock, event cursor, balls
+and pocket states. Never fall back to the opening while a shot is running.
+
+The world subsystem owns `ISnookerPhysicsService::BeginShot`. Its synchronous
+event callbacks run while the release transition is already consumed.
+Acceptance returns the captured inputs to the caller and moves the player
+to `Simulating`. A preparation or service error after release returns no
+shot and leaves the player in `CommitShot` with the error for the caller.
+Repeated calls cannot resubmit. Recovery and rule evaluation remain outside
+this entry point.
 
 ## Fault channel
 

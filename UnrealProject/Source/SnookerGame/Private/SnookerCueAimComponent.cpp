@@ -2,10 +2,12 @@
 
 #include "CueProfileAsset.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerInput.h"
 #include "InputCoreTypes.h"
 #include "SnookerPlayerStateMachine.h"
+#include "SnookerPhysicsSubsystem.h"
 #include "SnookerTypeConversions.h"
 #include "UObject/ConstructorHelpers.h"
 #include <cmath>
@@ -273,14 +275,60 @@ ESnookerStrikeStatus USnookerCueAimComponent::GetStrikeStatus() const
     return Limit > 0 && Distance >= WarningFraction * Limit ? EStatus::MiscueRisk : EStatus::Reachable;
 }
 
-TOptional<Snooker::ShotInput> USnookerCueAimComponent::TryReleaseShot(FSnookerPlayerStateMachine& Interaction) const
+TOptional<Snooker::ShotInput> USnookerCueAimComponent::TryReleaseShot(FSnookerPlayerStateMachine& Interaction,
+    uint64 ShotId) const
 {
     constexpr auto Release = ESnookerPlayerAction::ReleaseShot;
     if (PullbackState != ESnookerPullbackState::Released || !Interaction.CanAct(Release) ||
         !Draft.IsSet() || !Draft->ValidateFor(ActiveCue, ActiveBall))
         return {};
-    if (!Interaction.TryAction(Release)) return {};
+    if (!Interaction.TryAction(Release, ShotId)) return {};
     return Draft;
+}
+
+TOptional<FSnookerCommittedShot> USnookerCueAimComponent::TryCommitShot(FSnookerPlayerStateMachine& Interaction,
+    uint64 ShotId, const Snooker::MatchState& Match, FString& Error, const Snooker::PhysicsSnapshot* Opening) const
+{
+    // Consume the release edge before taking a snapshot or entering synchronous service callbacks.
+    auto Input = TryReleaseShot(Interaction, ShotId);
+    if (!Input.IsSet() || !Interaction.GetPermissions().bCanSubmitShot)
+    {
+        Error = TEXT("A valid released practice stroke is required.");
+        return {};
+    }
+
+    UWorld* World = GetWorld();
+    auto* Physics = World ? World->GetSubsystem<USnookerPhysicsSubsystem>() : nullptr;
+    if (!Physics || Physics->GetAvailability() != ESnookerPhysicsAvailability::Ready)
+    {
+        Error = TEXT("The world physics service is unavailable.");
+        return {};
+    }
+
+    FSnookerCommittedShot Shot{ShotId, MoveTemp(Input.GetValue()), {}, Match};
+    if (Physics->HasInitializedShot())
+    {
+        if (!Physics->TryGetSnapshot(Shot.Before, Error)) return {};
+        if (Shot.Before.Phase != Snooker::ESnapshotPhase::AfterShot)
+        {
+            Error = TEXT("The current shot has not finished.");
+            return {};
+        }
+        Shot.Before.Phase = Snooker::ESnapshotPhase::BeforeShot;
+    }
+    else
+    {
+        if (!Opening || Opening->Phase != Snooker::ESnapshotPhase::BeforeShot)
+        {
+            Error = TEXT("The first shot requires an opening table.");
+            return {};
+        }
+        Shot.Before = *Opening;
+    }
+
+    if (!Physics->TryBeginShot(Shot.Before, Shot.Input, Error)) return {};
+    verify(Interaction.NotifyShotAccepted(ShotId));
+    return Shot;
 }
 
 void USnookerCueAimComponent::PlaceCue()

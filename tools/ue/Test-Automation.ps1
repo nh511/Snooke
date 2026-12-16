@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory=$true)][string]$EngineRoot,
     [Parameter(Mandatory=$true)][string]$Evidence,
-    [ValidateSet('FND007', 'COR007', 'COR008', 'COR009', 'COR010', 'DAT001', 'DAT002', 'DAT003', 'DAT004', 'DAT005', 'DAT006', 'VAL001', 'VAL002', 'INT001', 'INT002', 'INT003', 'INT004', 'INT005', 'INT006', 'INT007', 'INT008', 'INT009', 'INT010', 'INT011', 'INT012', 'INT013', 'INT014')][string]$Suite = 'FND007',
+    [ValidateSet('FND007', 'COR007', 'COR008', 'COR009', 'COR010', 'DAT001', 'DAT002', 'DAT003', 'DAT004', 'DAT005', 'DAT006', 'VAL001', 'VAL002', 'INT001', 'INT002', 'INT003', 'INT004', 'INT005', 'INT006', 'INT007', 'INT008', 'INT009', 'INT010', 'INT011', 'INT012', 'INT013', 'INT014', 'INT015')][string]$Suite = 'FND007',
     [string]$CoreBinary,
     [ValidateSet('Debug', 'Release')][string]$CoreConfiguration = 'Release',
     [ValidateSet('Development', 'DebugGame')][string]$Configuration = 'Development',
@@ -77,37 +77,42 @@ if ($Suite -eq 'VAL002') {
     $filter += '+Snooker.Validation.Trajectory.'
     $expected += 'Snooker.Validation.Trajectory.Views'
 }
-if ($Suite -in @('INT001', 'INT008', 'INT009', 'INT010', 'INT011', 'INT012', 'INT013', 'INT014')) {
+if ($Suite -in @('INT001', 'INT008', 'INT009', 'INT010', 'INT011', 'INT012', 'INT013', 'INT014', 'INT015')) {
     $filter = 'Snooker.Foundation.FND007.ModuleLoading+Snooker.Interaction.INT001.'
     $expected = @('Snooker.Foundation.FND007.ModuleLoading', 'Snooker.Interaction.INT001.TransitionMatrix',
         'Snooker.Interaction.INT001.CancelRecovery', 'Snooker.Interaction.INT001.Permissions')
-    if ($Suite -in @('INT008', 'INT009', 'INT010', 'INT011', 'INT012', 'INT013', 'INT014')) {
+    if ($Suite -in @('INT008', 'INT009', 'INT010', 'INT011', 'INT012', 'INT013', 'INT014', 'INT015')) {
         $filter += '+Snooker.Interaction.INT008.'
         $expected += @('Snooker.Interaction.INT008.Mouse', 'Snooker.Interaction.INT008.Gamepad')
     }
-    if ($Suite -in @('INT009', 'INT010', 'INT011', 'INT012', 'INT013', 'INT014')) {
+    if ($Suite -in @('INT009', 'INT010', 'INT011', 'INT012', 'INT013', 'INT014', 'INT015')) {
         $filter += '+Snooker.Interaction.INT009.'
         $expected += @('Snooker.Interaction.INT009.Mouse', 'Snooker.Interaction.INT009.Gamepad')
     }
-    if ($Suite -in @('INT010', 'INT011', 'INT012', 'INT013', 'INT014')) {
+    if ($Suite -in @('INT010', 'INT011', 'INT012', 'INT013', 'INT014', 'INT015')) {
         $filter += '+Snooker.Interaction.INT010.'
         $expected += 'Snooker.Interaction.INT010.StrikePoint'
     }
-    if ($Suite -in @('INT011', 'INT012', 'INT013', 'INT014')) {
+    if ($Suite -in @('INT011', 'INT012', 'INT013', 'INT014', 'INT015')) {
         $filter += '+Snooker.Interaction.INT011.'
         $expected += @('Snooker.Interaction.INT011.Profiles', 'Snooker.Interaction.INT011.Reach')
     }
-    if ($Suite -in @('INT012', 'INT013', 'INT014')) {
+    if ($Suite -in @('INT012', 'INT013', 'INT014', 'INT015')) {
         $filter += '+Snooker.Interaction.INT012.'
         $expected += @('Snooker.Interaction.INT012.Axis', 'Snooker.Interaction.INT012.Isolation')
     }
-    if ($Suite -in @('INT013', 'INT014')) {
+    if ($Suite -in @('INT013', 'INT014', 'INT015')) {
         $filter += '+Snooker.Interaction.INT013.'
         $expected += @('Snooker.Interaction.INT013.Mouse', 'Snooker.Interaction.INT013.Gamepad')
     }
-    if ($Suite -eq 'INT014') {
+    if ($Suite -in @('INT014', 'INT015')) {
         $filter += '+Snooker.Interaction.INT014.'
         $expected += @('Snooker.Interaction.INT014.Impulse', 'Snooker.Interaction.INT014.Sampling')
+    }
+    if ($Suite -eq 'INT015') {
+        $filter += '+Snooker.Interaction.INT015.'
+        $expected += @('Snooker.Interaction.INT015.Mouse', 'Snooker.Interaction.INT015.Gamepad',
+            'Snooker.Interaction.INT015.Rejected')
     }
 }
 if ($Suite -eq 'INT002') {
@@ -200,7 +205,7 @@ try {
     $arguments = @($project, '-Unattended', '-NullRHI', '-NoSound', '-NoSplash', '-Culture=en',
         '-NoLogTimes', '-DDC=Cold', "-AbsLog=$log", "-ReportExportPath=$report",
         "-ExecCmds=Automation RunTests $filter,Automation Quit")
-    if ($Suite -in @('INT008', 'INT009', 'INT010', 'INT011', 'INT012', 'INT013', 'INT014')) {
+    if ($Suite -in @('INT008', 'INT009', 'INT010', 'INT011', 'INT012', 'INT013', 'INT014', 'INT015')) {
         # The Editor Home panel polls the internet during PIE. Keep the offline
         # input suite independent of that request without filtering any warnings.
         $arguments += '-ini:Engine:[ConsoleVariables]:HomeScreen.EnableHomeScreen=0'
@@ -264,7 +269,7 @@ try {
     if ($Configuration -eq 'DebugGame' -and -not (Select-String -LiteralPath $log -SimpleMatch 'UnrealEditor-SnookerPhysicsUE-Win64-DebugGame.dll')) {
         throw 'Automation did not load the actual DebugGame plugin binary'
     }
-    if ($Suite -in @('INT001', 'INT002', 'INT003', 'INT004', 'INT005', 'INT006', 'INT007', 'INT008', 'INT009', 'INT010', 'INT011', 'INT012', 'INT013', 'INT014')) {
+    if ($Suite -in @('INT001', 'INT002', 'INT003', 'INT004', 'INT005', 'INT006', 'INT007', 'INT008', 'INT009', 'INT010', 'INT011', 'INT012', 'INT013', 'INT014', 'INT015')) {
         if ($result.succeededWithWarnings -ne 0 -or @($result.tests | Where-Object { $_.warnings -ne 0 }).Count) {
             throw "$Suite Automation must pass without warnings"
         }
