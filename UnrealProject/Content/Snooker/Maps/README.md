@@ -21,6 +21,20 @@ Hold **C** to crouch. Your eye level drops from 162.5 cm to 107.5 cm above the f
 
 Walking uses a 32 cm radius capsule on a flat plane. The lab supplies a player blocker that matches the table footprint. Other obstacles must have collision enabled for queries and block the Pawn channel. The lab has no outer walls. The walking controls do not change the running shot.
 
+### Lock the walking camera
+
+In Development or DebugGame, run `Snooker.Lab.Preset ball-collision` to show both balls. Enter [walk mode](#walk-around-the-table), close the console and use the number row.
+
+| Key | Target |
+|---|---|
+| **1** | Cue ball |
+| **2** | Visible object ball |
+| **3** | Pocket center |
+| **4** | Center of a straight cushion face |
+| **Q** | Release the target and resume mouse look |
+
+Press the same number again to cycle through that group. While locked, the camera follows the displayed target as you walk or crouch. Selecting an empty group keeps the current view. A ball lock ends when the ball is potted or a new preset replaces it. Choosing a target neither pauses nor restarts the shot.
+
 ### Inspect a shot
 
 In Development or DebugGame, run `Snooker.Lab.Preset ball-collision` and let the balls settle. Enter `Snooker.Lab.View timeline` to see the frame range. Use `Snooker.Lab.Frame 10` to inspect sample 10, or choose another index within that range. Switch views to examine the same instant from different angles.

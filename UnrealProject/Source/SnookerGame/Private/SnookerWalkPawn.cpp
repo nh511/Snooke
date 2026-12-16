@@ -1,5 +1,7 @@
 #include "SnookerWalkPawn.h"
+#include "SnookerObservationComponent.h"
 #include "SnookerPhysicsLab.h"
+#include "Camera/CameraTypes.h"
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/World.h"
@@ -57,10 +59,13 @@ ASnookerWalkPawn::ASnookerWalkPawn()
 
     Movement = CreateDefaultSubobject<USnookerWalkMovement>(TEXT("WalkMovement"));
     Movement->SetUpdatedComponent(Capsule);
+    Observation = CreateDefaultSubobject<USnookerObservationComponent>(TEXT("Observation"));
 
     static ConstructorHelpers::FObjectFinder<UInputAction> MoveAsset(TEXT("/Game/Snooker/Data/Input/IA_Move.IA_Move"));
     static ConstructorHelpers::FObjectFinder<UInputAction> LookAsset(TEXT("/Game/Snooker/Data/Input/IA_Look.IA_Look"));
     static ConstructorHelpers::FObjectFinder<UInputAction> CrouchAsset(TEXT("/Game/Snooker/Data/Input/IA_Crouch.IA_Crouch"));
+    static ConstructorHelpers::FObjectFinder<UInputAction> CancelAsset(TEXT("/Game/Snooker/Data/Input/IA_Cancel.IA_Cancel"));
+    CancelAction = CancelAsset.Object;
     MoveAction = MoveAsset.Object;
     LookAction = LookAsset.Object;
     CrouchAction = CrouchAsset.Object;
@@ -73,6 +78,27 @@ void ASnookerWalkPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
     Input->BindAction(MoveAction, ETriggerEvent::Triggered, this, &ASnookerWalkPawn::Move);
     Input->BindAction(LookAction, ETriggerEvent::Triggered, this, &ASnookerWalkPawn::Look);
     Input->BindActionValue(CrouchAction);
+    Input->BindAction(CancelAction, ETriggerEvent::Started, Observation.Get(), &USnookerObservationComponent::Cancel);
+#if !UE_BUILD_SHIPPING && !UE_BUILD_TEST
+    for (const FKey& Key : {EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four})
+        Input->BindDebugKey(Key, IE_Pressed, this, &ASnookerWalkPawn::Observe, false);
+#endif
+}
+
+void ASnookerWalkPawn::Observe(FKey Key, FInputActionValue)
+{
+    if (Key == EKeys::One) Observation->SelectNext(TEXT("LabCueBall"));
+    else if (Key == EKeys::Two) Observation->SelectNext(TEXT("LabObjectBall"));
+    else if (Key == EKeys::Three) Observation->SelectNext(TEXT("LabPocket"));
+    else if (Key == EKeys::Four) Observation->SelectNext(TEXT("LabCushion"));
+}
+
+void ASnookerWalkPawn::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
+{
+    Super::CalcCamera(DeltaTime, OutResult);
+    // Resolve after movement and stance changes. Keep walking and unlocked look on this heading.
+    if (Controller && Observation->UpdateView(OutResult.Location, OutResult.Rotation))
+        Controller->SetControlRotation(OutResult.Rotation);
 }
 
 void ASnookerWalkPawn::UpdateStance()
@@ -112,7 +138,7 @@ void ASnookerWalkPawn::Move(const FInputActionValue& Value)
 void ASnookerWalkPawn::Look(const FInputActionValue& Value)
 {
     const auto& Permissions = Interaction.GetPermissions();
-    if (Permissions.Camera != ESnookerControl::Player ||
+    if (Observation->HasTarget() || Permissions.Camera != ESnookerControl::Player ||
         !EnumHasAnyFlags(Permissions.Adjustments, ESnookerAdjustment::Look)) return;
     const FVector2D Axis = Value.Get<FVector2D>();
     AddControllerYawInput(Axis.X);
@@ -148,6 +174,7 @@ void ASnookerWalkPawn::ToggleLabWalk(UWorld* World)
     auto* Walker = World->SpawnActor<ASnookerWalkPawn>(Start, Table->GetComponentRotation(), Spawn);
     if (!Walker) return;
     Walker->PreviousView = PC->GetViewTarget();
+    Walker->Observation->SetLab(*Lab);
     PC->Possess(Walker);
     if (PC->GetPawn() != Walker)
     {

@@ -7,6 +7,7 @@
 #include "SnookerWalkPawn.generated.h"
 
 class UInputAction;
+class USnookerObservationComponent;
 struct FInputActionValue;
 
 /** A swept, planar walk on the flat floor around the table. */
@@ -29,6 +30,7 @@ class SNOOKERGAME_API ASnookerWalkPawn : public APawn
 
 public:
     ASnookerWalkPawn();
+    virtual void CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult) override;
     virtual UPawnMovementComponent* GetMovementComponent() const override { return Movement; }
     FSnookerPlayerStateMachine& GetInteraction() { return Interaction; }
     bool IsCrouched() const { return bCrouched; }
@@ -41,11 +43,14 @@ protected:
 private:
     void Move(const FInputActionValue& Value);
     void Look(const FInputActionValue& Value);
+    void Observe(FKey Key, FInputActionValue Value);
 
     FSnookerPlayerStateMachine Interaction;
     bool bCrouched = false;
     TWeakObjectPtr<AActor> PreviousView;
     UPROPERTY(VisibleAnywhere) TObjectPtr<USnookerWalkMovement> Movement;
+    UPROPERTY(VisibleAnywhere) TObjectPtr<USnookerObservationComponent> Observation;
+    UPROPERTY() TObjectPtr<UInputAction> CancelAction;
     UPROPERTY() TObjectPtr<UInputAction> MoveAction;
     UPROPERTY() TObjectPtr<UInputAction> LookAction;
     UPROPERTY() TObjectPtr<UInputAction> CrouchAction;

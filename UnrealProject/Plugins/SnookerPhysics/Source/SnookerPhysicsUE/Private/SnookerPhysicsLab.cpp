@@ -154,8 +154,9 @@ void ASnookerPhysicsLab::BuildTable(const Snooker::TableGeometry& Geometry)
         FVector Center = (Start + End) * 0.5 - Normal * (Width * 0.5);
         const double Height = Center.Z;
         Center.Z = Height * 0.5;
-        AddShape(Cube, TEXT("LabRail"), FLinearColor(0.015f, 0.12f, 0.06f),
+        auto* Rail = AddShape(Cube, TEXT("LabRail"), FLinearColor(0.015f, 0.12f, 0.06f),
             Center, FVector((End - Start).Size(), Width, Height), (End - Start).Rotation());
+        if (Segment.Feature == Snooker::TableFeature::CushionFace) Rail->ComponentTags.Add(TEXT("LabCushion"));
     }
     for (const auto& Pocket : Geometry.Pockets)
     {
@@ -316,6 +317,7 @@ void ASnookerPhysicsLab::ShowSnapshot(const Snooker::PhysicsSnapshot& Snapshot)
         {
             const FLinearColor Color = Ball.Id == 1 ? FLinearColor(0.91f, 0.88f, 0.76f) : FLinearColor(0.70f, 0.035f, 0.035f);
             Mesh = AddShape(Sphere, TEXT("LabBall"), Color, Position, FVector(Ball.RadiusMeters * 200.0));
+            Mesh->ComponentTags.Add(Ball.Id == 1 ? TEXT("LabCueBall") : TEXT("LabObjectBall"));
             Mesh->ComponentTags.Add(FName(*FString::Printf(TEXT("Ball%u"), Ball.Id)));
         }
         Mesh->SetRelativeLocation(Position);

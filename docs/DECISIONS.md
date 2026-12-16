@@ -61,6 +61,16 @@ capsule must fit before the pawn rises. Rechecking the held value each tick lets
 the player stand after clearing a low obstacle or regaining stance control.
 The camera uses the pawn's eye position, keeping it inside the capsule.
 
+## Observation targets (INT-005, 2026-12-16)
+
+The walking camera follows a weak reference to a visible lab mesh. It reads the
+displayed world position after movement and stance changes, including when the
+lab shows a recorded frame. The lab distinguishes straight cushions from pocket
+transitions and identifies the cue ball using the same ID as its display color.
+Only a valid selection enters Observe. Losing the mesh releases the lock without
+advancing another interaction phase. Target selection and tracking need no access
+to the physics service. See the [lab controls](../UnrealProject/Content/Snooker/Maps/README.md#lock-the-walking-camera).
+
 ## Fault channel
 
 Faults are not `PhysicsEventKind` values. A physical failure latches `PhysicsRunState::Faulted` and is exposed through `PhysicsFault`, `GetFault()` and the standalone fault-package format.
