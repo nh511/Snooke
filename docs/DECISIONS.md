@@ -71,6 +71,24 @@ Only a valid selection enters Observe. Losing the mesh releases the lock without
 advancing another interaction phase. Target selection and tracking need no access
 to the physics service. See the [lab controls](../UnrealProject/Content/Snooker/Maps/README.md#lock-the-walking-camera).
 
+## Stance candidates (INT-006, 2026-12-16)
+
+[Generate](../UnrealProject/Source/SnookerGame/Public/SnookerStanceCalculator.h)
+reads the live lab snapshot through the world subsystem. The cue ball (ID 1)
+anchors the horizontal shot ray. The caller supplies the forward direction in
+world space. Each result gives the feet in world centimetres and the facing
+rotation. A potted or missing cue ball and a vertical or zero direction yield
+no candidates. The query leaves the pawn, camera and physics service unchanged.
+
+On the [lab walking plane](#free-walking-int-003-2026-12-16), extend the ray
+backwards to the table bounds expanded by the pawn radius plus 6 cm. Sample
+there and another 20 and 40 cm back, nearest first. These spacings are gameplay
+choices. A standing capsule must fit and have a clear route from the player,
+directly or via the four expanded corners. Check each segment against the Pawn
+collision channel and the projected radii of all unpotted balls. This bounded
+search may omit longer detours around unrelated obstacles. INT-007 owns pose,
+cue, arm and bridge-hand constraints.
+
 ## Fault channel
 
 Faults are not `PhysicsEventKind` values. A physical failure latches `PhysicsRunState::Faulted` and is exposed through `PhysicsFault`, `GetFault()` and the standalone fault-package format.

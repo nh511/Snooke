@@ -15,11 +15,11 @@ Updated: 2026-12-16. This card points to verified evidence and the next task. Th
 
 | Status | Tasks |
 |---|---:|
-| DONE | 90/121 |
+| DONE | 91/121 |
 | REVIEW | 1 |
 | IN_PROGRESS | 0 |
 | BLOCKED | 0 |
-| TODO | 30 |
+| TODO | 29 |
 
 Stage A has accepted FND-002 (project, Editor builds and module loading), FND-003 (real example resources) and FND-004 (clean clone, LFS and Plugin recovery). The clone passed Development, actual Editor loading, and standalone Debug and Release CTest 94/94 each. See the [FND-004 checkpoint](sessions/2026-11-30-fnd-004-checkpoint.md).
 
@@ -29,7 +29,9 @@ FND-007 is accepted: fresh-source core Debug/Release CTest passed 94/94 each; in
 
 ## Resume point
 
-The active checkpoint is [INT-005](sessions/2026-12-16-int-005-checkpoint.md). In Map_PhysicsLab walk mode, use [1–4 to lock the camera and Q to release](../UnrealProject/Content/Snooker/Maps/README.md#lock-the-walking-camera). Target changes preserved the physics snapshot. UE 5.8.4 Development and DebugGame each passed 8/8, standalone Debug and Release each passed 96/96. See the [INT-005 evidence](evidence/int005-20261216.md). Confirm the next task and acceptance with the user before implementation.
+The active checkpoint is [INT-006](sessions/2026-12-16-int-006-checkpoint.md). The [stance calculator](DECISIONS.md#stance-candidates-int-006-2026-12-16) returns reachable feet positions and facing along the shot line. UE 5.8.4 Development and DebugGame each passed 10/10, standalone Debug and Release each passed 96/96. See the [INT-006 evidence](evidence/int006-20261216.md). Confirm the next task and acceptance with the user before implementation.
+
+[INT-005](sessions/2026-12-16-int-005-checkpoint.md) provides [camera lock and release](../UnrealProject/Content/Snooker/Maps/README.md#lock-the-walking-camera) in Map_PhysicsLab walk mode. Target changes preserved the physics snapshot. See the [INT-005 evidence](evidence/int005-20261216.md).
 
 [INT-004](sessions/2026-12-16-int-004-checkpoint.md) provides the walking stance controls. Hold C to crouch and release to stand when clear. See the [INT-004 evidence](evidence/int004-20261216.md).
 
