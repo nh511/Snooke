@@ -9,6 +9,14 @@ class APlayerController;
 class FSnookerPlayerStateMachine;
 class UCueProfileAsset;
 
+/** Per-player sensitivity. FineScale applies to both axes of either device. */
+struct FSnookerAimInputConfig
+{
+    double MouseDegreesPerUnit = 0.25;
+    double StickDegreesPerSecond = 90.0;
+    double FineScale = 0.1;
+};
+
 /** Collision-free cue preview. The cylinder's local +Z runs from butt to tip. */
 UCLASS()
 class SNOOKERGAME_API USnookerCueAimComponent : public UStaticMeshComponent
@@ -23,6 +31,11 @@ public:
         const FTransform& TableToWorld, FString& Error);
     void EndAim();
 
+    // Accept positive finite rates and 0 < FineScale < 1. Changes affect future samples only.
+    bool SetInputConfig(const FSnookerAimInputConfig& Config);
+    // UE table-local centre, before the fine offset. Valid while a draft exists.
+    FRotator GetCoarseAngles() const { return CoarseAngles; }
+
     // Call once per player frame after input processing. Never submits the draft.
     bool UpdateFromPlayer(const APlayerController& Player, const FSnookerPlayerStateMachine& Interaction,
         double DeltaSeconds);
@@ -32,6 +45,9 @@ private:
     void PlaceCue();
 
     TOptional<Snooker::ShotInput> Draft;
+    FSnookerAimInputConfig InputConfig;
+    FRotator CoarseAngles = FRotator::ZeroRotator;
+    FRotator FineOffset = FRotator::ZeroRotator;
     FQuat TableRotation = FQuat::Identity;
     FVector BallCenter = FVector::ZeroVector;
     double RadiusCm = 0;

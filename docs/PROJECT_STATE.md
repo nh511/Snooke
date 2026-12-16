@@ -15,11 +15,11 @@ Updated: 2026-12-16. This card points to verified evidence and the next task. Th
 
 | Status | Tasks |
 |---|---:|
-| DONE | 93/121 |
+| DONE | 94/121 |
 | REVIEW | 1 |
 | IN_PROGRESS | 0 |
 | BLOCKED | 0 |
-| TODO | 27 |
+| TODO | 26 |
 
 Stage A has accepted FND-002 (project, Editor builds and module loading), FND-003 (real example resources) and FND-004 (clean clone, LFS and Plugin recovery). The clone passed Development, actual Editor loading, and standalone Debug and Release CTest 94/94 each. See the [FND-004 checkpoint](sessions/2026-11-30-fnd-004-checkpoint.md).
 
@@ -29,7 +29,9 @@ FND-007 is accepted: fresh-source core Debug/Release CTest passed 94/94 each; in
 
 ## Resume point
 
-The active checkpoint is [INT-008](sessions/2026-12-16-int-008-checkpoint.md). [Cue aiming](DECISIONS.md#cue-aiming-int-008-2026-12-16) uses the draft ShotInput direction to place the cue for mouse and gamepad input. UE 5.8.4 Development and DebugGame passed 6/6 each, standalone Debug and Release passed 96/96 each. See the [INT-008 evidence](evidence/int008-20261216.md). Confirm the next task and acceptance with the user before implementation.
+The active checkpoint is [INT-009](sessions/2026-12-16-int-009-checkpoint.md). [Aim sensitivity](DECISIONS.md#aim-sensitivity-int-009-2026-12-16) controls coarse and fine adjustments for mouse and gamepad. Fine motion preserves the coarse centre. UE 5.8.4 Development and DebugGame passed 8/8 each, standalone Debug and Release passed 96/96 each. See the [INT-009 evidence](evidence/int009-20261216.md). Confirm the next task and acceptance with the user before implementation.
+
+[INT-008](sessions/2026-12-16-int-008-checkpoint.md) provides [cue aiming](DECISIONS.md#cue-aiming-int-008-2026-12-16) using the draft ShotInput direction to place the cue for mouse and gamepad input. See the [INT-008 evidence](evidence/int008-20261216.md).
 
 [INT-007](sessions/2026-12-16-int-007-checkpoint.md) provides the [reachability query](DECISIONS.md#stance-reachability-int-007-2026-12-16), which returns a feasible stance or a failure reason without moving the pawn. See the [INT-007 evidence](evidence/int007-20261216.md).
 

@@ -131,12 +131,31 @@ allow edits. Right-button mouse motion contributes 0.25 degrees per raw axis
 unit so camera smoothing cannot alter the aim. The right stick contributes
 90 degrees per second at full deflection.
 Positive X turns toward UE table +Y. Positive Y raises the butt, limited to
-0–89 degrees to retain a horizontal heading. These initial rates leave coarse
-and fine control to INT-009.
+0–89 degrees to retain a horizontal heading. These are the default coarse rates.
 
 `GetDraft` supplies read-only input for later shot preparation. The caller ends
 the preview with `EndAim` and starts another when the table or ball moves.
 This component owns no phase transitions, shot submission or simulation state.
+
+## Aim sensitivity (INT-009, 2026-12-16)
+
+Hold Left Shift or the left shoulder button to fine-tune the aim while dragging
+with the right mouse button or moving the right stick. Both modifiers select
+the same mode. Releasing them keeps the refined direction. The next coarse
+movement starts from that direction and sets a new centre.
+
+The [component](../UnrealProject/Source/SnookerGame/Public/SnookerCueAimComponent.h)
+stores the coarse centre and fine offset as UE table-local angles. Fine motion
+updates only the offset after yaw wrapping and pitch clamping. Read the centre
+with `GetCoarseAngles()` during a preview. The cue mesh still follows the
+combined direction in `ShotInput`. Starting another preview clears both angles.
+
+Call `SetInputConfig` on each player's component to change future samples.
+`MouseDegreesPerUnit` and `StickDegreesPerSecond` must be finite and positive.
+`FineScale` multiplies both rates and must be strictly between 0 and 1.
+The default 0.1 gives 0.025 degrees per mouse unit and 9 degrees per second
+at full stick deflection. An invalid configuration returns false and leaves
+the previous settings intact. Settings last for the component's lifetime.
 
 ## Fault channel
 

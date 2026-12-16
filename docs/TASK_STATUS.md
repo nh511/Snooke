@@ -99,6 +99,7 @@ Unlisted tasks are TODO. A partial implementation is not DONE.
 | INT-006 | DONE | Shot-line stance candidates face the shot and clear the table, balls and blocked routes. UE 5.8.4 Development and DebugGame each passed 10/10, standalone Debug and Release each passed 96/96. No remaining acceptance. See [evidence](evidence/int006-20261216.md) and [checkpoint](sessions/2026-12-16-int-006-checkpoint.md). |
 | INT-007 | DONE | Checks body, cue, arms and bridge hand on INT-006 candidates. Rejection returns a reason and no stance, preserving the pawn transform and physics snapshot. UE 5.8.4 Development and DebugGame each passed 12/12, standalone Debug and Release each passed 96/96. No remaining acceptance. See [evidence](evidence/int007-20261216.md) and [checkpoint](sessions/2026-12-16-int-007-checkpoint.md). |
 | INT-008 | DONE | Mouse and right-stick aim share ShotInput direction with the 3D cue. UE 5.8.4 Development and DebugGame each built and passed 6/6, standalone Debug and Release each passed 96/96. No remaining acceptance. See [evidence](evidence/int008-20261216.md) and [checkpoint](sessions/2026-12-16-int-008-checkpoint.md). |
+| INT-009 | DONE | Mouse and gamepad fine adjustments preserve the coarse centre. Configurable rates change angular response while the mesh follows ShotInput. UE 5.8.4 Development and DebugGame each built and passed 8/8, standalone Debug and Release each passed 96/96. No remaining acceptance. See [evidence](evidence/int009-20261216.md) and [checkpoint](sessions/2026-12-16-int-009-checkpoint.md). |
 
 ## Execution Rules
 

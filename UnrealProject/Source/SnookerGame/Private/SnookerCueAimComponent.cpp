@@ -64,7 +64,19 @@ bool USnookerCueAimComponent::BeginAim(const UCueProfileAsset& Asset, const Snoo
 void USnookerCueAimComponent::EndAim()
 {
     Draft.Reset();
+    CoarseAngles = FRotator::ZeroRotator;
+    FineOffset = FRotator::ZeroRotator;
     SetVisibility(false);
+}
+
+bool USnookerCueAimComponent::SetInputConfig(const FSnookerAimInputConfig& Config)
+{
+    if (!FMath::IsFinite(Config.MouseDegreesPerUnit) || Config.MouseDegreesPerUnit <= 0.0 ||
+        !FMath::IsFinite(Config.StickDegreesPerSecond) || Config.StickDegreesPerSecond <= 0.0 ||
+        !FMath::IsFinite(Config.FineScale) || Config.FineScale <= 0.0 || Config.FineScale >= 1.0)
+        return false;
+    InputConfig = Config;
+    return true;
 }
 
 bool USnookerCueAimComponent::UpdateFromPlayer(const APlayerController& Player,
@@ -87,16 +99,26 @@ bool USnookerCueAimComponent::UpdateFromPlayer(const APlayerController& Player,
     Player.GetInputAnalogStickState(EControllerAnalogStick::CAS_RightStick, Stick.X, Stick.Y);
 
     // Mouse samples are displacements. Stick deflection sets an angular velocity.
-    const FVector2D Degrees = Mouse * 0.25 + Stick * (90.0 * DeltaSeconds);
+    const bool bFine = Player.IsInputKeyDown(EKeys::LeftShift) || Player.IsInputKeyDown(EKeys::Gamepad_LeftShoulder);
+    FVector2D Degrees = Mouse * InputConfig.MouseDegreesPerUnit + Stick * (InputConfig.StickDegreesPerSecond * DeltaSeconds);
+    if (bFine) Degrees *= InputConfig.FineScale;
     if (Degrees.ContainsNaN() || Degrees.IsZero()) return false;
 
-    FVector Local;
-    if (CorePolarVectorToUE(Draft->CueDirection, Local) != EConversionResult::Success) return false;
-    FRotator Angles = Local.Rotation();
+    FRotator Angles = CoarseAngles + FineOffset;
     Angles.Yaw = FRotator::NormalizeAxis(Angles.Yaw + Degrees.X);
     // Raising the butt points the tip down. Keep a horizontal heading at the upper limit.
     Angles.Pitch = FMath::Clamp(Angles.Pitch - Degrees.Y, -89.0, 0.0);
     if (UEPolarVectorToCore(Angles.Vector(), Draft->CueDirection) != EConversionResult::Success) return false;
+    // Keep the visible direction on release. Only coarse motion establishes a new centre.
+    if (bFine)
+    {
+        FineOffset = (Angles - CoarseAngles).GetNormalized();
+    }
+    else
+    {
+        CoarseAngles = Angles;
+        FineOffset = FRotator::ZeroRotator;
+    }
     PlaceCue();
     return true;
 }
