@@ -157,6 +157,29 @@ The default 0.1 gives 0.025 degrees per mouse unit and 9 degrees per second
 at full stick deflection. An invalid configuration returns false and leaves
 the previous settings intact. Settings last for the component's lifetime.
 
+## Cue ball strike point (INT-010, 2026-12-16)
+
+Create [SSnookerStrikePoint](../UnrealProject/Source/SnookerGame/Public/SSnookerStrikePoint.h)
+with `SNew(SSnookerStrikePoint).Aim(Aim).Interaction(State)`. The caller owns
+the [aim component](../UnrealProject/Source/SnookerGame/Public/SnookerCueAimComponent.h)
+and the shared player state machine. The widget holds weak references. During
+a preview, a left click selects a point when the player has Spin permission
+(SpinSelect or PracticeStroke). The caller controls the phase and UI placement.
+
+The disc shows the near hemisphere looking along the cue. Its radius is half
+the shorter widget dimension. The centre is zero, right and up are positive.
+The marker and cue share the selection. Re-aiming rotates this selection
+with the cue, keeping the right axis parallel to the table. Ending a preview
+clears the selection.
+
+In the table frame, `ShotInput.StrikePointOnBall` is the transverse vector
+in ball radii. `CueTipOffsetMeters` is the same vector scaled by the physical
+radius. Transform both with the usual UE-to-core Y reflection. For the mesh,
+subtract the remaining sphere depth along the cue direction from the planar
+point. The full disc is available for preview. A draft near the rim may exceed
+the cue profile's limits. Reachability and risk feedback belong to INT-011.
+The widget never submits a shot.
+
 ## Fault channel
 
 Faults are not `PhysicsEventKind` values. A physical failure latches `PhysicsRunState::Faulted` and is exposed through `PhysicsFault`, `GetFault()` and the standalone fault-package format.

@@ -100,6 +100,7 @@ Unlisted tasks are TODO. A partial implementation is not DONE.
 | INT-007 | DONE | Checks body, cue, arms and bridge hand on INT-006 candidates. Rejection returns a reason and no stance, preserving the pawn transform and physics snapshot. UE 5.8.4 Development and DebugGame each passed 12/12, standalone Debug and Release each passed 96/96. No remaining acceptance. See [evidence](evidence/int007-20261216.md) and [checkpoint](sessions/2026-12-16-int-007-checkpoint.md). |
 | INT-008 | DONE | Mouse and right-stick aim share ShotInput direction with the 3D cue. UE 5.8.4 Development and DebugGame each built and passed 6/6, standalone Debug and Release each passed 96/96. No remaining acceptance. See [evidence](evidence/int008-20261216.md) and [checkpoint](sessions/2026-12-16-int-008-checkpoint.md). |
 | INT-009 | DONE | Mouse and gamepad fine adjustments preserve the coarse centre. Configurable rates change angular response while the mesh follows ShotInput. UE 5.8.4 Development and DebugGame each built and passed 8/8, standalone Debug and Release each passed 96/96. No remaining acceptance. See [evidence](evidence/int009-20261216.md) and [checkpoint](sessions/2026-12-16-int-009-checkpoint.md). |
+| INT-010 | DONE | Clicking the cue ball disc updates ShotInput and moves the mesh tip to the selected surface point. UE 5.8.4 Development and DebugGame each built and passed 9/9, standalone Debug and Release each passed 96/96. No remaining acceptance. See [evidence](evidence/int010-20261216.md) and [checkpoint](sessions/2026-12-16-int-010-checkpoint.md). |
 
 ## Execution Rules
 
@@ -121,6 +122,8 @@ Current machine (2026-11-30): UE 5.8.4 CL 58902052 at `E:\UE_5.8`; VS2022 Build 
 The earlier Unity/C# branch of the documents is superseded; no C# migration is being performed.
 
 ## Failure Ledger
+
+- 2026-12-16 INT-010: The first Development PIE run exited 3 while routing a click. The test built a widget path with no virtual pointer entries. Retry 1/3 used one FWidgetAndPointer per widget and passed both configurations. See [details](evidence/int010-20261216.md).
 
 - 2026-12-11 INT-001: Initial substring checks missed trailing data in the UE interaction log. Fixed UTF-8 termination and required exact lines. Retry 1 passed Development, but DebugGame reused an older binary because the copied source timestamp preceded the object. The driver rejected it (exit 1). Retry 2/3 recompiled the verified source, relinked the DebugGame plugin and passed. See [details](evidence/int001-20261211.md).
 

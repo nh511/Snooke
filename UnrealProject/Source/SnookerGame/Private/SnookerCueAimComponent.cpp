@@ -64,6 +64,7 @@ bool USnookerCueAimComponent::BeginAim(const UCueProfileAsset& Asset, const Snoo
 void USnookerCueAimComponent::EndAim()
 {
     Draft.Reset();
+    StrikePoint = FVector2D::ZeroVector;
     CoarseAngles = FRotator::ZeroRotator;
     FineOffset = FRotator::ZeroRotator;
     SetVisibility(false);
@@ -123,12 +124,33 @@ bool USnookerCueAimComponent::UpdateFromPlayer(const APlayerController& Player,
     return true;
 }
 
+bool USnookerCueAimComponent::SelectStrikePoint(FVector2D Point, const FSnookerPlayerStateMachine& Interaction)
+{
+    if (!Draft.IsSet() || !EnumHasAnyFlags(Interaction.GetPermissions().Adjustments, ESnookerAdjustment::Spin) ||
+        Point.ContainsNaN() || Point.SizeSquared() > 1.0) return false;
+
+    StrikePoint = Point;
+    PlaceCue();
+    return true;
+}
+
 void USnookerCueAimComponent::PlaceCue()
 {
+    using namespace SnookerUE::Conversions;
     FVector Local;
-    const auto Result = SnookerUE::Conversions::CorePolarVectorToUE(Draft->CueDirection, Local);
-    check(Result == SnookerUE::Conversions::EConversionResult::Success);
+    verify(CorePolarVectorToUE(Draft->CueDirection, Local) == EConversionResult::Success);
+
+    // Keep the disc upright relative to the table. Aim pitch stops short of vertical.
+    const FVector Right = FVector::CrossProduct(FVector::UpVector, Local).GetSafeNormal();
+    const FVector Up = FVector::CrossProduct(Local, Right);
+    const FVector Transverse = Right * StrikePoint.X + Up * StrikePoint.Y;
+    verify(UEPolarVectorToCore(Transverse, Draft->StrikePointOnBall) == EConversionResult::Success);
+    Draft->CueTipOffsetMeters = Draft->StrikePointOnBall * (RadiusCm / 100.0);
+
+    // The draft stores the planar projection. Only the mesh needs the near hemisphere depth.
+    const double Depth = RadiusCm * FMath::Sqrt(1.0 - StrikePoint.SizeSquared());
+    const FVector Tip = BallCenter + TableRotation.RotateVector(Transverse * RadiusCm - Local * Depth);
     const FVector Direction = TableRotation.RotateVector(Local);
-    SetWorldLocationAndRotation(BallCenter - Direction * (RadiusCm + LengthCm * 0.5),
+    SetWorldLocationAndRotation(Tip - Direction * (LengthCm * 0.5),
         FRotationMatrix::MakeFromZ(Direction).ToQuat());
 }

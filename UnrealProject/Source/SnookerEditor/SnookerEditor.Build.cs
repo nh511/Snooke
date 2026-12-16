@@ -7,6 +7,7 @@ public class SnookerEditor : ModuleRules
         // PIE observation tests compare the core's serialized snapshots across the DLL boundary.
         bEnableExceptions = true;
         PrivateDependencyModuleNames.Add("SnookerPhysicsCore");
+        PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore" });
         PrivateDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "UnrealEd", "SnookerGame", "SnookerPhysicsUE", "EnhancedInput", "InputCore" });
     }
 }

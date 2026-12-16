@@ -39,12 +39,16 @@ public:
     // Call once per player frame after input processing. Never submits the draft.
     bool UpdateFromPlayer(const APlayerController& Player, const FSnookerPlayerStateMachine& Interaction,
         double DeltaSeconds);
+    // Cue-facing unit disc, +X right, +Y up. Selection follows subsequent aim changes.
+    bool SelectStrikePoint(FVector2D Point, const FSnookerPlayerStateMachine& Interaction);
+    FVector2D GetStrikePoint() const { return StrikePoint; }
     const Snooker::ShotInput* GetDraft() const { return Draft.IsSet() ? &Draft.GetValue() : nullptr; }
 
 private:
     void PlaceCue();
 
     TOptional<Snooker::ShotInput> Draft;
+    FVector2D StrikePoint = FVector2D::ZeroVector;
     FSnookerAimInputConfig InputConfig;
     FRotator CoarseAngles = FRotator::ZeroRotator;
     FRotator FineOffset = FRotator::ZeroRotator;
