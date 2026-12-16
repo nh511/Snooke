@@ -8,6 +8,7 @@
 #include "SnookerPlayerStateMachine.h"
 #include "SnookerTypeConversions.h"
 #include "UObject/ConstructorHelpers.h"
+#include <cmath>
 
 USnookerCueAimComponent::USnookerCueAimComponent()
 {
@@ -55,6 +56,8 @@ bool USnookerCueAimComponent::BeginAim(const UCueProfileAsset& Asset, const Snoo
     // Engine cylinder has 100 cm diameter and height.
     const double Diameter = 2.0 * Profile.TipRadiusMeters;
     SetWorldScale3D(FVector(Diameter, Diameter, Profile.LengthMeters));
+    ActiveCue = MoveTemp(Profile);
+    ActiveBall = CueBall;
     Draft = MoveTemp(Shot);
     PlaceCue();
     SetVisibility(true);
@@ -134,6 +137,41 @@ bool USnookerCueAimComponent::SelectStrikePoint(FVector2D Point, const FSnookerP
     return true;
 }
 
+double USnookerCueAimComponent::GetReachRadiusRatio() const
+{
+    return Draft.IsSet() ? ActiveCue.MaxTipOffsetMeters(ActiveBall.RadiusMeters) / ActiveBall.RadiusMeters : 0.0;
+}
+
+ESnookerStrikeStatus USnookerCueAimComponent::GetStrikeStatus() const
+{
+    using EStatus = ESnookerStrikeStatus;
+    if (!Draft.IsSet()) return EStatus::Inactive;
+
+    const double Radius = ActiveBall.RadiusMeters;
+    const double Limit = ActiveCue.MaxTipOffsetMeters(Radius);
+    const auto& Offset = Draft->CueTipOffsetMeters;
+    const double Distance = std::hypot(Offset.X, Offset.Y, Offset.Z);
+    if (!Draft->ValidateFor(ActiveCue, ActiveBall))
+    {
+        if (Distance <= Limit || !FMath::IsFinite(Distance)) return EStatus::InvalidDraft;
+        return Radius - ActiveCue.TipRadiusMeters < ActiveCue.MaxOffsetRadiusRatio * Radius
+            ? EStatus::TipClearance : EStatus::OffsetLimit;
+    }
+
+    // Advisory only. A centre-only cue has no warning band.
+    constexpr double WarningFraction = 0.9;
+    return Limit > 0 && Distance >= WarningFraction * Limit ? EStatus::MiscueRisk : EStatus::Reachable;
+}
+
+TOptional<Snooker::ShotInput> USnookerCueAimComponent::TryReleaseShot(FSnookerPlayerStateMachine& Interaction) const
+{
+    constexpr auto Release = ESnookerPlayerAction::ReleaseShot;
+    if (!Interaction.CanAct(Release) || !Draft.IsSet() || !Draft->ValidateFor(ActiveCue, ActiveBall))
+        return {};
+    if (!Interaction.TryAction(Release)) return {};
+    return Draft;
+}
+
 void USnookerCueAimComponent::PlaceCue()
 {
     using namespace SnookerUE::Conversions;
@@ -145,7 +183,7 @@ void USnookerCueAimComponent::PlaceCue()
     const FVector Up = FVector::CrossProduct(Local, Right);
     const FVector Transverse = Right * StrikePoint.X + Up * StrikePoint.Y;
     verify(UEPolarVectorToCore(Transverse, Draft->StrikePointOnBall) == EConversionResult::Success);
-    Draft->CueTipOffsetMeters = Draft->StrikePointOnBall * (RadiusCm / 100.0);
+    Draft->CueTipOffsetMeters = Draft->StrikePointOnBall * ActiveBall.RadiusMeters;
 
     // The draft stores the planar projection. Only the mesh needs the near hemisphere depth.
     const double Depth = RadiusCm * FMath::Sqrt(1.0 - StrikePoint.SizeSquared());

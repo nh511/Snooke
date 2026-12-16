@@ -1,15 +1,20 @@
 #include "SSnookerStrikePoint.h"
 
+#include "Application/SlateApplicationBase.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
+#include "Fonts/FontMeasure.h"
 #include "InputCoreTypes.h"
 #include "Rendering/DrawElementTypes.h"
+#include "Rendering/SlateRenderer.h"
 #include "SnookerCueAimComponent.h"
 #include "SnookerPlayerStateMachine.h"
+#include "Styling/CoreStyle.h"
 
 void SSnookerStrikePoint::Construct(const FArguments& Args)
 {
     Aim = Args._Aim;
     Interaction = Args._Interaction;
+    bTrainingMode = Args._TrainingMode;
     ForceVolatile(true); // The preview can restart or change phase outside Slate.
 }
 
@@ -24,6 +29,28 @@ FReply SSnookerStrikePoint::OnMouseButtonDown(const FGeometry& Geometry, const F
     const FVector2D Local = Geometry.AbsoluteToLocal(Event.GetScreenSpacePosition());
     const FVector2D Point((Local.X - Center.X) / Radius, (Center.Y - Local.Y) / Radius);
     return Aim->SelectStrikePoint(Point, *State) ? FReply::Handled() : FReply::Unhandled();
+}
+
+FText SSnookerStrikePoint::GetFeedbackText() const
+{
+    if (!Aim.IsValid() || !Interaction.IsValid()) return FText::GetEmpty();
+    switch (Aim->GetStrikeStatus())
+    {
+    case ESnookerStrikeStatus::Inactive:
+    case ESnookerStrikeStatus::Reachable:
+        return FText::GetEmpty();
+    case ESnookerStrikeStatus::MiscueRisk:
+        return NSLOCTEXT("SnookerStrike", "Risk", "Miscue risk");
+    case ESnookerStrikeStatus::OffsetLimit:
+        if (bTrainingMode) return NSLOCTEXT("SnookerStrike", "Offset", "Cue offset exceeded");
+        break;
+    case ESnookerStrikeStatus::TipClearance:
+        if (bTrainingMode) return NSLOCTEXT("SnookerStrike", "Tip", "Tip overlaps rim");
+        break;
+    case ESnookerStrikeStatus::InvalidDraft:
+        return NSLOCTEXT("SnookerStrike", "Invalid", "Invalid shot input");
+    }
+    return NSLOCTEXT("SnookerStrike", "Blocked", "Out of reach");
 }
 
 int32 SSnookerStrikePoint::OnPaint(const FPaintArgs&, const FGeometry& Geometry, const FSlateRect&,
@@ -50,7 +77,8 @@ int32 SSnookerStrikePoint::OnPaint(const FPaintArgs&, const FGeometry& Geometry,
     static const FSlateRoundedBoxBrush Guide(FLinearColor::Transparent, FLinearColor(0.12f, 0.22f, 0.24f, 0.3f), 1.f);
     static const FSlateRoundedBoxBrush Mark(FLinearColor(0.86f, 0.055f, 0.02f), FLinearColor(0.23f, 0.02f, 0.01f), 1.5f);
     Disc(Center, Radius, Ball);
-    Disc(Center, Radius * 0.5f, Guide);
+    const float Reach = Radius * Aim->GetReachRadiusRatio();
+    if (Reach > 0) Disc(Center, Reach, Guide);
     for (const FVector2f Axis : {FVector2f(1, 0), FVector2f(0, 1)})
     {
         const FVector2f Delta = Axis * (Radius * 0.93f);
@@ -59,5 +87,24 @@ int32 SSnookerStrikePoint::OnPaint(const FPaintArgs&, const FGeometry& Geometry,
     }
     const FVector2D Point = Aim->GetStrikePoint();
     Disc(Center + FVector2f(Point.X, -Point.Y) * Radius, Radius * 0.075f, Mark);
+
+    const FText Feedback = GetFeedbackText();
+    if (!Feedback.IsEmpty())
+    {
+        // Keep the message on the opposite half of the ball from the selected point.
+        static const FSlateRoundedBoxBrush Badge(FLinearColor(0.03f, 0.07f, 0.09f), 5.f);
+        const FSlateFontInfo Font = FCoreStyle::GetDefaultFontStyle("Bold", 10);
+        const auto Measure = FSlateApplicationBase::Get().GetRenderer()->GetFontMeasureService();
+        const FVector2f Size(Measure->Measure(Feedback, Font));
+        const FVector2f Padding(6.f, 3.f);
+        const float Scale = FMath::Min(1.f, Radius * 1.7f / (Size.X + 2 * Padding.X));
+        const FVector2f Origin = Center + FVector2f(0, Point.Y >= 0 ? Radius * 0.4f : -Radius * 0.4f)
+            - Size * (0.5f * Scale);
+        FSlateDrawElement::MakeBox(Elements, ++Layer,
+            Geometry.ToPaintGeometry(Size + Padding * 2.f, FSlateLayoutTransform(Scale, Origin - Padding * Scale)),
+            &Badge, Effect, Tint * Badge.GetTint(Style));
+        FSlateDrawElement::MakeText(Elements, ++Layer, Geometry.ToPaintGeometry(Size, FSlateLayoutTransform(Scale, Origin)),
+            Feedback, Font, Effect, Tint);
+    }
     return Layer;
 }

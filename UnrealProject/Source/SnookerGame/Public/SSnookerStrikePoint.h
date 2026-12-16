@@ -10,13 +10,15 @@ class USnookerCueAimComponent;
 class SNOOKERGAME_API SSnookerStrikePoint final : public SLeafWidget
 {
 public:
-    SLATE_BEGIN_ARGS(SSnookerStrikePoint) {}
+    SLATE_BEGIN_ARGS(SSnookerStrikePoint) : _TrainingMode(false) {}
         SLATE_ARGUMENT(USnookerCueAimComponent*, Aim)
         SLATE_ARGUMENT(TSharedPtr<const FSnookerPlayerStateMachine>, Interaction)
+        SLATE_ARGUMENT(bool, TrainingMode)
     SLATE_END_ARGS()
 
     void Construct(const FArguments& Args);
     FReply OnMouseButtonDown(const FGeometry& Geometry, const FPointerEvent& Event) override;
+    FText GetFeedbackText() const;
 
 private:
     FVector2D ComputeDesiredSize(float) const override { return FVector2D(180, 180); }
@@ -25,4 +27,5 @@ private:
 
     TWeakObjectPtr<USnookerCueAimComponent> Aim;
     TWeakPtr<const FSnookerPlayerStateMachine> Interaction;
+    bool bTrainingMode = false;
 };

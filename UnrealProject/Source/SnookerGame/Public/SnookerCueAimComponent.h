@@ -9,6 +9,11 @@ class APlayerController;
 class FSnookerPlayerStateMachine;
 class UCueProfileAsset;
 
+enum class ESnookerStrikeStatus : uint8
+{
+    Inactive, Reachable, MiscueRisk, OffsetLimit, TipClearance, InvalidDraft
+};
+
 /** Per-player sensitivity. FineScale applies to both axes of either device. */
 struct FSnookerAimInputConfig
 {
@@ -42,12 +47,19 @@ public:
     // Cue-facing unit disc, +X right, +Y up. Selection follows subsequent aim changes.
     bool SelectStrikePoint(FVector2D Point, const FSnookerPlayerStateMachine& Interaction);
     FVector2D GetStrikePoint() const { return StrikePoint; }
+    double GetReachRadiusRatio() const;
+    ESnookerStrikeStatus GetStrikeStatus() const;
+    // Preview only. An unreachable selection stays visible so a previous valid point cannot be fired.
     const Snooker::ShotInput* GetDraft() const { return Draft.IsSet() ? &Draft.GetValue() : nullptr; }
+    // Only a valid practice release may enter CommitShot. The caller owns service submission.
+    TOptional<Snooker::ShotInput> TryReleaseShot(FSnookerPlayerStateMachine& Interaction) const;
 
 private:
     void PlaceCue();
 
     TOptional<Snooker::ShotInput> Draft;
+    Snooker::CueProfile ActiveCue;
+    Snooker::BallState ActiveBall;
     FVector2D StrikePoint = FVector2D::ZeroVector;
     FSnookerAimInputConfig InputConfig;
     FRotator CoarseAngles = FRotator::ZeroRotator;

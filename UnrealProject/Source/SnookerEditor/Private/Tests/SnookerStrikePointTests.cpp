@@ -22,7 +22,8 @@ namespace
 class FExerciseStrikePoint final : public IAutomationLatentCommand
 {
 public:
-    explicit FExerciseStrikePoint(FAutomationTestBase& InTest) : Test(InTest) {}
+    explicit FExerciseStrikePoint(FAutomationTestBase& InTest, bool bInTestReach = false)
+        : Test(InTest), bTestReach(bInTestReach) {}
 
     bool Update() override
     {
@@ -46,7 +47,7 @@ public:
             Aim->BeginAim(*Asset, Ball, Table, Error) && Aim->GetStaticMesh())) return true;
 
         auto State = MakeShared<FSnookerPlayerStateMachine>();
-        const auto Widget = SNew(SSnookerStrikePoint).Aim(Aim).Interaction(State);
+        const auto Widget = SNew(SSnookerStrikePoint).Aim(Aim).Interaction(State).TrainingMode(bTestReach);
         const auto Window = SNew(SVirtualWindow).Size(FVector2D(260, 200));
         Window->SetContent(Widget);
         Window->SetIsFocusable(false);
@@ -98,6 +99,41 @@ public:
         Test.TestFalse(TEXT("Aiming locks spin"), Click(160, 60));
         Check(0, 0, FRotator::ZeroRotator);
         State->TryAction(EAction::SelectSpin);
+        if (bTestReach)
+        {
+            using EStatus = ESnookerStrikeStatus;
+            const auto Match = SNew(SSnookerStrikePoint).Aim(Aim).Interaction(State);
+            Test.TestTrue(TEXT("Centre is safe"), Aim->GetStrikeStatus() == EStatus::Reachable &&
+                Widget->GetFeedbackText().IsEmpty() && FMath::IsNearlyEqual(Aim->GetReachRadiusRatio(), 0.7));
+            Test.TestFalse(TEXT("Cannot release in SpinSelect"), Aim->TryReleaseShot(*State).IsSet());
+            Test.TestTrue(TEXT("Select a legal point"), Click(160, 60));
+            State->TryAction(EAction::BeginPractice);
+            Test.TestTrue(TEXT("Diagonal exceeds radial limit"), Click(190, 40) &&
+                Aim->GetStrikeStatus() == EStatus::OffsetLimit && !Aim->GetDraft()->ValidateFor(Profile, Ball));
+            const FText OffsetReason = Widget->GetFeedbackText();
+            Test.TestTrue(TEXT("Only training explains the offset limit"),
+                OffsetReason.ToString() == TEXT("Cue offset exceeded") &&
+                Match->GetFeedbackText().ToString() == TEXT("Out of reach"));
+            const auto Rejected = Aim->GetDraft()->Serialize();
+            Test.TestFalse(TEXT("No fallback to last valid shot"), Aim->TryReleaseShot(*State).IsSet());
+            Test.TestTrue(TEXT("Still editable with no submission permission"),
+                State->GetState() == ESnookerPlayerState::PracticeStroke && !State->GetPermissions().bCanSubmitShot &&
+                Rejected == Aim->GetDraft()->Serialize());
+            Test.TestTrue(TEXT("Below warning band"), Click(192, 100) && Widget->GetFeedbackText().IsEmpty());
+            Test.TestTrue(TEXT("Near limit warns in both modes"), Click(195, 100) &&
+                Aim->GetStrikeStatus() == EStatus::MiscueRisk &&
+                Widget->GetFeedbackText().ToString() == TEXT("Miscue risk") &&
+                Match->GetFeedbackText().EqualTo(Widget->GetFeedbackText()));
+            Test.TestTrue(TEXT("Boundary selectable"), Click(200, 100));
+            const auto Released = Aim->TryReleaseShot(*State);
+            Test.TestTrue(TEXT("Inclusive boundary releases current validated input"),
+                Released.IsSet() && Released->ValidateFor(Profile, Ball) &&
+                Released->Serialize() == Aim->GetDraft()->Serialize() &&
+                State->GetState() == ESnookerPlayerState::CommitShot && State->GetPermissions().bCanSubmitShot);
+            Test.TestFalse(TEXT("No second release"), Aim->TryReleaseShot(*State).IsSet());
+            Test.TestFalse(TEXT("Selection locked"), Click(130, 100));
+            return true;
+        }
         Test.TestTrue(TEXT("Upper right"), Click(160, 60));
         Check(0.3, 0.4, FRotator::ZeroRotator);
         const auto Saved = Aim->GetDraft()->Serialize();
@@ -129,6 +165,7 @@ public:
 
 private:
     FAutomationTestBase& Test;
+    bool bTestReach;
 };
 }
 
@@ -140,6 +177,57 @@ bool FSnookerStrikePointTest::RunTest(const FString&)
     if (!AutomationOpenMap(TEXT("/Game/Snooker/Maps/Map_FoundationExample"), true)) return false;
     ADD_LATENT_AUTOMATION_COMMAND(FExerciseStrikePoint(*this));
     ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSnookerStrikeReachTest, "Snooker.Interaction.INT011.Reach",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FSnookerStrikeReachTest::RunTest(const FString&)
+{
+    if (!AutomationOpenMap(TEXT("/Game/Snooker/Maps/Map_FoundationExample"), true)) return false;
+    ADD_LATENT_AUTOMATION_COMMAND(FExerciseStrikePoint(*this, true));
+    ADD_LATENT_AUTOMATION_COMMAND(FEndPlayMapCommand());
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSnookerStrikeProfileTest, "Snooker.Interaction.INT011.Profiles",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FSnookerStrikeProfileTest::RunTest(const FString&)
+{
+    auto* Aim = NewObject<USnookerCueAimComponent>();
+    auto* Asset = NewObject<UCueProfileAsset>();
+    Snooker::BallState Ball;
+    Ball.Id = 17;
+    Ball.RadiusMeters = 0.03;
+    FString Error;
+    auto State = MakeShared<FSnookerPlayerStateMachine>();
+    using EAction = ESnookerPlayerAction;
+    State->TryAction(EAction::Observe);
+    State->TryAction(EAction::Approach);
+    State->TryAction(EAction::ConfirmStance);
+    State->TryAction(EAction::SelectSpin);
+    State->TryAction(EAction::BeginPractice);
+    const auto Widget = SNew(SSnookerStrikePoint).Aim(Aim).Interaction(State).TrainingMode(true);
+
+    Asset->MaxOffsetRadiusRatio = 0.95;
+    Asset->TipRadiusMeters = 0.012;
+    if (!TestTrue(TEXT("Wide tip"), Aim->BeginAim(*Asset, Ball, FTransform::Identity, Error))) return false;
+    TestTrue(TEXT("Tip limits reach to 60 percent"), FMath::IsNearlyEqual(Aim->GetReachRadiusRatio(), 0.6));
+    TestTrue(TEXT("Training identifies tip clearance"), Aim->SelectStrikePoint({0, -0.65}, *State) &&
+        Aim->GetStrikeStatus() == ESnookerStrikeStatus::TipClearance &&
+        Widget->GetFeedbackText().ToString() == TEXT("Tip overlaps rim"));
+    TestFalse(TEXT("Wide tip cannot release"), Aim->TryReleaseShot(*State).IsSet());
+    Aim->EndAim();
+    TestTrue(TEXT("End clears feedback"), Widget->GetFeedbackText().IsEmpty());
+    TestFalse(TEXT("No draft cannot release"), Aim->TryReleaseShot(*State).IsSet());
+    Asset->MaxOffsetRadiusRatio = 0;
+    if (!TestTrue(TEXT("Centre-only cue"), Aim->BeginAim(*Asset, Ball, FTransform::Identity, Error))) return false;
+    TestTrue(TEXT("Any offset blocked"), Aim->SelectStrikePoint({0.001, 0}, *State) &&
+        !Aim->TryReleaseShot(*State).IsSet());
+    TestTrue(TEXT("Centre recovers without warning"), Aim->SelectStrikePoint({0, 0}, *State) &&
+        Widget->GetFeedbackText().IsEmpty() && Aim->TryReleaseShot(*State).IsSet());
     return true;
 }
 

@@ -26,13 +26,17 @@ bool CueProfile::IsValid(std::string* OutError) const
     }
     return true;
 }
+Meters CueProfile::MaxTipOffsetMeters(Meters BallRadius) const
+{
+    return std::min(MaxOffsetRadiusRatio * BallRadius, BallRadius - TipRadiusMeters);
+}
 bool CueProfile::AllowsInput(Meters Pullback,Scalar ForwardSpeed,Meters Offset,Meters BallRadius,std::string* Error) const
 {
     if(!IsValid(Error)) return false;
     if(!IsFinite(Pullback) || Pullback<0 || Pullback>MaxPullbackMeters ||
        !IsFinite(ForwardSpeed) || ForwardSpeed<0 || ForwardSpeed>MaxForwardSpeedMetersPerSecond ||
        !IsFinite(Offset) || Offset<0 || !IsFinite(BallRadius) || BallRadius<=TipRadiusMeters ||
-       Offset>std::min(MaxOffsetRadiusRatio*BallRadius,BallRadius-TipRadiusMeters)) {
+       Offset>MaxTipOffsetMeters(BallRadius)) {
         if(Error) *Error="cue input exceeds pullback/speed/tip reach limits"; return false;
     }
     return true;

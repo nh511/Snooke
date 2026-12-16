@@ -21,6 +21,8 @@ struct CueProfile
     Scalar TipRestitution = 0.5;
 
     SNOOKER_CORE_API bool IsValid(std::string* OutError = nullptr) const;
+    // Inclusive radial limit for a valid profile and a ball larger than the tip.
+    SNOOKER_CORE_API Meters MaxTipOffsetMeters(Meters BallRadius) const;
     SNOOKER_CORE_API bool AllowsInput(Meters Pullback, Scalar ForwardSpeed, Meters Offset, Meters BallRadius,
                                      std::string* Error=nullptr) const;
     SNOOKER_CORE_API std::string Serialize() const;

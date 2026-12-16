@@ -177,8 +177,29 @@ in ball radii. `CueTipOffsetMeters` is the same vector scaled by the physical
 radius. Transform both with the usual UE-to-core Y reflection. For the mesh,
 subtract the remaining sphere depth along the cue direction from the planar
 point. The full disc is available for preview. A draft near the rim may exceed
-the cue profile's limits. Reachability and risk feedback belong to INT-011.
+the cue profile's limits. See [strike validation](#strike-validation-int-011-2026-12-16).
 The widget never submits a shot.
+
+## Strike validation (INT-011, 2026-12-16)
+
+[CueProfile::MaxTipOffsetMeters](../PhysicsCore/src/Shot/CueProfile.cpp) supplies
+the inclusive reach limit for both the guide ring and core input checks. It is
+the smaller of the configured offset ratio times the ball radius and the ball
+radius minus the tip radius. The outer 10% of positive reach shows a miscue
+warning. This UI heuristic has no effect on the simulation or the legal limit.
+
+The [widget](../UnrealProject/Source/SnookerGame/Public/SSnookerStrikePoint.h)
+shows an out-of-reach selection at the requested point so players can correct it.
+Pass `.TrainingMode(true)` to distinguish the cue offset limit from insufficient
+tip clearance. Training and match mode share the same release check.
+
+Treat `GetDraft()` as preview data. Use
+[`TryReleaseShot(State)`](../UnrealProject/Source/SnookerGame/Public/SnookerCueAimComponent.h)
+for the player's release. It checks the current draft against the ball and cue
+captured by `BeginAim` using `ShotInput::ValidateFor`. Failure returns an empty
+optional and leaves the interaction unchanged. A valid release advances
+`PracticeStroke` to `CommitShot` and returns a validated input copy. INT-015
+owns the full shot submission through `ISnookerPhysicsService`.
 
 ## Fault channel
 

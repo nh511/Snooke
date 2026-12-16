@@ -15,11 +15,11 @@ Updated: 2026-12-16. This card points to verified evidence and the next task. Th
 
 | Status | Tasks |
 |---|---:|
-| DONE | 95/121 |
+| DONE | 96/121 |
 | REVIEW | 1 |
 | IN_PROGRESS | 0 |
 | BLOCKED | 0 |
-| TODO | 25 |
+| TODO | 24 |
 
 Stage A has accepted FND-002 (project, Editor builds and module loading), FND-003 (real example resources) and FND-004 (clean clone, LFS and Plugin recovery). The clone passed Development, actual Editor loading, and standalone Debug and Release CTest 94/94 each. See the [FND-004 checkpoint](sessions/2026-11-30-fnd-004-checkpoint.md).
 
@@ -29,7 +29,9 @@ FND-007 is accepted: fresh-source core Debug/Release CTest passed 94/94 each; in
 
 ## Resume point
 
-The active checkpoint is [INT-010](sessions/2026-12-16-int-010-checkpoint.md). The [cue ball strike point widget](DECISIONS.md#cue-ball-strike-point-int-010-2026-12-16) binds the projected selection to ShotInput and moves the actual mesh tip to the ball surface. UE 5.8.4 Development and DebugGame passed 9/9 each, standalone Debug and Release passed 96/96 each. See the [INT-010 evidence](evidence/int010-20261216.md). Confirm the next task and acceptance with the user before implementation.
+The active checkpoint is [INT-011](sessions/2026-12-16-int-011-checkpoint.md). The [strike validation check](DECISIONS.md#strike-validation-int-011-2026-12-16) blocks unreachable points before CommitShot. Training explains the reason. UE 5.8.4 Development and DebugGame passed 11/11 each, standalone Debug and Release passed 96/96 each. See the [INT-011 evidence](evidence/int011-20261216.md). Confirm the next task and acceptance with the user before implementation.
+
+[INT-010](sessions/2026-12-16-int-010-checkpoint.md) provides the [cue ball strike point widget](DECISIONS.md#cue-ball-strike-point-int-010-2026-12-16) that binds the projected selection to ShotInput and moves the actual mesh tip to the ball surface. See the [INT-010 evidence](evidence/int010-20261216.md).
 
 [INT-009](sessions/2026-12-16-int-009-checkpoint.md) provides [aim sensitivity](DECISIONS.md#aim-sensitivity-int-009-2026-12-16) for mouse and gamepad. Fine motion preserves the coarse centre. See the [INT-009 evidence](evidence/int009-20261216.md).
 
