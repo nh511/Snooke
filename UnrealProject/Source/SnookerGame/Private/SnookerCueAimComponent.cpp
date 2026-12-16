@@ -66,6 +66,7 @@ bool USnookerCueAimComponent::BeginAim(const UCueProfileAsset& Asset, const Snoo
 
 void USnookerCueAimComponent::EndAim()
 {
+    PracticePhase.Reset();
     Draft.Reset();
     StrikePoint = FVector2D::ZeroVector;
     CoarseAngles = FRotator::ZeroRotator;
@@ -137,6 +138,35 @@ bool USnookerCueAimComponent::SelectStrikePoint(FVector2D Point, const FSnookerP
     return true;
 }
 
+double USnookerCueAimComponent::GetPracticeGapCm() const
+{
+    // Smooth reversals with 5 mm clearance even at the forward extreme.
+    if (!PracticePhase.IsSet()) return 0.0;
+    constexpr double ClearanceCm = 0.5;
+    constexpr double TravelCm = 10.0;
+    return ClearanceCm + TravelCm * 0.5 * (1.0 - FMath::Cos(2.0 * UE_DOUBLE_PI * PracticePhase.GetValue()));
+}
+
+bool USnookerCueAimComponent::UpdatePracticeStroke(const FSnookerPlayerStateMachine& Interaction, double DeltaSeconds)
+{
+    if (!Draft.IsSet()) return false;
+    if (!EnumHasAnyFlags(Interaction.GetPermissions().Adjustments, ESnookerAdjustment::Stroke))
+    {
+        if (PracticePhase.IsSet())
+        {
+            PracticePhase.Reset();
+            SetWorldLocation(CueRestCenter);
+        }
+        return false;
+    }
+    if (!FMath::IsFinite(DeltaSeconds) || DeltaSeconds <= 0.0) return false;
+
+    constexpr double PeriodSeconds = 1.0;
+    PracticePhase = FMath::Fmod(PracticePhase.Get(0.0) + DeltaSeconds / PeriodSeconds, 1.0);
+    SetWorldLocation(CueRestCenter - GetUpVector() * GetPracticeGapCm());
+    return true;
+}
+
 double USnookerCueAimComponent::GetReachRadiusRatio() const
 {
     return Draft.IsSet() ? ActiveCue.MaxTipOffsetMeters(ActiveBall.RadiusMeters) / ActiveBall.RadiusMeters : 0.0;
@@ -189,6 +219,7 @@ void USnookerCueAimComponent::PlaceCue()
     const double Depth = RadiusCm * FMath::Sqrt(1.0 - StrikePoint.SizeSquared());
     const FVector Tip = BallCenter + TableRotation.RotateVector(Transverse * RadiusCm - Local * Depth);
     const FVector Direction = TableRotation.RotateVector(Local);
-    SetWorldLocationAndRotation(Tip - Direction * (LengthCm * 0.5),
+    CueRestCenter = Tip - Direction * (LengthCm * 0.5);
+    SetWorldLocationAndRotation(CueRestCenter - Direction * GetPracticeGapCm(),
         FRotationMatrix::MakeFromZ(Direction).ToQuat());
 }

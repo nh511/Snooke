@@ -201,6 +201,21 @@ optional and leaves the interaction unchanged. A valid release advances
 `PracticeStroke` to `CommitShot` and returns a validated input copy. INT-015
 owns the full shot submission through `ISnookerPhysicsService`.
 
+## Practice stroke (INT-012, 2026-12-16)
+
+Call [`UpdatePracticeStroke(State, DeltaSeconds)`](../UnrealProject/Source/SnookerGame/Public/SnookerCueAimComponent.h)
+once per preview frame after aim and strike point input, even when the player
+does not move the controls. Call it on the exit frame as well. Only
+`PracticeStroke` grants the Stroke adjustment. Leaving it restores the current
+contact pose. `EndAim` clears the phase and hides the cue.
+
+The selected point on the near hemisphere defines zero gap. The mesh moves
+back along its own axis with a one-second cosine cycle, from 0.5 cm to 10.5 cm
+behind that point and back. These preview defaults leave clearance at the
+forward end. Each update measures from the current rest pose to avoid drift.
+Changing aim or point preserves the phase. `GetPracticeGapCm()` is visual only.
+Practice never sets shot power, releases a shot or calls physics or rules.
+
 ## Fault channel
 
 Faults are not `PhysicsEventKind` values. A physical failure latches `PhysicsRunState::Faulted` and is exposed through `PhysicsFault`, `GetFault()` and the standalone fault-package format.

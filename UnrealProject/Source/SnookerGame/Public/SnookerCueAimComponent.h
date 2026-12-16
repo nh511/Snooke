@@ -47,6 +47,10 @@ public:
     // Cue-facing unit disc, +X right, +Y up. Selection follows subsequent aim changes.
     bool SelectStrikePoint(FVector2D Point, const FSnookerPlayerStateMachine& Interaction);
     FVector2D GetStrikePoint() const { return StrikePoint; }
+    // Call after aim/point edits each frame, including the frame leaving PracticeStroke.
+    // Only the visible cue moves. Outside practice the tip returns to the selected point.
+    bool UpdatePracticeStroke(const FSnookerPlayerStateMachine& Interaction, double DeltaSeconds);
+    double GetPracticeGapCm() const;
     double GetReachRadiusRatio() const;
     ESnookerStrikeStatus GetStrikeStatus() const;
     // Preview only. An unreachable selection stays visible so a previous valid point cannot be fired.
@@ -66,6 +70,8 @@ private:
     FRotator FineOffset = FRotator::ZeroRotator;
     FQuat TableRotation = FQuat::Identity;
     FVector BallCenter = FVector::ZeroVector;
+    FVector CueRestCenter = FVector::ZeroVector;
+    TOptional<double> PracticePhase;
     double RadiusCm = 0;
     double LengthCm = 0;
 };
