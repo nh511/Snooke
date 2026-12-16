@@ -195,7 +195,7 @@ tip clearance. Training and match mode share the same release check.
 
 Treat `GetDraft()` as preview data. Use
 [`TryReleaseShot(State)`](../UnrealProject/Source/SnookerGame/Public/SnookerCueAimComponent.h)
-for the player's release. It checks the current draft against the ball and cue
+after a [pullback release](#pullback-input-int-013-2026-12-16). It checks the current draft against the ball and cue
 captured by `BeginAim` using `ShotInput::ValidateFor`. Failure returns an empty
 optional and leaves the interaction unchanged. A valid release advances
 `PracticeStroke` to `CommitShot` and returns a validated input copy. INT-015
@@ -215,6 +215,28 @@ behind that point and back. These preview defaults leave clearance at the
 forward end. Each update measures from the current rest pose to avoid drift.
 Changing aim or point preserves the phase. `GetPracticeGapCm()` is visual only.
 Practice never sets shot power, releases a shot or calls physics or rules.
+
+## Pullback input (INT-013, 2026-12-16)
+
+Call [`UpdateFromPlayer`](../UnrealProject/Source/SnookerGame/Public/SnookerCueAimComponent.h)
+once after local input processing, including on cancellation. It samples aim
+and pullback. A caller that already has the button and axis samples can call
+`UpdatePullback` directly for pullback. Use only one path per frame.
+
+In `PracticeStroke`, hold the left mouse button and drag toward negative Y
+to increase `ShotInput.PullbackDistanceMeters` by 1 mm per raw unit. Positive
+Y reduces it. Clamp every step between zero and the active DAT-006 profile's
+`MaxPullbackMeters`. The right trigger maps absolute travel to a fraction of
+that limit, capped at full travel. Values up to 0.05 count as released.
+Mouse takes priority while held. A stationary mouse remains held.
+
+`GetPullbackState()` changes from `Idle` to `Held` on either input. When both
+are up it becomes `Released` and retains the last held distance, including
+any reduction as the trigger eased back. A new drag starts from zero.
+Cancellation clears the input when sampled outside practice, and `EndAim`
+discards it. Read the state after sampling and call `TryReleaseShot` explicitly
+to validate a released draft and enter `CommitShot`. Input sampling alone
+never advances the player state or calls the physics service.
 
 ## Fault channel
 

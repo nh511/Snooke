@@ -9,6 +9,8 @@ class APlayerController;
 class FSnookerPlayerStateMachine;
 class UCueProfileAsset;
 
+enum class ESnookerPullbackState : uint8 { Idle, Held, Released };
+
 enum class ESnookerStrikeStatus : uint8
 {
     Inactive, Reachable, MiscueRisk, OffsetLimit, TipClearance, InvalidDraft
@@ -44,6 +46,10 @@ public:
     // Call once per player frame after input processing. Never submits the draft.
     bool UpdateFromPlayer(const APlayerController& Player, const FSnookerPlayerStateMachine& Interaction,
         double DeltaSeconds);
+    // For callers supplying their own samples instead of UpdateFromPlayer. Negative Y pulls back.
+    bool UpdatePullback(const FSnookerPlayerStateMachine& Interaction, bool bMouseHeld,
+        double MouseDeltaY, double RightTrigger);
+    ESnookerPullbackState GetPullbackState() const { return PullbackState; }
     // Cue-facing unit disc, +X right, +Y up. Selection follows subsequent aim changes.
     bool SelectStrikePoint(FVector2D Point, const FSnookerPlayerStateMachine& Interaction);
     FVector2D GetStrikePoint() const { return StrikePoint; }
@@ -62,6 +68,7 @@ private:
     void PlaceCue();
 
     TOptional<Snooker::ShotInput> Draft;
+    ESnookerPullbackState PullbackState = ESnookerPullbackState::Idle;
     Snooker::CueProfile ActiveCue;
     Snooker::BallState ActiveBall;
     FVector2D StrikePoint = FVector2D::ZeroVector;

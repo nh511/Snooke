@@ -19,6 +19,12 @@
 
 namespace
 {
+bool ReleaseAtRest(USnookerCueAimComponent& Aim, const FSnookerPlayerStateMachine& State)
+{
+    return Aim.UpdatePullback(State, true, 0.0, 0.0) && Aim.UpdatePullback(State, false, 0.0, 0.0) &&
+        Aim.GetPullbackState() == ESnookerPullbackState::Released;
+}
+
 class FExerciseStrikePoint final : public IAutomationLatentCommand
 {
 public:
@@ -108,6 +114,7 @@ public:
             Test.TestFalse(TEXT("Cannot release in SpinSelect"), Aim->TryReleaseShot(*State).IsSet());
             Test.TestTrue(TEXT("Select a legal point"), Click(160, 60));
             State->TryAction(EAction::BeginPractice);
+            Test.TestTrue(TEXT("Release before testing strike validity"), ReleaseAtRest(*Aim, *State));
             Test.TestTrue(TEXT("Diagonal exceeds radial limit"), Click(190, 40) &&
                 Aim->GetStrikeStatus() == EStatus::OffsetLimit && !Aim->GetDraft()->ValidateFor(Profile, Ball));
             const FText OffsetReason = Widget->GetFeedbackText();
@@ -214,6 +221,7 @@ bool FSnookerStrikeProfileTest::RunTest(const FString&)
     Asset->MaxOffsetRadiusRatio = 0.95;
     Asset->TipRadiusMeters = 0.012;
     if (!TestTrue(TEXT("Wide tip"), Aim->BeginAim(*Asset, Ball, FTransform::Identity, Error))) return false;
+    TestTrue(TEXT("Release with wide tip"), ReleaseAtRest(*Aim, *State));
     TestTrue(TEXT("Tip limits reach to 60 percent"), FMath::IsNearlyEqual(Aim->GetReachRadiusRatio(), 0.6));
     TestTrue(TEXT("Training identifies tip clearance"), Aim->SelectStrikePoint({0, -0.65}, *State) &&
         Aim->GetStrikeStatus() == ESnookerStrikeStatus::TipClearance &&
@@ -224,6 +232,7 @@ bool FSnookerStrikeProfileTest::RunTest(const FString&)
     TestFalse(TEXT("No draft cannot release"), Aim->TryReleaseShot(*State).IsSet());
     Asset->MaxOffsetRadiusRatio = 0;
     if (!TestTrue(TEXT("Centre-only cue"), Aim->BeginAim(*Asset, Ball, FTransform::Identity, Error))) return false;
+    TestTrue(TEXT("Release with centre-only cue"), ReleaseAtRest(*Aim, *State));
     TestTrue(TEXT("Any offset blocked"), Aim->SelectStrikePoint({0.001, 0}, *State) &&
         !Aim->TryReleaseShot(*State).IsSet());
     TestTrue(TEXT("Centre recovers without warning"), Aim->SelectStrikePoint({0, 0}, *State) &&

@@ -66,6 +66,7 @@ bool USnookerCueAimComponent::BeginAim(const UCueProfileAsset& Asset, const Snoo
 
 void USnookerCueAimComponent::EndAim()
 {
+    PullbackState = ESnookerPullbackState::Idle;
     PracticePhase.Reset();
     Draft.Reset();
     StrikePoint = FVector2D::ZeroVector;
@@ -89,8 +90,13 @@ bool USnookerCueAimComponent::UpdateFromPlayer(const APlayerController& Player,
 {
     using namespace SnookerUE::Conversions;
     if (!Draft.IsSet() || !Player.IsLocalController() || !Player.PlayerInput ||
-        !EnumHasAnyFlags(Interaction.GetPermissions().Adjustments, ESnookerAdjustment::Aim) ||
         !FMath::IsFinite(DeltaSeconds) || DeltaSeconds <= 0.0) return false;
+
+    const bool bPullbackChanged = UpdatePullback(Interaction, Player.IsInputKeyDown(EKeys::LeftMouseButton),
+        Player.PlayerInput->GetRawKeyValue(EKeys::MouseY),
+        Player.PlayerInput->GetRawKeyValue(EKeys::Gamepad_RightTriggerAxis));
+    if (!EnumHasAnyFlags(Interaction.GetPermissions().Adjustments, ESnookerAdjustment::Aim))
+        return bPullbackChanged;
 
     FVector2D Mouse = FVector2D::ZeroVector;
     // GetInputMouseDelta applies camera FOV and frame-dependent smoothing. Aim
@@ -107,13 +113,13 @@ bool USnookerCueAimComponent::UpdateFromPlayer(const APlayerController& Player,
     const bool bFine = Player.IsInputKeyDown(EKeys::LeftShift) || Player.IsInputKeyDown(EKeys::Gamepad_LeftShoulder);
     FVector2D Degrees = Mouse * InputConfig.MouseDegreesPerUnit + Stick * (InputConfig.StickDegreesPerSecond * DeltaSeconds);
     if (bFine) Degrees *= InputConfig.FineScale;
-    if (Degrees.ContainsNaN() || Degrees.IsZero()) return false;
+    if (Degrees.ContainsNaN() || Degrees.IsZero()) return bPullbackChanged;
 
     FRotator Angles = CoarseAngles + FineOffset;
     Angles.Yaw = FRotator::NormalizeAxis(Angles.Yaw + Degrees.X);
     // Raising the butt points the tip down. Keep a horizontal heading at the upper limit.
     Angles.Pitch = FMath::Clamp(Angles.Pitch - Degrees.Y, -89.0, 0.0);
-    if (UEPolarVectorToCore(Angles.Vector(), Draft->CueDirection) != EConversionResult::Success) return false;
+    if (UEPolarVectorToCore(Angles.Vector(), Draft->CueDirection) != EConversionResult::Success) return bPullbackChanged;
     // Keep the visible direction on release. Only coarse motion establishes a new centre.
     if (bFine)
     {
@@ -126,6 +132,45 @@ bool USnookerCueAimComponent::UpdateFromPlayer(const APlayerController& Player,
     }
     PlaceCue();
     return true;
+}
+
+bool USnookerCueAimComponent::UpdatePullback(const FSnookerPlayerStateMachine& Interaction,
+    bool bMouseHeld, double MouseDeltaY, double RightTrigger)
+{
+    using EState = ESnookerPullbackState;
+    if (!Draft.IsSet()) return false;
+    double& Distance = Draft->PullbackDistanceMeters;
+    if (!EnumHasAnyFlags(Interaction.GetPermissions().Adjustments, ESnookerAdjustment::Stroke))
+    {
+        // Cancel returns to spin selection. Keep a committed draft locked.
+        if (Interaction.GetState() > ESnookerPlayerState::PracticeStroke || PullbackState == EState::Idle)
+            return false;
+        PullbackState = EState::Idle;
+        Distance = 0.0;
+        return true;
+    }
+    if (!FMath::IsFinite(MouseDeltaY) || !FMath::IsFinite(RightTrigger)) return false;
+
+    constexpr double TriggerDeadZone = 0.05;
+    if (!bMouseHeld && RightTrigger <= TriggerDeadZone)
+    {
+        if (PullbackState != EState::Held) return false;
+        PullbackState = EState::Released;
+        return true; // Preserve the last held distance for the caller.
+    }
+
+    // Mouse displacement accumulates once per sample. Trigger travel is absolute.
+    // Mouse takes priority until lifted, and both controls must be up to release.
+    constexpr double MetersPerMouseUnit = 0.001;
+    const double Limit = ActiveCue.MaxPullbackMeters;
+    const double Start = PullbackState == EState::Held ? Distance : 0.0;
+    const double Next = bMouseHeld
+        ? FMath::Clamp(Start - MouseDeltaY * MetersPerMouseUnit, 0.0, Limit)
+        : FMath::Min(RightTrigger, 1.0) * Limit;
+    const bool bChanged = PullbackState != EState::Held || Next != Distance;
+    PullbackState = EState::Held;
+    Distance = Next;
+    return bChanged;
 }
 
 bool USnookerCueAimComponent::SelectStrikePoint(FVector2D Point, const FSnookerPlayerStateMachine& Interaction)
@@ -196,7 +241,8 @@ ESnookerStrikeStatus USnookerCueAimComponent::GetStrikeStatus() const
 TOptional<Snooker::ShotInput> USnookerCueAimComponent::TryReleaseShot(FSnookerPlayerStateMachine& Interaction) const
 {
     constexpr auto Release = ESnookerPlayerAction::ReleaseShot;
-    if (!Interaction.CanAct(Release) || !Draft.IsSet() || !Draft->ValidateFor(ActiveCue, ActiveBall))
+    if (PullbackState != ESnookerPullbackState::Released || !Interaction.CanAct(Release) ||
+        !Draft.IsSet() || !Draft->ValidateFor(ActiveCue, ActiveBall))
         return {};
     if (!Interaction.TryAction(Release)) return {};
     return Draft;

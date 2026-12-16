@@ -15,11 +15,11 @@ Updated: 2026-12-16. This card points to verified evidence and the next task. Th
 
 | Status | Tasks |
 |---|---:|
-| DONE | 97/121 |
+| DONE | 98/121 |
 | REVIEW | 1 |
 | IN_PROGRESS | 0 |
 | BLOCKED | 0 |
-| TODO | 23 |
+| TODO | 22 |
 
 Stage A has accepted FND-002 (project, Editor builds and module loading), FND-003 (real example resources) and FND-004 (clean clone, LFS and Plugin recovery). The clone passed Development, actual Editor loading, and standalone Debug and Release CTest 94/94 each. See the [FND-004 checkpoint](sessions/2026-11-30-fnd-004-checkpoint.md).
 
@@ -29,7 +29,9 @@ FND-007 is accepted: fresh-source core Debug/Release CTest passed 94/94 each; in
 
 ## Resume point
 
-The active checkpoint is [INT-012](sessions/2026-12-16-int-012-checkpoint.md). The [practice stroke](DECISIONS.md#practice-stroke-int-012-2026-12-16) offsets the visible cue along its axis from the selected contact point. Both UE 5.8.4 Editor configurations passed 13/13 and standalone Debug and Release passed 96/96 each. See the [INT-012 evidence](evidence/int012-20261216.md). Confirm the next task and acceptance with the user before implementation.
+The active checkpoint is [INT-013](sessions/2026-12-16-int-013-checkpoint.md). [Pullback input](DECISIONS.md#pullback-input-int-013-2026-12-16) maps mouse drag and trigger travel to the active cue's limit and blocks early release. Both UE 5.8.4 Editor configurations passed 15/15 and standalone Debug and Release passed 96/96 each. See the [INT-013 evidence](evidence/int013-20261216.md). Confirm the next task and acceptance with the user before implementation.
+
+[INT-012](sessions/2026-12-16-int-012-checkpoint.md) provides the [practice stroke](DECISIONS.md#practice-stroke-int-012-2026-12-16) that offsets the visible cue along its axis from the selected contact point. See the [INT-012 evidence](evidence/int012-20261216.md).
 
 [INT-011](sessions/2026-12-16-int-011-checkpoint.md) provides the [strike validation check](DECISIONS.md#strike-validation-int-011-2026-12-16) that blocks unreachable points before CommitShot. Training explains the reason. See the [INT-011 evidence](evidence/int011-20261216.md).
 
