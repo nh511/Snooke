@@ -15,11 +15,11 @@ Updated: 2026-12-17. This card points to verified evidence and the next task. Th
 
 | Status | Tasks |
 |---|---:|
-| DONE | 100/121 |
+| DONE | 101/121 |
 | REVIEW | 1 |
 | IN_PROGRESS | 0 |
 | BLOCKED | 0 |
-| TODO | 20 |
+| TODO | 19 |
 
 Stage A has accepted FND-002 (project, Editor builds and module loading), FND-003 (real example resources) and FND-004 (clean clone, LFS and Plugin recovery). The clone passed Development, actual Editor loading, and standalone Debug and Release CTest 94/94 each. See the [FND-004 checkpoint](sessions/2026-11-30-fnd-004-checkpoint.md).
 
@@ -29,7 +29,9 @@ FND-007 is accepted: fresh-source core Debug/Release CTest passed 94/94 each; in
 
 ## Resume point
 
-The active checkpoint is [INT-015](sessions/2026-12-16-int-015-checkpoint.md). [Shot submission](DECISIONS.md#shot-submission-int-015-2026-12-16) captures the pre-shot state and sends one released input to the world service. Both Editor configurations passed 20/20. All 96 standalone cases passed in each configuration after one Debug timeout retry. See the [INT-015 evidence](evidence/int015-20261216.md). Confirm the next scope before starting INT-016 recovery.
+The active checkpoint is [INT-016](sessions/2026-12-17-int-016-checkpoint.md). [Settled shot review](DECISIONS.md#settled-shot-review-int-016-2026-12-17) keeps controls locked until the world service settles, publishes a RulesCore result once and restores walking after dismissal. Development and DebugGame each passed 25/25. Both standalone configurations passed 96/96. See the [INT-016 evidence](evidence/int016-20261217.md). Confirm the next task before implementation.
+
+[INT-015](sessions/2026-12-16-int-015-checkpoint.md) provides [shot submission](DECISIONS.md#shot-submission-int-015-2026-12-16) that captures the pre-shot state and sends one released input to the world service. Both Editor configurations passed 20/20. All 96 standalone cases passed in each configuration after one Debug timeout retry. See the [INT-015 evidence](evidence/int015-20261216.md).
 
 [INT-014](sessions/2026-12-16-int-014-checkpoint.md) provides [forward stroke sampling](DECISIONS.md#forward-stroke-sampling-int-014-2026-12-16) for effective speed and release time. With equal pullback, doubling the sampled speed doubled the uncapped impulse. See the [INT-014 evidence](evidence/int014-20261216.md).
 

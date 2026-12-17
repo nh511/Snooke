@@ -3,7 +3,7 @@
 #include "CoreMinimal.h"
 #include "Components/StaticMeshComponent.h"
 #include <Snooker/Physics/PhysicsSnapshot.h>
-#include <Snooker/Rules/MatchState.h>
+#include <Snooker/Rules/ShotReview.h>
 #include <Snooker/Shot/ShotInput.h>
 #include "SnookerCueAimComponent.generated.h"
 
@@ -21,6 +21,7 @@ struct FSnookerCommittedShot
 };
 
 enum class ESnookerPullbackState : uint8 { Idle, Held, Released };
+enum class ESnookerReviewStatus : uint8 { Inactive, Running, Ready, Failed };
 
 enum class ESnookerStrikeStatus : uint8
 {
@@ -80,10 +81,21 @@ public:
     // world's first shot. A rejected service call stays locked in CommitShot.
     TOptional<FSnookerCommittedShot> TryCommitShot(FSnookerPlayerStateMachine& Interaction,
         uint64 ShotId, const Snooker::MatchState& Match, FString& Error,
-        const Snooker::PhysicsSnapshot* Opening = nullptr) const;
+        const Snooker::PhysicsSnapshot* Opening = nullptr);
+
+    // Poll after the world service step. Only Ready publishes a result, once per shot.
+    // On Failed, correct the definitions and poll again or recover without scoring.
+    ESnookerReviewStatus PollShotReview(FSnookerPlayerStateMachine& Interaction,
+        const std::vector<Snooker::BallDefinition>& Definitions, Snooker::ShotReview& Review, FString& Error);
+    // Only after a rejected submission or terminal review error. Never resets the service.
+    bool TryRecoverShot(FSnookerPlayerStateMachine& Interaction);
 
 private:
     void PlaceCue();
+    void ClearPendingShot(FSnookerPlayerStateMachine& Interaction);
+    TOptional<FSnookerCommittedShot> PendingShot;
+    FGuid PendingToken;
+    bool bReviewFailed = false;
 
     struct FStrokeSamples
     {

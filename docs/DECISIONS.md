@@ -285,6 +285,34 @@ shot and leaves the player in `CommitShot` with the error for the caller.
 Repeated calls cannot resubmit. Recovery and rule evaluation remain outside
 this entry point.
 
+## Settled shot review (INT-016, 2026-12-17)
+
+The [aim component](../UnrealProject/Source/SnookerGame/Public/SnookerCueAimComponent.h)
+retains the accepted input, initial snapshot and match by value. Use that component
+and the same player state through recovery. Each successful world `BeginShot` gets
+a distinct token. Reconfiguration invalidates it. A shot ID in the log, the event
+cursor and even identical inputs cannot identify a replacement simulation.
+
+The caller drives `TryStep` and polls `PollShotReview(State, Definitions, Review, Error)`
+after each step. A rejected frame time can be corrected on the next step.
+The poll observes the separate fault channel first, then whole-table settlement
+and the `AfterShot` snapshot. Only the terminal poll copies the ordered events
+and configured parameters. Supply explicit frame ball definitions.
+[RulesCore](../RulesCore/src/ShotReview.cpp) validates the complete record through
+`BuildShotRuleInput` and returns its typed score, foul, final-color or Free Ball
+result. The caller owns subsequent match decisions. UE never writes the match.
+
+- `Running` keeps the input lock. `Inactive` means this player has no matching
+  pending shot. Neither status publishes a result.
+- `Ready` publishes once and clears the cue draft. In `ShotReview`, look at the
+  result and use `DismissReview` to return to `FreeWalk`.
+- `Failed` preserves the previous output. Correct metadata and poll the settled
+  record again, or call `TryRecoverShot` to discard the pending review. The same
+  recovery action clears a rejected submission after `TryCommitShot` returns.
+  Recovery restores observation only. It cannot restart physics or replay input.
+  A fault remains latched until the owner explicitly reconfigures the service
+  and supplies a valid opening for a fresh stroke.
+
 ## Fault channel
 
 Faults are not `PhysicsEventKind` values. A physical failure latches `PhysicsRunState::Faulted` and is exposed through `PhysicsFault`, `GetFault()` and the standalone fault-package format.

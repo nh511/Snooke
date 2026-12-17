@@ -92,12 +92,12 @@ bool FSnookerPlayerStateMachine::TryAction(ESnookerPlayerAction Action, uint64 S
 
 bool FSnookerPlayerStateMachine::NotifyShotAccepted(uint64 ShotId)
 {
-    return Apply(State == EState::CommitShot ? EState::Simulating : State, "ShotAccepted", ShotId);
+    return Apply(State == EState::CommitShot && !ShotToken.IsValid() ? EState::Simulating : State, "ShotAccepted", ShotId);
 }
 
 bool FSnookerPlayerStateMachine::NotifyBallsStopped(uint64 ShotId)
 {
-    return Apply(State == EState::Simulating ? EState::ShotReview : State, "BallsStopped", ShotId);
+    return Apply(State == EState::Simulating && !ShotToken.IsValid() ? EState::ShotReview : State, "BallsStopped", ShotId);
 }
 
 bool FSnookerPlayerStateMachine::Apply(ESnookerPlayerState Target, const char* Event, uint64 ShotId)

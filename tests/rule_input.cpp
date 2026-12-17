@@ -1,5 +1,6 @@
 #include <Snooker/Rules/ShotPhysicsResult.h>
 #include <Snooker/Rules/ShotScoring.h>
+#include <Snooker/Rules/ShotReview.h>
 #include <fstream>
 #include <iterator>
 #include <iostream>
@@ -36,5 +37,22 @@ int main(int argc,char** argv)
     CHECK(!result.CueBallPotted);CHECK(result.IsValid(&error));
     MatchState match;match.RemainingReds=1;ShotScoreResult score;
     CHECK(EvaluateShot(match,result,score,&error));CHECK(score.Points==1 && score.State.Scores[0]==1 && score.ContinueBreak);
+    ShotReview review;
+    CHECK(ReviewSettledShot(match,pot,definitions,review,&error));
+    CHECK(std::get<ShotScoreResult>(review.Outcome).State.Serialize()==score.State.Serialize());
+    CHECK(match.Scores[0]==0 && review.Physics.Final.Serialize()==pot.Final.Serialize());
+    CHECK(!ReviewSettledShot(match,pot,bad,review,&error));
+    CHECK(std::get<ShotScoreResult>(review.Outcome).Points==1);
+    auto colors=match;
+    colors.Phase=FramePhase::FinalColors;colors.RemainingReds=0;colors.BallOn=EBallType::Yellow;
+    CHECK(ReviewSettledShot(colors,pot,definitions,review,&error));
+    CHECK(std::get<FoulValueResult>(review.Outcome).Reason==FoulReason::WrongFirstContact);
+    auto yellow=definitions;yellow[1].Type=EBallType::Yellow;
+    CHECK(ReviewSettledShot(colors,pot,yellow,review,&error));
+    CHECK(std::get<FinalColorResult>(review.Outcome).Points==2);
+    auto freeBall=match;freeBall.FreeBallAvailable=true;freeBall.FreeBallNominated=true;
+    freeBall.FreeBallType=EBallType::Yellow;
+    CHECK(ReviewSettledShot(freeBall,pot,yellow,review,&error));
+    CHECK(std::get<FreeBallShotResult>(review.Outcome).Points==1);
     std::cout<<"PASS read-only rules event input, first contact, real pot and invalid metadata/cache rejection\n";
 }

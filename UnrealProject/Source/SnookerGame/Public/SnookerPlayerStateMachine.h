@@ -2,6 +2,7 @@
 
 #include "CoreTypes.h"
 #include "Misc/EnumClassFlags.h"
+#include "Misc/Guid.h"
 
 enum class ESnookerPlayerState : uint8
 {
@@ -45,11 +46,14 @@ public:
     bool CanAct(ESnookerPlayerAction Action) const;
     bool TryAction(ESnookerPlayerAction Action, uint64 ShotId = 0);
 
-    // The service consumer reports these milestones. ShotId is for logging.
+    // Standalone milestones. TryCommitShot owns these edges for a live service shot.
     bool NotifyShotAccepted(uint64 ShotId);
     bool NotifyBallsStopped(uint64 ShotId);
 
 private:
+    friend class USnookerCueAimComponent;
+    FGuid ShotToken;
+    bool bSubmitting = false;
     bool Apply(ESnookerPlayerState Target, const char* Event, uint64 ShotId);
     ESnookerPlayerState State = ESnookerPlayerState::FreeWalk;
 };

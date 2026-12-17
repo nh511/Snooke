@@ -39,6 +39,9 @@ public:
     bool TryConfigureService(const Snooker::PhysicsBundle& Bundle, FString& OutError);
     // A configured service has no live table until its first successful BeginShot.
     bool HasInitializedShot() const { check(IsInGameThread()); return bShotInitialized; }
+    // Identifies a specific successful BeginShot, even across identical restarts.
+    FGuid GetShotToken() const { check(IsInGameThread()); return ShotToken; }
+    const Snooker::PhysicsBundle& GetParameters() const { check(IsInGameThread() && Service); return Parameters; }
 
     // Failure leaves all output arguments except OutError untouched.
     // COR-008 owns UE type conversion; these APIs use the original core protocol.
@@ -69,6 +72,8 @@ private:
     bool bInOperation = false;
     bool bFaultForwarded = false;
     std::size_t ForwardedEventCount = 0;
+    FGuid ShotToken;
+    Snooker::PhysicsBundle Parameters;
     std::unique_ptr<Snooker::ISnookerPhysicsService> Service;
     FSnookerPhysicsEvent PhysicsEvents;
     FSnookerPhysicsFaultEvent PhysicsFaults;

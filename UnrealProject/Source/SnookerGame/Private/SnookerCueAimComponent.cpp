@@ -28,6 +28,11 @@ bool USnookerCueAimComponent::BeginAim(const UCueProfileAsset& Asset, const Snoo
     const FTransform& TableToWorld, FString& Error)
 {
     using namespace SnookerUE::Conversions;
+    if (PendingToken.IsValid())
+    {
+        Error = TEXT("Finish the pending shot before aiming again.");
+        return false;
+    }
     EndAim();
     Snooker::CueProfile Profile;
     if (!Asset.TryToCore(Profile, Error)) return false;
@@ -287,8 +292,13 @@ TOptional<Snooker::ShotInput> USnookerCueAimComponent::TryReleaseShot(FSnookerPl
 }
 
 TOptional<FSnookerCommittedShot> USnookerCueAimComponent::TryCommitShot(FSnookerPlayerStateMachine& Interaction,
-    uint64 ShotId, const Snooker::MatchState& Match, FString& Error, const Snooker::PhysicsSnapshot* Opening) const
+    uint64 ShotId, const Snooker::MatchState& Match, FString& Error, const Snooker::PhysicsSnapshot* Opening)
 {
+    if (PendingToken.IsValid() || Interaction.bSubmitting)
+    {
+        Error = TEXT("A shot is already pending.");
+        return {};
+    }
     // Consume the release edge before taking a snapshot or entering synchronous service callbacks.
     auto Input = TryReleaseShot(Interaction, ShotId);
     if (!Input.IsSet() || !Interaction.GetPermissions().bCanSubmitShot)
@@ -297,6 +307,10 @@ TOptional<FSnookerCommittedShot> USnookerCueAimComponent::TryCommitShot(FSnooker
         return {};
     }
 
+    TGuardValue<bool> Submission(Interaction.bSubmitting, true);
+    // Own the rejection path too. Synchronous callbacks cannot unlock this release.
+    PendingToken = FGuid::NewGuid();
+    Interaction.ShotToken = PendingToken;
     UWorld* World = GetWorld();
     auto* Physics = World ? World->GetSubsystem<USnookerPhysicsSubsystem>() : nullptr;
     if (!Physics || Physics->GetAvailability() != ESnookerPhysicsAvailability::Ready)
@@ -327,8 +341,81 @@ TOptional<FSnookerCommittedShot> USnookerCueAimComponent::TryCommitShot(FSnooker
     }
 
     if (!Physics->TryBeginShot(Shot.Before, Shot.Input, Error)) return {};
-    verify(Interaction.NotifyShotAccepted(ShotId));
+    PendingShot = Shot;
+    PendingToken = Physics->GetShotToken();
+    Interaction.ShotToken = PendingToken;
+    verify(Interaction.Apply(ESnookerPlayerState::Simulating, "ShotAccepted", ShotId));
     return Shot;
+}
+
+ESnookerReviewStatus USnookerCueAimComponent::PollShotReview(FSnookerPlayerStateMachine& Interaction,
+    const std::vector<Snooker::BallDefinition>& Definitions, Snooker::ShotReview& Review, FString& Error)
+{
+    using EStatus = ESnookerReviewStatus;
+    Error.Reset();
+    if (!PendingShot.IsSet() || Interaction.GetState() != ESnookerPlayerState::Simulating ||
+        Interaction.ShotToken != PendingToken)
+        return EStatus::Inactive;
+
+    auto Fail = [&](const FString& Reason)
+    {
+        Error = Reason;
+        bReviewFailed = true;
+        return EStatus::Failed;
+    };
+    UWorld* World = GetWorld();
+    auto* Physics = World ? World->GetSubsystem<USnookerPhysicsSubsystem>() : nullptr;
+    if (!Physics || !Physics->HasInitializedShot() || Physics->GetShotToken() != PendingToken)
+        return Fail(TEXT("The world service no longer owns this shot."));
+
+    Snooker::PhysicsFault Fault;
+    FString Reason;
+    if (!Physics->TryGetFault(Fault, Reason)) return Fail(Reason);
+    if (Fault.Code != Snooker::PhysicsFaultCode::None)
+        return Fail(FString::Printf(TEXT("PhysicsFault: %s"), UTF8_TO_TCHAR(Fault.Message.c_str())));
+    bool bSettled = false;
+    if (!Physics->TryIsSettled(bSettled, Reason)) return Fail(Reason);
+    if (!bSettled) return EStatus::Running;
+
+    Snooker::PhysicsShotRecord Record;
+    if (!Physics->TryGetSnapshot(Record.Final, Reason)) return Fail(Reason);
+    if (Record.Final.Phase != Snooker::ESnapshotPhase::AfterShot) return EStatus::Running;
+    if (!Physics->TryGetEvents(Record.Events, Reason)) return Fail(Reason);
+    Record.Parameters = Physics->GetParameters();
+    Record.Initial = PendingShot->Before;
+    Record.Input = PendingShot->Input;
+    std::string RuleError;
+    if (!Snooker::ReviewSettledShot(PendingShot->MatchBefore, Record, Definitions, Review, &RuleError))
+        return Fail(UTF8_TO_TCHAR(RuleError.c_str()));
+
+    const uint64 ShotId = PendingShot->ShotId;
+    ClearPendingShot(Interaction);
+    verify(Interaction.NotifyBallsStopped(ShotId));
+    return EStatus::Ready;
+}
+
+bool USnookerCueAimComponent::TryRecoverShot(FSnookerPlayerStateMachine& Interaction)
+{
+    using EState = ESnookerPlayerState;
+    if (Interaction.bSubmitting || !PendingToken.IsValid() || Interaction.ShotToken != PendingToken) return false;
+    if (PendingShot.IsSet())
+    {
+        if (!bReviewFailed || Interaction.GetState() != EState::Simulating) return false;
+    }
+    else if (Interaction.GetState() != EState::CommitShot) return false;
+
+    const uint64 ShotId = PendingShot.IsSet() ? PendingShot->ShotId : 0;
+    ClearPendingShot(Interaction);
+    return Interaction.Apply(EState::FreeWalk, "ShotRecovery", ShotId);
+}
+
+void USnookerCueAimComponent::ClearPendingShot(FSnookerPlayerStateMachine& Interaction)
+{
+    PendingShot.Reset();
+    PendingToken.Invalidate();
+    bReviewFailed = false;
+    Interaction.ShotToken.Invalidate();
+    EndAim();
 }
 
 void USnookerCueAimComponent::PlaceCue()

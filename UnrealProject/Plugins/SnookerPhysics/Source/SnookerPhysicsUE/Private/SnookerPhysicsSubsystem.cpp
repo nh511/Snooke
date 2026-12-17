@@ -16,6 +16,7 @@ void USnookerPhysicsSubsystem::Deinitialize()
 {
     check(IsInGameThread());
     bInitialized = false;
+    ShotToken.Invalidate();
     bShotInitialized = false;
     PhysicsEvents.Clear();
     PhysicsFaults.Clear();
@@ -77,6 +78,8 @@ bool USnookerPhysicsSubsystem::TryConfigureService(const Snooker::PhysicsBundle&
         return false;
     }
     Service = std::move(Candidate);
+    Parameters = Bundle;
+    ShotToken.Invalidate();
     bShotInitialized = false;
     ForwardedEventCount = 0;
     bFaultForwarded = false;
@@ -96,6 +99,7 @@ bool USnookerPhysicsSubsystem::TryBeginShot(const Snooker::PhysicsSnapshot& Init
         return false;
     }
     bShotInitialized = true;
+    ShotToken = FGuid::NewGuid();
     ForwardedEventCount = 0;
     bFaultForwarded = false;
     OutError.Reset();
