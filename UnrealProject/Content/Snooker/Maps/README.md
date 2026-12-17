@@ -41,6 +41,12 @@ In Development or DebugGame, run `Snooker.Lab.Preset ball-collision` to show bot
 
 Press the same number again to cycle through that group. While locked, the camera follows the displayed target as you walk or crouch. Selecting an empty group keeps the current view. A ball lock ends when the ball is potted or a new preset replaces it. Choosing a target neither pauses nor restarts the shot.
 
+### Approach the shot
+
+In [walk mode](#walk-around-the-table), run `Snooker.Lab.Preset ball-collision` and wait for both balls to stop. Press **2** to center the red ball. With both balls in view, press **E**. The camera moves from your current eye or wide view to a position above and behind the white ball, looking along the line to the red. Your feet stay in place.
+
+Press **Q** during the move or at the aiming view to travel back to your red ball lock. Press **Q** again once back to resume free look. This previews the stance without confirming it or taking a shot. If the path is blocked or a ball would leave the frame, the camera stays in observation. Try **V** for a wider starting view or walk to another angle.
+
 ### Inspect a shot
 
 In Development or DebugGame, run `Snooker.Lab.Preset ball-collision` and let the balls settle. Enter `Snooker.Lab.View timeline` to see the frame range. Use `Snooker.Lab.Frame 10` to inspect sample 10, or choose another index within that range. Switch views to examine the same instant from different angles.

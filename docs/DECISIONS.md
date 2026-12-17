@@ -329,6 +329,24 @@ Camera and Pawn. The local controller excludes its own walk pawn from rendering
 while it is the view target, keeping the sight line through the head clear.
 No camera input changes the table simulation or requires a map re-save.
 
+## Approach camera (PRE-002, 2026-12-17)
+
+The [observation component](../UnrealProject/Source/SnookerGame/Private/SnookerObservationComponent.cpp)
+uses the locked object ball and the visible cue ball once the lab stops advancing.
+It gives [INT-006](#stance-candidates-int-006-2026-12-16) the displayed ball bounds
+so even a selected lab sample supplies a consistent shot line. The first candidate
+sets the heading and distance. The lens sits 35 cm forward of the feet along that
+line, clamped to 60–100 cm behind the cue ball and 30 cm above its center.
+
+The path starts from the player camera's last rendered pose. It interpolates
+radius and height around the midpoint of the two balls and takes the shorter
+yaw arc. The viewing direction shifts from the object lock to the angular
+bisector of the two balls. A smoothstep over 0.65–1.6 seconds eases both ends.
+Before entering Approach, check camera clearance, lines of sight and framing.
+Cancel retraces the path to Observe. Arrival leaves stance confirmation to the
+interaction layer. The [lab controls](../UnrealProject/Content/Snooker/Maps/README.md#approach-the-shot)
+do not relocate the pawn, instantiate a cue or submit a shot.
+
 ## Fault channel
 
 Faults are not `PhysicsEventKind` values. A physical failure latches `PhysicsRunState::Faulted` and is exposed through `PhysicsFault`, `GetFault()` and the standalone fault-package format.

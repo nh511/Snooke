@@ -56,6 +56,7 @@ private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<USnookerWalkMovement> Movement;
     UPROPERTY(VisibleAnywhere) TObjectPtr<USnookerObservationComponent> Observation;
     UPROPERTY() TObjectPtr<UInputAction> CancelAction;
+    UPROPERTY() TObjectPtr<UInputAction> ApproachAction;
     UPROPERTY() TObjectPtr<UInputAction> MoveAction;
     UPROPERTY() TObjectPtr<UInputAction> LookAction;
     UPROPERTY() TObjectPtr<UInputAction> CrouchAction;

@@ -15,11 +15,11 @@ Updated: 2026-12-17. This card points to verified evidence and the next task. Th
 
 | Status | Tasks |
 |---|---:|
-| DONE | 102/121 |
+| DONE | 103/121 |
 | REVIEW | 1 |
 | IN_PROGRESS | 0 |
 | BLOCKED | 0 |
-| TODO | 18 |
+| TODO | 17 |
 
 Stage A has accepted FND-002 (project, Editor builds and module loading), FND-003 (real example resources) and FND-004 (clean clone, LFS and Plugin recovery). The clone passed Development, actual Editor loading, and standalone Debug and Release CTest 94/94 each. See the [FND-004 checkpoint](sessions/2026-11-30-fnd-004-checkpoint.md).
 
@@ -29,7 +29,9 @@ FND-007 is accepted: fresh-source core Debug/Release CTest passed 94/94 each; in
 
 ## Resume point
 
-The active checkpoint is [PRE-001](sessions/2026-12-17-pre-001-checkpoint.md). The [free observation camera](DECISIONS.md#free-observation-camera-pre-001-2026-12-17) keeps the target centered as the camera retracts. Press V in [lab walk mode](../UnrealProject/Content/Snooker/Maps/README.md#switch-the-walking-view) to switch views. Development and DebugGame each passed 11/11. Standalone Debug and Release each passed 96/96. See the [PRE-001 evidence](evidence/pre001-20261217.md). Check C drive space before the next UE build and confirm the next task before implementation.
+The active checkpoint is [PRE-002](sessions/2026-12-17-pre-002-checkpoint.md). The [approach camera](DECISIONS.md#approach-camera-pre-002-2026-12-17) keeps both balls in view while moving behind the cue ball. In [lab walk mode](../UnrealProject/Content/Snooker/Maps/README.md#approach-the-shot), wait for both balls to settle, press 2 then E and use Q to return. Development and DebugGame each passed 16/16. Standalone Debug and Release each passed 96/96. See the [PRE-002 evidence](evidence/pre002-20261217.md). Check C drive space before the next UE build and confirm the next task before implementation.
+
+[PRE-001](sessions/2026-12-17-pre-001-checkpoint.md) provides the [free observation camera](DECISIONS.md#free-observation-camera-pre-001-2026-12-17) that keeps the target centered as the camera retracts. Press V in [lab walk mode](../UnrealProject/Content/Snooker/Maps/README.md#switch-the-walking-view) to switch views. Development and DebugGame each passed 11/11. Standalone Debug and Release each passed 96/96. See the [PRE-001 evidence](evidence/pre001-20261217.md).
 
 [INT-016](sessions/2026-12-17-int-016-checkpoint.md) provides [settled shot review](DECISIONS.md#settled-shot-review-int-016-2026-12-17). It keeps controls locked until the world service settles, publishes a RulesCore result once and restores walking after dismissal. Development and DebugGame each passed 25/25. Both standalone configurations passed 96/96. See the [INT-016 evidence](evidence/int016-20261217.md).
 

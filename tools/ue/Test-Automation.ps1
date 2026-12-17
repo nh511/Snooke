@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory=$true)][string]$EngineRoot,
     [Parameter(Mandatory=$true)][string]$Evidence,
-    [ValidateSet('FND007', 'COR007', 'COR008', 'COR009', 'COR010', 'DAT001', 'DAT002', 'DAT003', 'DAT004', 'DAT005', 'DAT006', 'VAL001', 'VAL002', 'INT001', 'INT002', 'INT003', 'INT004', 'INT005', 'INT006', 'INT007', 'INT008', 'INT009', 'INT010', 'INT011', 'INT012', 'INT013', 'INT014', 'INT015', 'INT016', 'PRE001')][string]$Suite = 'FND007',
+    [ValidateSet('FND007', 'COR007', 'COR008', 'COR009', 'COR010', 'DAT001', 'DAT002', 'DAT003', 'DAT004', 'DAT005', 'DAT006', 'VAL001', 'VAL002', 'INT001', 'INT002', 'INT003', 'INT004', 'INT005', 'INT006', 'INT007', 'INT008', 'INT009', 'INT010', 'INT011', 'INT012', 'INT013', 'INT014', 'INT015', 'INT016', 'PRE001', 'PRE002')][string]$Suite = 'FND007',
     [string]$CoreBinary,
     [ValidateSet('Debug', 'Release')][string]$CoreConfiguration = 'Release',
     [ValidateSet('Development', 'DebugGame')][string]$Configuration = 'Development',
@@ -128,26 +128,31 @@ if ($Suite -eq 'INT002') {
         $expected += "Snooker.Interaction.INT002.Keys.$action"
     }
 }
-if ($Suite -in @('INT003', 'INT004', 'INT005', 'INT006', 'INT007', 'PRE001')) {
+if ($Suite -in @('INT003', 'INT004', 'INT005', 'INT006', 'INT007', 'PRE001', 'PRE002')) {
     $filter = 'Snooker.Foundation.FND007.ModuleLoading+Snooker.Interaction.INT003.'
     $expected = @('Snooker.Foundation.FND007.ModuleLoading', 'Snooker.Interaction.INT003.Circuit',
         'Snooker.Interaction.INT003.Blocking', 'Snooker.Interaction.INT003.Control')
-    if ($Suite -in @('INT004', 'INT005', 'INT006', 'INT007', 'PRE001')) {
+    if ($Suite -in @('INT004', 'INT005', 'INT006', 'INT007', 'PRE001', 'PRE002')) {
         $filter += '+Snooker.Interaction.INT004.'
         $expected += @('Snooker.Interaction.INT004.Stance', 'Snooker.Interaction.INT004.Rail')
     }
-    if ($Suite -in @('INT005', 'INT006', 'INT007', 'PRE001')) {
+    if ($Suite -in @('INT005', 'INT006', 'INT007', 'PRE001', 'PRE002')) {
         $filter += '+Snooker.Interaction.INT005.'
         $expected += @('Snooker.Interaction.INT005.Switch', 'Snooker.Interaction.INT005.Tracking')
     }
-    if ($Suite -eq 'PRE001') {
+    if ($Suite -in @('PRE001', 'PRE002')) {
         $filter += '+Snooker.Presentation.PRE001.'
         $expected += @('Snooker.Presentation.PRE001.Framing', 'Snooker.Presentation.PRE001.Collision',
             'Snooker.Presentation.PRE001.Limits')
     }
-    if ($Suite -in @('INT006', 'INT007')) {
+    if ($Suite -in @('INT006', 'INT007', 'PRE002')) {
         $filter += '+Snooker.Interaction.INT006.'
         $expected += @('Snooker.Interaction.INT006.Line', 'Snooker.Interaction.INT006.Clearance')
+    }
+    if ($Suite -eq 'PRE002') {
+        $filter += '+Snooker.Presentation.PRE002.'
+        $expected += @('Snooker.Presentation.PRE002.Entry', 'Snooker.Presentation.PRE002.Orbit',
+            'Snooker.Presentation.PRE002.Cancel')
     }
     if ($Suite -eq 'INT007') {
         $filter += '+Snooker.Interaction.INT007.'
@@ -216,7 +221,7 @@ try {
     $arguments = @($project, '-Unattended', '-NullRHI', '-NoSound', '-NoSplash', '-Culture=en',
         '-NoLogTimes', '-DDC=Cold', "-AbsLog=$log", "-ReportExportPath=$report",
         "-ExecCmds=Automation RunTests $filter,Automation Quit")
-    if ($Suite -in @('INT008', 'INT009', 'INT010', 'INT011', 'INT012', 'INT013', 'INT014', 'INT015', 'INT016', 'PRE001')) {
+    if ($Suite -in @('INT008', 'INT009', 'INT010', 'INT011', 'INT012', 'INT013', 'INT014', 'INT015', 'INT016', 'PRE001', 'PRE002')) {
         # The Editor Home panel polls the internet during PIE. Keep the offline
         # input suite independent of that request without filtering any warnings.
         $arguments += '-ini:Engine:[ConsoleVariables]:HomeScreen.EnableHomeScreen=0'
@@ -280,7 +285,7 @@ try {
     if ($Configuration -eq 'DebugGame' -and -not (Select-String -LiteralPath $log -SimpleMatch 'UnrealEditor-SnookerPhysicsUE-Win64-DebugGame.dll')) {
         throw 'Automation did not load the actual DebugGame plugin binary'
     }
-    if ($Suite -in @('INT001', 'INT002', 'INT003', 'INT004', 'INT005', 'INT006', 'INT007', 'INT008', 'INT009', 'INT010', 'INT011', 'INT012', 'INT013', 'INT014', 'INT015', 'INT016', 'PRE001')) {
+    if ($Suite -in @('INT001', 'INT002', 'INT003', 'INT004', 'INT005', 'INT006', 'INT007', 'INT008', 'INT009', 'INT010', 'INT011', 'INT012', 'INT013', 'INT014', 'INT015', 'INT016', 'PRE001', 'PRE002')) {
         if ($result.succeededWithWarnings -ne 0 -or @($result.tests | Where-Object { $_.warnings -ne 0 }).Count) {
             throw "$Suite Automation must pass without warnings"
         }

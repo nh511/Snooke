@@ -68,6 +68,8 @@ ASnookerWalkPawn::ASnookerWalkPawn()
     static ConstructorHelpers::FObjectFinder<UInputAction> LookAsset(TEXT("/Game/Snooker/Data/Input/IA_Look.IA_Look"));
     static ConstructorHelpers::FObjectFinder<UInputAction> CrouchAsset(TEXT("/Game/Snooker/Data/Input/IA_Crouch.IA_Crouch"));
     static ConstructorHelpers::FObjectFinder<UInputAction> CancelAsset(TEXT("/Game/Snooker/Data/Input/IA_Cancel.IA_Cancel"));
+    static ConstructorHelpers::FObjectFinder<UInputAction> ApproachAsset(TEXT("/Game/Snooker/Data/Input/IA_Approach.IA_Approach"));
+    ApproachAction = ApproachAsset.Object;
     CancelAction = CancelAsset.Object;
     MoveAction = MoveAsset.Object;
     LookAction = LookAsset.Object;
@@ -82,6 +84,7 @@ void ASnookerWalkPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
     Input->BindAction(LookAction, ETriggerEvent::Triggered, this, &ASnookerWalkPawn::Look);
     Input->BindActionValue(CrouchAction);
     Input->BindAction(CancelAction, ETriggerEvent::Started, Observation.Get(), &USnookerObservationComponent::Cancel);
+    Input->BindAction(ApproachAction, ETriggerEvent::Started, Observation.Get(), &USnookerObservationComponent::BeginApproach);
 #if !UE_BUILD_SHIPPING && !UE_BUILD_TEST
     for (const FKey& Key : {EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::V})
         Input->BindDebugKey(Key, IE_Pressed, this, &ASnookerWalkPawn::Observe, false);
@@ -120,6 +123,7 @@ void ASnookerWalkPawn::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
 {
     Super::CalcCamera(DeltaTime, OutResult);
     if (!Controller) return;
+    if (Observation->UpdateApproach(DeltaTime, OutResult)) return;
     // UpdateView also releases stale locks when leaving Observe.
     const bool bLocked = Observation->UpdateView(OutResult.Location, OutResult.Rotation);
     if (!IsFreeView())
