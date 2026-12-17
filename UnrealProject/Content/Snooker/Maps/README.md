@@ -21,6 +21,12 @@ Hold **C** to crouch. Your eye level drops from 162.5 cm to 107.5 cm above the f
 
 Walking uses a 32 cm radius capsule on a flat plane. The lab supplies a player blocker that matches the table footprint. Other obstacles must have collision enabled for queries and block the Pawn channel. The lab has no outer walls. The walking controls do not change the running shot.
 
+### Switch the walking view
+
+Start in [walk mode](#walk-around-the-table) at eye height facing the middle of the cloth. Press **V** to pull the camera back up to 150 cm for a wider view. Press **V** again to return to eye height. You can turn all the way around and look from 75° down to 25° up. Hold **C** for a lower angle in either view. A [locked target](#lock-the-walking-camera) stays centered during the switch.
+
+The camera moves closer immediately if the table or a wall gets between it and your eyes. It moves back out over at most 0.3 seconds once clear. To add a wall to the lab, enable query collision and block both **Pawn** and **Camera**. If a wall is between you and the table, walk around it to restore the sight line.
+
 ### Lock the walking camera
 
 In Development or DebugGame, run `Snooker.Lab.Preset ball-collision` to show both balls. Enter [walk mode](#walk-around-the-table), close the console and use the number row.

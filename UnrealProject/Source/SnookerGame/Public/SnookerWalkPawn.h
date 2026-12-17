@@ -30,6 +30,8 @@ class SNOOKERGAME_API ASnookerWalkPawn : public APawn
 
 public:
     ASnookerWalkPawn();
+    virtual void BecomeViewTarget(APlayerController* PC) override;
+    virtual void EndViewTarget(APlayerController* PC) override;
     virtual void CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult) override;
     virtual UPawnMovementComponent* GetMovementComponent() const override { return Movement; }
     FSnookerPlayerStateMachine& GetInteraction() { return Interaction; }
@@ -44,9 +46,12 @@ private:
     void Move(const FInputActionValue& Value);
     void Look(const FInputActionValue& Value);
     void Observe(FKey Key, FInputActionValue Value);
+    bool IsFreeView() const;
 
     FSnookerPlayerStateMachine Interaction;
     bool bCrouched = false;
+    bool bThirdPerson = false;
+    float CameraDistance = 0.f;
     TWeakObjectPtr<AActor> PreviousView;
     UPROPERTY(VisibleAnywhere) TObjectPtr<USnookerWalkMovement> Movement;
     UPROPERTY(VisibleAnywhere) TObjectPtr<USnookerObservationComponent> Observation;

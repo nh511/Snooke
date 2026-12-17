@@ -59,7 +59,7 @@ capsule height contributes no vertical velocity. Both poses keep the same feet
 position, 32 cm radius and eye point 12.5 cm below the capsule top. The standing
 capsule must fit before the pawn rises. Rechecking the held value each tick lets
 the player stand after clearing a low obstacle or regaining stance control.
-The camera uses the pawn's eye position, keeping it inside the capsule.
+The first-person camera uses the pawn's eye position, keeping it inside the capsule.
 
 ## Observation targets (INT-005, 2026-12-16)
 
@@ -312,6 +312,22 @@ result. The caller owns subsequent match decisions. UE never writes the match.
   Recovery restores observation only. It cannot restart physics or replay input.
   A fault remains latched until the owner explicitly reconfigures the service
   and supplies a valid opening for a fresh stroke.
+
+## Free observation camera (PRE-001, 2026-12-17)
+
+In FreeWalk and Observe the [walk pawn](../UnrealProject/Source/SnookerGame/Private/SnookerWalkPawn.cpp)
+resolves the eye and the existing target lock after movement. Free mouse look has
+unlimited yaw and pitch from −75° to +25°. The same pitch goes back to the controller
+to prevent a dead zone when reversing input at a limit. Target tracking uses the
+exact eye-to-mesh direction. The [lab shortcut](../UnrealProject/Content/Snooker/Maps/README.md#switch-the-walking-view)
+selects eye height or a point 150 cm back on this ray. Both views share a heading.
+
+A 10 cm sphere sweeps from the eye on the Camera channel. A hit shortens the
+distance immediately with 1 cm clearance. Unobstructed travel runs at 500 cm/s.
+The near plane is 5 cm from the camera. The lab's existing query box blocks
+Camera and Pawn. The local controller excludes its own walk pawn from rendering
+while it is the view target, keeping the sight line through the head clear.
+No camera input changes the table simulation or requires a map re-save.
 
 ## Fault channel
 

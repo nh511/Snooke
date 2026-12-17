@@ -19,6 +19,9 @@ constexpr float CrouchedHalfHeight = 60.f;
 constexpr float EyeBelowTop = 12.5f;
 constexpr float StandingSpeed = 180.f;
 constexpr float CrouchedSpeed = 90.f;
+constexpr float ThirdPersonDistance = 150.f;
+constexpr float CameraTravelSpeed = 500.f;
+constexpr float CameraRadius = 10.f;
 }
 
 USnookerWalkMovement::USnookerWalkMovement()
@@ -80,7 +83,7 @@ void ASnookerWalkPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
     Input->BindActionValue(CrouchAction);
     Input->BindAction(CancelAction, ETriggerEvent::Started, Observation.Get(), &USnookerObservationComponent::Cancel);
 #if !UE_BUILD_SHIPPING && !UE_BUILD_TEST
-    for (const FKey& Key : {EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four})
+    for (const FKey& Key : {EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::V})
         Input->BindDebugKey(Key, IE_Pressed, this, &ASnookerWalkPawn::Observe, false);
 #endif
 }
@@ -91,14 +94,64 @@ void ASnookerWalkPawn::Observe(FKey Key, FInputActionValue)
     else if (Key == EKeys::Two) Observation->SelectNext(TEXT("LabObjectBall"));
     else if (Key == EKeys::Three) Observation->SelectNext(TEXT("LabPocket"));
     else if (Key == EKeys::Four) Observation->SelectNext(TEXT("LabCushion"));
+    else if (Key == EKeys::V && IsFreeView()) bThirdPerson = !bThirdPerson;
+}
+
+bool ASnookerWalkPawn::IsFreeView() const
+{
+    return Interaction.GetState() == ESnookerPlayerState::FreeWalk ||
+        Interaction.GetState() == ESnookerPlayerState::Observe;
+}
+
+void ASnookerWalkPawn::BecomeViewTarget(APlayerController* PC)
+{
+    Super::BecomeViewTarget(PC);
+    // The sight line runs through our own head. Hide body primitives only for this viewer.
+    PC->HiddenActors.AddUnique(this);
+}
+
+void ASnookerWalkPawn::EndViewTarget(APlayerController* PC)
+{
+    PC->HiddenActors.Remove(this);
+    Super::EndViewTarget(PC);
 }
 
 void ASnookerWalkPawn::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
 {
     Super::CalcCamera(DeltaTime, OutResult);
-    // Resolve after movement and stance changes. Keep walking and unlocked look on this heading.
-    if (Controller && Observation->UpdateView(OutResult.Location, OutResult.Rotation))
-        Controller->SetControlRotation(OutResult.Rotation);
+    if (!Controller) return;
+    // UpdateView also releases stale locks when leaving Observe.
+    const bool bLocked = Observation->UpdateView(OutResult.Location, OutResult.Rotation);
+    if (!IsFreeView())
+    {
+        CameraDistance = 0.f;
+        return;
+    }
+
+    FRotator& View = OutResult.Rotation;
+    if (!bLocked)
+    {
+        View.Pitch = FMath::Clamp(FRotator::NormalizeAxis(View.Pitch), -75.0, 25.0);
+        View.Roll = 0;
+    }
+    // Write back the bounded heading so reversing mouse input works immediately at either limit.
+    Controller->SetControlRotation(View);
+    OutResult.PerspectiveNearClipPlane = 5.f;
+
+    // Retract instantly on contact. Ease back out from the last safe distance, along
+    // the eye ray so neither a target lock nor the walking heading needs parallax correction.
+    CameraDistance = FMath::FInterpConstantTo(CameraDistance, bThirdPerson ? ThirdPersonDistance : 0.f,
+        DeltaTime, CameraTravelSpeed);
+    if (CameraDistance <= 0.f) return;
+    const FVector Back = -View.Vector();
+    FHitResult Hit;
+    if (GetWorld()->SweepSingleByChannel(Hit, OutResult.Location, OutResult.Location + Back * CameraDistance,
+        FQuat::Identity, ECC_Camera, FCollisionShape::MakeSphere(CameraRadius),
+        FCollisionQueryParams(SCENE_QUERY_STAT(SnookerFreeCamera), false, this)))
+    {
+        CameraDistance = FMath::Max(0.f, Hit.Distance - 1.f);
+    }
+    OutResult.Location += Back * CameraDistance;
 }
 
 void ASnookerWalkPawn::UpdateStance()
@@ -181,6 +234,7 @@ void ASnookerWalkPawn::ToggleLabWalk(UWorld* World)
         Walker->Destroy();
         return;
     }
+    PC->SetControlRotation((Lab->GetActorLocation() - Walker->GetPawnViewLocation()).Rotation());
     PC->SetViewTarget(Walker);
 }
 

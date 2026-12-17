@@ -221,7 +221,7 @@ void ASnookerPhysicsLab::BeginPlay()
     Physics = Subsystem;
     BuildTable(Geometry);
 
-    // Cloth is at local Z=0. Only the walking capsule queries this volume.
+    // Cloth is at local Z=0. Share the footprint between walking and camera queries.
     const FVector A = TablePosition({Geometry.Table.Min.X, Geometry.Table.Min.Y, 0});
     const FVector B = TablePosition({Geometry.Table.Max.X, Geometry.Table.Max.Y, 0});
     WalkBlocker = NewObject<UBoxComponent>(this, TEXT("TableWalkBlocker"), RF_Transient);
@@ -231,6 +231,7 @@ void ASnookerPhysicsLab::BeginPlay()
     WalkBlocker->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
     WalkBlocker->SetCollisionResponseToAllChannels(ECR_Ignore);
     WalkBlocker->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+    WalkBlocker->SetCollisionResponseToChannel(ECC_Camera, ECR_Block);
     WalkBlocker->SetGenerateOverlapEvents(false);
     WalkBlocker->SetCanEverAffectNavigation(false);
     WalkBlocker->RegisterComponent();

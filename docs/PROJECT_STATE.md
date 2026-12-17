@@ -15,11 +15,11 @@ Updated: 2026-12-17. This card points to verified evidence and the next task. Th
 
 | Status | Tasks |
 |---|---:|
-| DONE | 101/121 |
+| DONE | 102/121 |
 | REVIEW | 1 |
 | IN_PROGRESS | 0 |
 | BLOCKED | 0 |
-| TODO | 19 |
+| TODO | 18 |
 
 Stage A has accepted FND-002 (project, Editor builds and module loading), FND-003 (real example resources) and FND-004 (clean clone, LFS and Plugin recovery). The clone passed Development, actual Editor loading, and standalone Debug and Release CTest 94/94 each. See the [FND-004 checkpoint](sessions/2026-11-30-fnd-004-checkpoint.md).
 
@@ -29,7 +29,9 @@ FND-007 is accepted: fresh-source core Debug/Release CTest passed 94/94 each; in
 
 ## Resume point
 
-The active checkpoint is [INT-016](sessions/2026-12-17-int-016-checkpoint.md). [Settled shot review](DECISIONS.md#settled-shot-review-int-016-2026-12-17) keeps controls locked until the world service settles, publishes a RulesCore result once and restores walking after dismissal. Development and DebugGame each passed 25/25. Both standalone configurations passed 96/96. See the [INT-016 evidence](evidence/int016-20261217.md). Confirm the next task before implementation.
+The active checkpoint is [PRE-001](sessions/2026-12-17-pre-001-checkpoint.md). The [free observation camera](DECISIONS.md#free-observation-camera-pre-001-2026-12-17) keeps the target centered as the camera retracts. Press V in [lab walk mode](../UnrealProject/Content/Snooker/Maps/README.md#switch-the-walking-view) to switch views. Development and DebugGame each passed 11/11. Standalone Debug and Release each passed 96/96. See the [PRE-001 evidence](evidence/pre001-20261217.md). Check C drive space before the next UE build and confirm the next task before implementation.
+
+[INT-016](sessions/2026-12-17-int-016-checkpoint.md) provides [settled shot review](DECISIONS.md#settled-shot-review-int-016-2026-12-17). It keeps controls locked until the world service settles, publishes a RulesCore result once and restores walking after dismissal. Development and DebugGame each passed 25/25. Both standalone configurations passed 96/96. See the [INT-016 evidence](evidence/int016-20261217.md).
 
 [INT-015](sessions/2026-12-16-int-015-checkpoint.md) provides [shot submission](DECISIONS.md#shot-submission-int-015-2026-12-16) that captures the pre-shot state and sends one released input to the world service. Both Editor configurations passed 20/20. All 96 standalone cases passed in each configuration after one Debug timeout retry. See the [INT-015 evidence](evidence/int015-20261216.md).
 
